@@ -125,10 +125,10 @@ Goal: no route writes or returns private data without a session; identity comes 
 
 ## Route checks before merge
 - Apply `docs/migrations/release-1-profile.sql` (`prisma db push` per CLAUDE.md) after a backup. It relaxes `User.phone` to nullable.
-- Create `scripts/make-admin.mjs`-based admin only after the first sign-in, locally or on a reviewed run.
+- Make the first admin with `npm run make-admin -- <email>` after that person has signed in once, against a local database or a reviewed run.
 
 ## Remaining risks (not access holes, but still open)
 1. Signup/login OTP was removed; phone verification (Twilio) is still a stub. Reviews require both email and phone verified, so **reviews are blocked for everyone** until phone verification exists. Behaviour kept from the original rule.
 2. Legacy profile creation still lets a user create the profile row for their own account only (fixed), but duplicate creation returns 500 instead of 409.
 3. Malayalam strings need a native-speaker check.
-4. Admin moderation page does not yet show reporter identity beyond the admin's own view; reporter email is no longer returned in the list (email removed from report selects).
+4. The admin moderation list shows the reporter email. It is returned only by the admin-only GET /api/reports.
