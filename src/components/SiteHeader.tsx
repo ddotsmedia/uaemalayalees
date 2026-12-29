@@ -9,6 +9,7 @@ const NAV = [
   { href: '/feed', key: 'nav.feed' },
   { href: '/connections', key: 'nav.connections' },
   { href: '/search', key: 'nav.search' },
+  { href: '/jobs', key: 'nav.jobs' },
 ] as const;
 
 export default function SiteHeader({ locale }: { locale: Locale }) {

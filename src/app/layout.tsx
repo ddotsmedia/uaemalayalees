@@ -3,6 +3,7 @@ import { Noto_Sans_Malayalam } from 'next/font/google';
 
 import SiteHeader from '@/components/SiteHeader';
 import { getRequestLocale } from '@/lib/locale-server';
+import { t } from '@/lib/i18n';
 
 import './globals.css';
 
@@ -37,6 +38,17 @@ export default async function RootLayout({
       <body className="bg-bg text-text transition-colors duration-300">
         <SiteHeader locale={locale} />
         {children}
+        <footer className="mt-12 border-t border-border">
+          <div className="container-content flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-text-secondary">
+            <span>{t(locale, 'footer.tagline')}</span>
+            <nav aria-label="Legal" className="flex flex-wrap gap-4">
+              <a href="/privacy" className="hover:text-primary">Privacy</a>
+              <a href="/terms" className="hover:text-primary">Terms</a>
+              <a href="/guidelines" className="hover:text-primary">Guidelines</a>
+              <a href="/settings/account" className="hover:text-primary">{t(locale, 'account.title')}</a>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );
