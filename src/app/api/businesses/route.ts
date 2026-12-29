@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
+import { requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { ownerId, name, categoryId, description } = body;
+    const ownerId = auth.userId;
+    const { name, categoryId, description } = body;
 
-    if (!ownerId || !name || !categoryId) {
+    if (typeof name !== 'string' || !name.trim() || typeof categoryId !== 'string' || !categoryId) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -37,7 +42,7 @@ export async function POST(request: NextRequest) {
         verified: false,
       },
       include: {
-        owner: true,
+        owner: { select: { id: true } },
         category: true,
       },
     });

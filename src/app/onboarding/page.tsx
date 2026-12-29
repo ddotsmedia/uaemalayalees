@@ -1,13 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { PERSONAL_CATEGORIES, KERALA_DISTRICTS } from '@/lib/constants';
 
 export default function OnboardingPage() {
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const userId = searchParams.get('userId');
 
   const [step, setStep] = useState<'profile' | 'complete'>(
     'profile'
@@ -25,10 +23,13 @@ export default function OnboardingPage() {
   });
 
   useEffect(() => {
-    if (!userId) {
-      router.push('/auth/login');
-    }
-  }, [userId, router]);
+    // Onboarding needs a signed-in user. Signed-out visitors go to sign-in.
+    fetch('/api/me')
+      .then(res => {
+        if (res.status === 401) router.replace('/auth/signin');
+      })
+      .catch(() => router.replace('/auth/signin'));
+  }, [router]);
 
   const handleCreateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,7 +41,6 @@ export default function OnboardingPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId,
           ...formData,
         }),
       });
@@ -62,10 +62,6 @@ export default function OnboardingPage() {
       setLoading(false);
     }
   };
-
-  if (!userId) {
-    return <div className="container-content text-center">Loading...</div>;
-  }
 
   return (
     <div className="container-content max-w-2xl">

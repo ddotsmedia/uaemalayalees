@@ -1,19 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
+    const userId = auth.userId;
     const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100);
     const page = parseInt(searchParams.get('page') || '1');
-
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing userId' },
-        { status: 400 }
-      );
-    }
 
     const skip = (page - 1) * limit;
 
@@ -60,7 +57,8 @@ export async function GET(request: NextRequest) {
       },
       include: {
         user: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,

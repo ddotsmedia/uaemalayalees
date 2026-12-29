@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/api-auth';
 
-// TODO: Add authentication middleware
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ reportId: string }> }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const { reportId } = await params;
     const body = await request.json();
@@ -37,6 +40,17 @@ export async function PATCH(
       data: {
         status: status as any,
         actionTakenAt: status === 'ACTIONED' ? new Date() : undefined,
+        actionTakenBy: auth.userId,
+      },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        userId: auth.userId,
+        action: `report_${String(status).toLowerCase()}`,
+        resource: 'report',
+        resourceId: reportId,
+        changes: { status, action: action ?? null },
       },
     });
 

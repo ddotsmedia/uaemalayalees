@@ -1,18 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
-    const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 50);
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing userId' },
-        { status: 400 }
-      );
-    }
+  try {
+    const userId = auth.userId;
+    const searchParams = request.nextUrl.searchParams;
+    const limit = Math.min(parseInt(searchParams.get('limit') || '10'), 50);
 
     // Get user's profile
     const userProfile = await prisma.personalProfile.findUnique({

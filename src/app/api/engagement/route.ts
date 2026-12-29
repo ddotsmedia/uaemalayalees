@@ -1,24 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const postId = searchParams.get('postId');
-    const userId = searchParams.get('userId');
 
     if (postId) {
       return getPostEngagement(postId);
     }
 
-    if (userId) {
-      return getUserEngagement(userId);
-    }
-
-    return NextResponse.json(
-      { success: false, error: 'Missing postId or userId' },
-      { status: 400 }
-    );
+    // Your own engagement is private: identity comes from the session only.
+    const auth = await requireUser();
+    if (!auth.ok) return auth.response;
+    return getUserEngagement(auth.userId);
   } catch (error) {
     console.error('Engagement error:', error);
     return NextResponse.json(

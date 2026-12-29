@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { isAdminUser, requireUser } from '@/lib/api-auth';
 
 const MAX_COMMENT_LENGTH = 300;
 const EDIT_WINDOW_MINUTES = 15;
@@ -8,10 +9,13 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { commentId } = await params;
     const body = await request.json();
-    const { content, authorId } = body;
+    const { content } = body;
 
     if (!content) {
       return NextResponse.json(
@@ -38,7 +42,7 @@ export async function PATCH(
       );
     }
 
-    if (comment.authorId !== authorId) {
+    if (comment.authorId !== auth.userId) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 403 }
@@ -60,7 +64,8 @@ export async function PATCH(
       data: { content },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -84,13 +89,15 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { commentId } = await params;
-    const body = await request.json();
-    const { authorId, isAdmin } = body;
+    const isAdminRole = await isAdminUser(auth.userId);
 
     const comment = await prisma.comment.findUnique({
       where: { id: commentId },
@@ -103,7 +110,7 @@ export async function DELETE(
       );
     }
 
-    if (comment.authorId !== authorId && !isAdmin) {
+    if (comment.authorId !== auth.userId && !isAdminRole) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 403 }

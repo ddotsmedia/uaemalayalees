@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/api-auth';
 
 const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 'fire', 'rocket'];
 
@@ -7,12 +8,15 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { commentId } = await params;
     const body = await request.json();
-    const { authorId, type } = body;
+    const { type } = body;
 
-    if (!authorId || !type) {
+    if (!type) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -40,7 +44,7 @@ export async function POST(
 
     // Check existing reaction
     const existing = await prisma.reaction.findFirst({
-      where: { commentId, authorId },
+      where: { commentId, authorId: auth.userId },
     });
 
     if (existing) {
@@ -66,7 +70,7 @@ export async function POST(
     const reaction = await prisma.reaction.create({
       data: {
         commentId,
-        authorId,
+        authorId: auth.userId,
         type,
       },
     });

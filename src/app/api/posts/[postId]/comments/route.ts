@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireUser } from '@/lib/api-auth';
 
 const MAX_COMMENT_LENGTH = 300;
 
@@ -8,14 +9,17 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ postId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { postId } = await params;
     const body = await request.json();
     const limited = await rateLimitRequest(request, 'comments:create', 60, 3600);
     if (limited) return limited;
-    const { authorId, content, parentCommentId } = body;
+    const { content, parentCommentId } = body;
 
-    if (!authorId || !content) {
+    if (typeof content !== 'string' || !content.trim()) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -58,13 +62,14 @@ export async function POST(
     const comment = await prisma.comment.create({
       data: {
         postId,
-        authorId,
+        authorId: auth.userId,
         content,
         parentCommentId: parentCommentId || null,
       },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -112,7 +117,8 @@ export async function GET(
         },
         include: {
           author: {
-            include: {
+            select: {
+              id: true,
               personalProfile: {
                 select: {
                   username: true,
@@ -127,7 +133,8 @@ export async function GET(
             where: { deletedAt: null },
             include: {
               author: {
-                include: {
+                select: {
+                  id: true,
                   personalProfile: {
                     select: {
                       username: true,

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const approved = searchParams.get('approved');
@@ -9,7 +13,6 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
     const skip = (page - 1) * limit;
 
-    // TODO: Add admin authentication check
 
     const where: any = {};
     if (approved !== null) {
@@ -21,7 +24,8 @@ export async function GET(request: NextRequest) {
         where,
         include: {
           author: {
-            include: {
+            select: {
+              id: true,
               personalProfile: {
                 select: { name: true, photoUrl: true },
               },

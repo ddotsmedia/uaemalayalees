@@ -1,25 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { canManageBusiness } from '@/lib/business-access';
+import { forbidden, requireUser } from '@/lib/api-auth';
 
 export async function GET(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
+    const userId = auth.userId;
     const businessId = searchParams.get('businessId');
     const days = Math.min(parseInt(searchParams.get('days') || '30'), 90);
 
-    if (!userId && !businessId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing userId or businessId' },
-        { status: 400 }
-      );
+    if (businessId) {
+      if (!(await canManageBusiness(userId, businessId))) {
+        return forbidden('You do not manage this business');
+      }
+      return getBusinessAnalytics(businessId, days);
     }
-
-    if (userId) {
-      return getUserAnalytics(userId, days);
-    } else {
-      return getBusinessAnalytics(businessId!, days);
-    }
+    return getUserAnalytics(userId, days);
   } catch (error) {
     console.error('Analytics fetch error:', error);
     return NextResponse.json(
@@ -175,32 +175,37 @@ async function getBusinessAnalytics(businessId: string, days: number) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { userId, businessId, date, followers, views, engagement } = body;
+    const userId = auth.userId;
+    const { businessId, date, followers, views, engagement } = body;
 
-    if (!date || (!userId && !businessId)) {
+    if (!date) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
       );
     }
 
+    if (businessId && !(await canManageBusiness(userId, businessId))) {
+      return forbidden('You do not manage this business');
+    }
+
     const analytics = await prisma.dailyAnalytics.upsert({
       where: {
-        userId_date: userId ? { userId, date: new Date(date) } : undefined,
-        businessId_date: businessId
-          ? { businessId, date: new Date(date) }
-          : undefined,
-      } as any,
+        userId_date: { userId, date: new Date(date) },
+      },
       update: {
         followers: followers || 0,
         views: views || 0,
         engagementScore: engagement || 0,
       },
       create: {
-        userId: userId || undefined,
-        businessId: businessId || undefined,
+        userId,
+        businessId: businessId || null,
         date: new Date(date),
         followers: followers || 0,
         views: views || 0,

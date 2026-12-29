@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkAndAutoSuspend } from '@/lib/moderation';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireAdmin, requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const limited = await rateLimitRequest(request, 'reports:create', 10, 3600);
     if (limited) return limited;
-    const { reporterId, targetId, targetType, reason, message } = body;
+    const reporterId = auth.userId;
+    const { targetId, targetType, reason, message } = body;
 
     if (!reporterId || !targetId || !targetType || !reason) {
       return NextResponse.json(
@@ -78,6 +83,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status');

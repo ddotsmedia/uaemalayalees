@@ -59,9 +59,3 @@ export async function createCustomerPortal(
   };
 }
 
-export function verifyWebhookSignature(_body: string, _signature: string): boolean {
-  // TODO: Implement webhook signature verification
-  // const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  // const event = stripe.webhooks.constructEvent(body, signature, endpointSecret);
-  return true;
-}

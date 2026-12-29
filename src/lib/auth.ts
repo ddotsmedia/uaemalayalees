@@ -18,11 +18,14 @@ const providers: NextAuthOptions['providers'] = [
       if (!email || !/^\d{6}$/.test(code.trim())) return null;
       if (!(await verifyEmailCode(email, code))) return null;
 
-      const user = await prisma.user.findUnique({
+      // First successful code creates the account (sign-up and sign-in are the same step).
+      const user = await prisma.user.upsert({
         where: { email },
+        update: { emailVerified: true },
+        create: { email, emailVerified: true },
         select: { id: true, email: true, active: true },
       });
-      if (!user || !user.active) return null;
+      if (!user.active) return null;
       return { id: user.id, email: user.email };
     },
   }),

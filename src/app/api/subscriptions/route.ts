@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { isAdminUser, requireUser } from '@/lib/api-auth';
 import { TIER_PRICING, TIER_FEATURES } from '@/lib/stripe';
 
-export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
+export async function GET() {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing userId' },
-        { status: 400 }
-      );
-    }
+  try {
+    const userId = auth.userId;
 
     const subscription = await prisma.subscriptionTier.findUnique({
       where: { userId },
@@ -39,9 +35,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { userId, tier } = body;
+    const userId = auth.userId;
+    const { tier } = body;
 
     if (!userId || !tier) {
       return NextResponse.json(
@@ -80,6 +80,14 @@ export async function POST(request: NextRequest) {
         message: 'Downgraded to free tier',
         data: subscription,
       });
+    }
+
+    // Paid plans need Stripe checkout, which is not wired yet. Only admins may switch tiers without payment.
+    if (tier !== 'free' && !(await isAdminUser(userId))) {
+      return NextResponse.json(
+        { success: false, error: 'Paid plans are not available yet' },
+        { status: 402 }
+      );
     }
 
     // TODO: Create Stripe checkout session for paid tiers

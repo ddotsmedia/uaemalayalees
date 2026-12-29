@@ -1,13 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const limited = await rateLimitRequest(request, 'follow:create', 200, 3600);
     if (limited) return limited;
-    const { followerId, targetId, targetType } = body;
+    const followerId = auth.userId;
+    const { targetId, targetType } = body;
 
     if (!followerId || !targetId || !targetType) {
       return NextResponse.json(
@@ -56,9 +61,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
-    const followerId = searchParams.get('followerId');
+    const followerId = auth.userId;
     const targetId = searchParams.get('targetId');
     const targetType = searchParams.get('targetType');
 

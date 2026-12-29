@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { forbidden, requireUser } from '@/lib/api-auth';
+import { canManageBusiness } from '@/lib/business-access';
 
 const AD_TYPES = ['sponsored_post', 'featured_placement'];
 
@@ -7,8 +9,14 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ businessId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { businessId } = await params;
+    if (!(await canManageBusiness(auth.userId, businessId))) {
+      return forbidden('You do not manage this business');
+    }
     const body = await request.json();
     const { type, postId, duration, budget, dailyCap } = body;
 
@@ -100,8 +108,14 @@ export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ businessId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const { businessId } = await params;
+    if (!(await canManageBusiness(auth.userId, businessId))) {
+      return forbidden('You do not manage this business');
+    }
 
     const ads = await prisma.sponsoredPost.findMany({
       where: { businessId },

@@ -13,7 +13,7 @@ export default function Home() {
 
         <section className="grid gap-4 md:grid-cols-2">
           <a
-            href="/auth/login"
+            href="/auth/signin"
             className="btn-primary w-full text-center py-3"
           >
             Sign In
