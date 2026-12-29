@@ -8,7 +8,8 @@ export const EMAIL_CODE_TTL_SECONDS = 10 * 60;
 // codes per email per 15 minutes (default 3; e2e raises it with SIGNIN_SEND_LIMIT)
 const SEND_LIMIT = Number(process.env.SIGNIN_SEND_LIMIT) || 3;
 const SEND_WINDOW = 15 * 60;
-const VERIFY_LIMIT = 5; // wrong guesses per email per 15 minutes
+// Attempts per email per 15 minutes (default 5; e2e raises it with SIGNIN_ATTEMPT_LIMIT)
+const VERIFY_LIMIT = Number(process.env.SIGNIN_ATTEMPT_LIMIT) || 5;
 const VERIFY_WINDOW = 15 * 60;
 
 function secretPepper(): string {

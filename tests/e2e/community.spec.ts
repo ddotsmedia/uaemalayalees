@@ -135,7 +135,10 @@ test('events: admin adds a festival, members RSVP, members cannot add festivals'
   await admin.page.locator('#ce-emirate').selectOption('dubai');
   await admin.page.locator('#ce-location').fill('Dubai Hall');
   await admin.page.locator('#ce-starts').fill('2027-08-30T18:00');
-  await admin.page.getByRole('button', { name: 'Create' }).click();
+  await Promise.all([
+    admin.page.waitForResponse(r => r.url().endsWith('/api/events') && r.request().method() === 'POST' && r.status() === 201),
+    admin.page.getByRole('button', { name: 'Create' }).click(),
+  ]);
   await admin.page.goto('/calendar');
   await expect(admin.page.getByText(`Onam Festival ${RUN}`).first()).toBeVisible();
 

@@ -15,7 +15,13 @@ export default async function CalendarPage() {
     take: 200,
   });
 
-  const festivals = events.filter(e => e.kind === 'FESTIVAL');
+  // Festivals have their own query so a busy calendar never hides them
+  const festivals = await prisma.event.findMany({
+    where: { kind: 'FESTIVAL', startsAt: { gte: since } },
+    select: { id: true, title: true, kind: true, emirate: true, location: true, startsAt: true },
+    orderBy: { startsAt: 'asc' },
+    take: 100,
+  });
   const byMonth = new Map<string, typeof events>();
   for (const e of events) {
     const key = monthKey(e.startsAt);

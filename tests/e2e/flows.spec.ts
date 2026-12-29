@@ -102,7 +102,8 @@ test('post, comment, react, follow and report', async ({ browser }, info) => {
 
   // Reporter identity comes from the session, not the body
   const spoof = await b.page.request.post('/api/reports', { data: { reporterId: aMe.id, targetId: aMe.id, targetType: 'profile', reason: 'SPAM' } });
-  expect(spoof.status()).toBeLessThan(300);
+  // The reporter comes from the session; the body's reporterId is ignored, and the same target is reported once
+  expect(spoof.status()).toBe(409);
 
   // Feed as the author shows the post
   expect((await a.page.request.get(`/api/posts?authorId=${aMe.id}`)).status()).toBe(200);
