@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
-import { requireUser } from '@/lib/api-auth';
+import { forbidden, requireUser } from '@/lib/api-auth';
+import { isBlockedEitherWay } from '@/lib/blocks';
 
 const PUBLIC_PROFILE = {
   username: true,
@@ -29,6 +30,9 @@ export async function POST(request: NextRequest) {
 
     if (!receiverId) {
       return NextResponse.json({ success: false, error: 'Missing required fields' }, { status: 400 });
+    }
+    if (await isBlockedEitherWay(initiatorId, receiverId)) {
+      return forbidden('You cannot connect with this person');
     }
     if (initiatorId === receiverId) {
       return NextResponse.json({ success: false, error: 'Cannot connect to yourself' }, { status: 400 });

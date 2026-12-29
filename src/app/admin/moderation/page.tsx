@@ -13,6 +13,14 @@ interface Report {
   createdAt: string;
   targetPersonalProfileId: string | null;
   targetBusinessPageId: string | null;
+  targetPostId?: string | null;
+  targetJobId?: string | null;
+  targetGroupId?: string | null;
+  targetEventId?: string | null;
+  targetPost?: { id: string; content: string } | null;
+  targetJob?: { id: string; title: string } | null;
+  targetGroup?: { id: string; name: string } | null;
+  targetEvent?: { id: string; title: string } | null;
   reporter: { email: string };
   targetPersonalProfile: {
     userId: string;
@@ -56,7 +64,7 @@ export default function ModerationPage() {
     fetchReports();
   }, [filterStatus]);
 
-  const handleAction = async (reportId: string, action: 'approve' | 'suspend') => {
+  const handleAction = async (reportId: string, action: 'approve' | 'suspend' | 'remove') => {
     setActingOn(reportId);
     try {
       const res = await fetch(`/api/admin/reports/${reportId}`, {
@@ -64,7 +72,7 @@ export default function ModerationPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: 'ACTIONED',
-          action: action === 'suspend' ? 'suspend' : undefined,
+          action: action === 'approve' ? undefined : action,
         }),
       });
 
@@ -134,13 +142,23 @@ export default function ModerationPage() {
                     >
                       {report.targetPersonalProfile.name}
                     </Link>
-                  ) : (
+                  ) : report.targetBusinessPage ? (
                     <Link
-                      href={`/business/${report.targetBusinessPage?.slug}`}
+                      href={`/business/${report.targetBusinessPage.slug}`}
                       className="text-sm text-primary hover:underline"
                     >
-                      {report.targetBusinessPage?.name}
+                      {report.targetBusinessPage.name}
                     </Link>
+                  ) : report.targetPost ? (
+                    <p className="text-sm">Post: {report.targetPost.content.slice(0, 120)}</p>
+                  ) : report.targetJob ? (
+                    <Link href={`/jobs/${report.targetJob.id}`} className="text-sm text-primary hover:underline">Job: {report.targetJob.title}</Link>
+                  ) : report.targetGroup ? (
+                    <Link href={`/groups/${report.targetGroup.id}`} className="text-sm text-primary hover:underline">Group: {report.targetGroup.name}</Link>
+                  ) : report.targetEvent ? (
+                    <Link href={`/events#${report.targetEvent.id}`} className="text-sm text-primary hover:underline">Event: {report.targetEvent.title}</Link>
+                  ) : (
+                    <p className="text-sm">Removed</p>
                   )}
                 </div>
 
@@ -185,6 +203,15 @@ export default function ModerationPage() {
                       >
                         Suspend
                       </button>
+                      {(report.targetPostId || report.targetJobId) && (
+                        <button
+                          onClick={() => handleAction(report.id, 'remove')}
+                          disabled={actingOn === report.id}
+                          className="btn-secondary py-1 px-2 text-xs"
+                        >
+                          Remove content
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

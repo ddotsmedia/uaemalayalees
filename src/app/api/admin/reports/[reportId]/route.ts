@@ -54,7 +54,12 @@ export async function PATCH(
       },
     });
 
-    // Take action if specified
+    // Take action if specified. 'remove' hides a post or closes a job; both are recorded in the audit log.
+    if (action === 'remove' && report.targetPostId) {
+      await prisma.post.update({ where: { id: report.targetPostId }, data: { deletedAt: new Date() } });
+    } else if (action === 'remove' && report.targetJobId) {
+      await prisma.job.update({ where: { id: report.targetJobId }, data: { status: 'CLOSED' } });
+    }
     if (action === 'suspend' && report.targetPersonalProfileId) {
       await prisma.personalProfile.update({
         where: { userId: report.targetPersonalProfileId },

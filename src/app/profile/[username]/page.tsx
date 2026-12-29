@@ -7,6 +7,8 @@ import { relationshipFor } from '@/lib/relationship';
 import { redactProfile } from '@/lib/profile-view';
 import { getRequestLocale } from '@/lib/locale-server';
 import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
+import BlockButton from '@/components/safety/BlockButton';
+import ReportButton from '@/components/safety/ReportButton';
 import { t } from '@/lib/i18n';
 import { profilePath, usernameFromParam } from '@/lib/profile-path';
 
@@ -93,6 +95,9 @@ export default async function ProfilePage({ params }: Props) {
   const viewerId = await getViewerId();
   const locale = await getRequestLocale();
   const isSelf = viewerId === profile.userId;
+  const blockRow = viewerId && !isSelf
+    ? await prisma.block.findUnique({ where: { blockerId_blockedId: { blockerId: viewerId, blockedId: profile.userId } }, select: { id: true } })
+    : null;
   const followRow = viewerId && !isSelf
     ? await prisma.follow.findFirst({ where: { followerId: viewerId, targetPersonalProfileId: profile.userId }, select: { id: true } })
     : null;
@@ -194,6 +199,12 @@ export default async function ProfilePage({ params }: Props) {
                     initialFollowing={!!followRow}
                     initialConnection={connection}
                   />
+                </div>
+              )}
+              {!isSelf && viewerId && (
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <BlockButton locale={locale} targetUserId={profile.userId} initialBlocked={!!blockRow} />
+                  <ReportButton locale={locale} targetType="profile" targetId={profile.userId} signedIn />
                 </div>
               )}
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
-import { requireUser } from '@/lib/api-auth';
+import { isBlockedEitherWay } from '@/lib/blocks';
+import { forbidden, requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
   const auth = await requireUser();
@@ -17,6 +18,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Create your profile first' }, { status: 400 });
     }
     const { targetId, targetType } = body;
+    if (targetType === 'personal' && typeof targetId === 'string' && (await isBlockedEitherWay(followerId, targetId))) {
+      return forbidden('You cannot follow this person');
+    }
 
     if (!followerId || !targetId || !targetType) {
       return NextResponse.json(
