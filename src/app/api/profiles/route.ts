@@ -41,7 +41,8 @@ export async function POST(request: NextRequest) {
         verified: false,
       },
       include: {
-        user: true,
+        user: { select: { id: true } },
+
       },
     });
 
@@ -74,7 +75,6 @@ export async function GET(request: NextRequest) {
           user: {
             select: {
               id: true,
-              email: true,
               createdAt: true,
             },
           },
@@ -97,7 +97,8 @@ export async function GET(request: NextRequest) {
       const profile = await prisma.personalProfile.findUnique({
         where: { userId },
         include: {
-          user: true,
+          user: { select: { id: true } },
+
           category: true,
           location: true,
         },

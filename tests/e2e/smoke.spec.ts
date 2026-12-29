@@ -22,3 +22,21 @@ test('language toggle switches the page to Malayalam and back', async ({ page })
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
+
+test('sign-in providers include the email code provider', async ({ request }) => {
+  const res = await request.get('/api/auth/providers');
+  expect(res.status()).toBe(200);
+  const providers = await res.json();
+  expect(providers).toHaveProperty('email-code');
+});
+
+test('sign-in page shows the email form', async ({ page }) => {
+  await page.goto('/auth/signin');
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Email me a code' })).toBeVisible();
+});
+
+test('email code endpoint rejects a malformed email', async ({ request }) => {
+  const res = await request.post('/api/auth/email-code', { data: { email: 'not-an-email' } });
+  expect(res.status()).toBe(400);
+});

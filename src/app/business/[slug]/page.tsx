@@ -46,7 +46,6 @@ async function getBusinessData(slug: string) {
       owner: {
         select: {
           id: true,
-          email: true,
         },
       },
       category: true,
@@ -55,7 +54,6 @@ async function getBusinessData(slug: string) {
           user: {
             select: {
               id: true,
-              email: true,
             },
           },
         },
@@ -190,7 +188,7 @@ export default async function BusinessPage({ params }: Props) {
                     </div>
                     <div>
                       <div className="font-medium text-text">
-                        {member.user.email.split('@')[0]}
+                        Team member
                       </div>
                       <div className="text-sm text-text-secondary">
                         {member.role}

@@ -2,6 +2,9 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import { timeAgo } from '@/lib/utils';
+import { getViewerId } from '@/lib/session';
+import { relationshipFor } from '@/lib/relationship';
+import { redactProfile } from '@/lib/profile-view';
 
 export const revalidate = 60; // ISR: revalidate every 60 seconds
 
@@ -42,12 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 async function getProfileData(username: string) {
-  return prisma.personalProfile.findUnique({
+  const raw = await prisma.personalProfile.findUnique({
     where: { username },
     include: {
       user: {
         select: {
           id: true,
+          phone: true,
           email: true,
           createdAt: true,
         },
@@ -62,6 +66,14 @@ async function getProfileData(username: string) {
       },
     },
   });
+  if (!raw) return null;
+  const relationship = await relationshipFor(await getViewerId(), raw.user.id);
+  return {
+    ...redactProfile(raw, relationship),
+    followers: raw.followers,
+    following: raw.following,
+    joinedAt: raw.user.createdAt,
+  };
 }
 
 export default async function ProfilePage({ params }: Props) {
@@ -128,8 +140,8 @@ export default async function ProfilePage({ params }: Props) {
 
               {/* Meta Info */}
               <div className="mt-4 flex flex-wrap gap-4 text-sm text-text-secondary">
-                {profile.nativePlace && (
-                  <span>📍 From {profile.nativePlace}</span>
+                {profile.homeDistrict && (
+                  <span>📍 From {profile.homeDistrict}</span>
                 )}
                 {profile.location && (
                   <span>🌍 Based in {profile.location.area}</span>
@@ -137,7 +149,8 @@ export default async function ProfilePage({ params }: Props) {
                 {profile.category && (
                   <span>💼 {profile.category.name}</span>
                 )}
-                <span>📅 Joined {timeAgo(profile.user.createdAt)}</span>
+                <span>📅 Joined {timeAgo(profile.joinedAt)}</span>
+                {profile.phone && <span>📞 {profile.phone}</span>}
               </div>
 
               {/* Stats */}

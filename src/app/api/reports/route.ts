@@ -91,7 +91,7 @@ export async function GET(request: NextRequest) {
       where,
       include: {
         reporter: {
-          select: { id: true, email: true },
+          select: { id: true },
         },
         targetPersonalProfile: {
           select: { userId: true, name: true, username: true },

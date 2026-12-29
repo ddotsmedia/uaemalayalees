@@ -79,7 +79,6 @@ export async function GET(request: NextRequest) {
           owner: {
             select: {
               id: true,
-              email: true,
             },
           },
           category: true,
@@ -88,7 +87,6 @@ export async function GET(request: NextRequest) {
               user: {
                 select: {
                   id: true,
-                  email: true,
                 },
               },
             },

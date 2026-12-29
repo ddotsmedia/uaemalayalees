@@ -102,7 +102,7 @@ export async function GET(request: NextRequest) {
           include: {
             category: true,
             owner: {
-              select: { id: true, email: true },
+              select: { id: true },
             },
           },
           skip,
