@@ -6,12 +6,13 @@ import { timeAgo } from '@/lib/utils';
 export const revalidate = 60; // ISR: revalidate every 60 seconds
 
 type Props = {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { username } = await params;
   const profile = await prisma.personalProfile.findUnique({
-    where: { username: params.username },
+    where: { username },
     include: { user: true },
   });
 
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: profile.headline || profile.bio || `Connect with ${profile.name}`,
     openGraph: {
       title: profile.name,
-      description: profile.headline || profile.bio,
+      description: profile.headline || profile.bio || undefined,
       images: profile.photoUrl ? [profile.photoUrl] : [],
       url: `https://uaemalayalees.com/profile/${profile.username}`,
       type: 'profile',
@@ -34,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary',
       title: profile.name,
-      description: profile.headline || profile.bio,
+      description: profile.headline || profile.bio || undefined,
       images: profile.photoUrl ? [profile.photoUrl] : [],
     },
   };
@@ -64,7 +65,7 @@ async function getProfileData(username: string) {
 }
 
 export default async function ProfilePage({ params }: Props) {
-  const profile = await getProfileData(params.username);
+  const profile = await getProfileData((await params).username);
 
   if (!profile) {
     notFound();

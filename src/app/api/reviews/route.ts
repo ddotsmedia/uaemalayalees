@@ -139,7 +139,6 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const targetId = searchParams.get('targetId');
     const targetType = searchParams.get('targetType');
-    const approved = searchParams.get('approved') === 'true';
     const page = parseInt(searchParams.get('page') || '1');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
     const skip = (page - 1) * limit;

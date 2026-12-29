@@ -2,15 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 
 const AD_TYPES = ['sponsored_post', 'featured_placement'];
-const SPONSORED_POST_PRICE = 50; // AED/day
-const FEATURED_PLACEMENT_PRICE = 100; // AED/day
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { businessId: string } }
+  { params }: { params: Promise<{ businessId: string }> }
 ) {
   try {
-    const { businessId } = params;
+    const { businessId } = await params;
     const body = await request.json();
     const { type, postId, duration, budget, dailyCap } = body;
 
@@ -99,11 +97,11 @@ export async function POST(
 }
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { businessId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ businessId: string }> }
 ) {
   try {
-    const { businessId } = params;
+    const { businessId } = await params;
 
     const ads = await prisma.sponsoredPost.findMany({
       where: { businessId },

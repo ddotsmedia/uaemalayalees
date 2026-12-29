@@ -6,10 +6,10 @@ const EDIT_WINDOW_MINUTES = 15;
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
     const body = await request.json();
     const { content, authorId } = body;
 
@@ -89,10 +89,10 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
     const body = await request.json();
     const { authorId, isAdmin } = body;
 
@@ -137,11 +137,11 @@ export async function DELETE(
 }
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { postId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
 
     const post = await prisma.post.findUnique({
       where: { id: postId, deletedAt: null },

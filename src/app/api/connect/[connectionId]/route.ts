@@ -3,10 +3,10 @@ import { prisma } from '@/lib/db';
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { connectionId: string } }
+  { params }: { params: Promise<{ connectionId: string }> }
 ) {
   try {
-    const { connectionId } = params;
+    const { connectionId } = await params;
     const body = await request.json();
     const { action } = body; // 'accept' or 'reject' or 'block'
 

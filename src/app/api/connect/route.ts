@@ -78,16 +78,12 @@ export async function GET(request: NextRequest) {
       },
       include: {
         initiator: {
-          include: {
-            personalProfile: {
-              select: {
-                username: true,
-                name: true,
-                photoUrl: true,
-                headline: true,
-                verified: true,
-              },
-            },
+          select: {
+            username: true,
+            name: true,
+            photoUrl: true,
+            headline: true,
+            verified: true,
           },
         },
       },

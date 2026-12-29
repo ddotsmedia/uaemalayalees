@@ -4,7 +4,6 @@ import { prisma } from '@/lib/db';
 // TODO: npm install jsonwebtoken
 // import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.NEXTAUTH_SECRET || 'dev-secret-key';
 const JWT_EXPIRY = '24h';
 const REFRESH_EXPIRY = 7 * 24 * 60 * 60; // 7 days in seconds
 

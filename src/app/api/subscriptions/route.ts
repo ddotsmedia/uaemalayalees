@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { userId, tier, returnUrl } = body;
+    const { userId, tier } = body;
 
     if (!userId || !tier) {
       return NextResponse.json(
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
 
     // TODO: Create Stripe checkout session for paid tiers
     // For now, simulate the upgrade
-    const priceId = TIER_PRICING[tier as keyof typeof TIER_PRICING].stripePriceId;
+    const priceId = (TIER_PRICING[tier as keyof typeof TIER_PRICING] as { stripePriceId?: string }).stripePriceId;
     if (!priceId) {
       return NextResponse.json(
         { success: false, error: 'Tier not available for purchase' },

@@ -3,10 +3,10 @@ import { prisma } from '@/lib/db';
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { notificationId: string } }
+  { params }: { params: Promise<{ notificationId: string }> }
 ) {
   try {
-    const { notificationId } = params;
+    const { notificationId } = await params;
     const body = await request.json();
     const { read } = body;
 
@@ -36,11 +36,11 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { notificationId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ notificationId: string }> }
 ) {
   try {
-    const { notificationId } = params;
+    const { notificationId } = await params;
 
     await prisma.notification.delete({
       where: { id: notificationId },

@@ -222,7 +222,7 @@ export default function VerificationPage() {
 
             <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">
               ℹ️ Your trade license information will be verified by our team.
-              You'll receive a notification once verified.
+              You&apos;ll receive a notification once verified.
             </div>
 
             <button

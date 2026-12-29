@@ -1,23 +1,5 @@
-import { prisma } from '@/lib/db';
 import Link from 'next/link';
 import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
-
-async function getCategoriesData() {
-  return prisma.category.findMany({
-    where: { active: true },
-    orderBy: { ordering: 'asc' },
-  });
-}
-
-async function getProfilesCountByCategory() {
-  const categories = await prisma.category.findMany({
-    where: { active: true, type: 'personal' },
-    include: {
-      personalProfiles: { where: { active: true } },
-    },
-  });
-  return categories;
-}
 
 export default async function BrowsePage() {
   const businessCategories = BUSINESS_CATEGORIES;

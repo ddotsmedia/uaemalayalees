@@ -9,13 +9,11 @@ interface Connection {
   status: 'PENDING' | 'ACCEPTED' | 'BLOCKED';
   createdAt: string;
   initiator: {
-    personalProfile: {
-      username: string;
-      name: string;
-      photoUrl: string | null;
-      headline: string | null;
-      verified: boolean;
-    };
+    username: string;
+    name: string;
+    photoUrl: string | null;
+    headline: string | null;
+    verified: boolean;
   };
 }
 
@@ -114,14 +112,14 @@ export default function ConnectionsPage() {
                 className="flex items-center justify-between gap-4 p-4 rounded-lg border border-border"
               >
                 <Link
-                  href={`/profile/${conn.initiator.personalProfile.username}`}
+                  href={`/profile/${conn.initiator.username}`}
                   className="flex items-center gap-3 flex-1 hover:opacity-75"
                 >
                   <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    {conn.initiator.personalProfile.photoUrl ? (
+                    {conn.initiator.photoUrl ? (
                       <img
-                        src={conn.initiator.personalProfile.photoUrl}
-                        alt={conn.initiator.personalProfile.name}
+                        src={conn.initiator.photoUrl}
+                        alt={conn.initiator.name}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -131,15 +129,15 @@ export default function ConnectionsPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1">
                       <h3 className="font-semibold text-text">
-                        {conn.initiator.personalProfile.name}
+                        {conn.initiator.name}
                       </h3>
-                      {conn.initiator.personalProfile.verified && (
+                      {conn.initiator.verified && (
                         <span className="text-sm text-primary">✓</span>
                       )}
                     </div>
-                    {conn.initiator.personalProfile.headline && (
+                    {conn.initiator.headline && (
                       <p className="text-sm text-text-secondary truncate">
-                        {conn.initiator.personalProfile.headline}
+                        {conn.initiator.headline}
                       </p>
                     )}
                   </div>

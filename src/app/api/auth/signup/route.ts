@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isValidEmail, isValidPhone } from '@/lib/utils';
 import { checkRateLimit, setWithExpiry } from '@/lib/redis';
-import { OTP_EXPIRY_MINUTES, RATE_LIMIT_WINDOW } from '@/lib/constants';
+import { OTP_EXPIRY_MINUTES } from '@/lib/constants';
 
 function generateOTP(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();

@@ -6,10 +6,10 @@ const EDIT_WINDOW_MINUTES = 15;
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { postId: string; commentId: string } }
+  { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
   try {
-    const { postId, commentId } = params;
+    const { commentId } = await params;
     const body = await request.json();
     const { content, authorId } = body;
 
@@ -85,10 +85,10 @@ export async function PATCH(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { postId: string; commentId: string } }
+  { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
   try {
-    const { postId, commentId } = params;
+    const { commentId } = await params;
     const body = await request.json();
     const { authorId, isAdmin } = body;
 

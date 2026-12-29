@@ -36,10 +36,10 @@ export const TIER_FEATURES = {
 };
 
 export async function createCheckoutSession(
-  userId: string,
-  tier: string,
-  successUrl: string,
-  cancelUrl: string
+  _userId: string,
+  _tier: string,
+  _successUrl: string,
+  _cancelUrl: string
 ) {
   // TODO: Implement Stripe checkout session creation
   // For now, return mock response
@@ -50,7 +50,7 @@ export async function createCheckoutSession(
 }
 
 export async function createCustomerPortal(
-  stripeCustomerId: string,
+  _stripeCustomerId: string,
   returnUrl: string
 ) {
   // TODO: Implement Stripe customer portal
@@ -59,7 +59,7 @@ export async function createCustomerPortal(
   };
 }
 
-export function verifyWebhookSignature(body: string, signature: string): boolean {
+export function verifyWebhookSignature(_body: string, _signature: string): boolean {
   // TODO: Implement webhook signature verification
   // const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
   // const event = stripe.webhooks.constructEvent(body, signature, endpointSecret);

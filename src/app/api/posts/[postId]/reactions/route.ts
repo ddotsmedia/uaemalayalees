@@ -6,10 +6,10 @@ const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
     const body = await request.json();
     const { authorId, type } = body;
 
@@ -93,11 +93,11 @@ export async function POST(
 }
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { postId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
 
     const reactions = await prisma.reaction.findMany({
       where: { postId },

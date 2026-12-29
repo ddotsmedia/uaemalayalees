@@ -16,6 +16,7 @@ export function generateSlug(name: string): string {
     .trim()
     .replace(/\s+/g, '-')
     .replace(/[^\w\-]/g, '')
+    .replace(/-+/g, '-')
     .slice(0, 50);
   const random = Math.random().toString(36).substring(2, 6);
   return `${base}-${random}`;

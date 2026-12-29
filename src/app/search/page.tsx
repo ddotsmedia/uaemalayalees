@@ -118,7 +118,7 @@ export default function SearchPage() {
               </div>
             )}
 
-            {filters.type !== 'business' && filters.type !== '' && (
+            {filters.type !== 'business' && (
               <div>
                 <label className="block text-sm font-medium text-text mb-2">
                   Professional Category

@@ -5,12 +5,13 @@ import { prisma } from '@/lib/db';
 export const revalidate = 60; // ISR: revalidate every 60 seconds
 
 type Props = {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
   const business = await prisma.businessPage.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
   });
 
   if (!business) {
@@ -24,15 +25,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: business.description || `Connect with ${business.name}`,
     openGraph: {
       title: business.name,
-      description: business.description,
+      description: business.description ?? undefined,
       images: business.logoUrl ? [business.logoUrl] : [],
       url: `https://uaemalayalees.com/business/${business.slug}`,
-      type: 'business.business',
+      type: 'website',
     },
     twitter: {
       card: 'summary',
       title: business.name,
-      description: business.description,
+      description: business.description ?? undefined,
       images: business.logoUrl ? [business.logoUrl] : [],
     },
   };
@@ -67,7 +68,7 @@ async function getBusinessData(slug: string) {
 }
 
 export default async function BusinessPage({ params }: Props) {
-  const business = await getBusinessData(params.slug);
+  const business = await getBusinessData((await params).slug);
 
   if (!business) {
     notFound();

@@ -86,25 +86,17 @@ export async function GET(request: NextRequest) {
       },
       include: {
         initiator: {
-          include: {
-            personalProfile: {
-              select: {
-                username: true,
-                name: true,
-                photoUrl: true,
-              },
-            },
+          select: {
+            username: true,
+            name: true,
+            photoUrl: true,
           },
         },
         receiver: {
-          include: {
-            personalProfile: {
-              select: {
-                username: true,
-                name: true,
-                photoUrl: true,
-              },
-            },
+          select: {
+            username: true,
+            name: true,
+            photoUrl: true,
           },
         },
       },
@@ -126,7 +118,7 @@ export async function GET(request: NextRequest) {
         .map(c => ({
           id: c.id,
           type: 'connection',
-          users: [c.initiator.personalProfile, c.receiver.personalProfile],
+          users: [c.initiator, c.receiver],
           createdAt: c.createdAt,
           description: 'Made a new connection',
         })),

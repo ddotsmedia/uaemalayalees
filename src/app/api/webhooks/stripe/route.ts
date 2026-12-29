@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/db';
 
 // TODO: In production, replace with real Stripe webhook handling
 // import Stripe from 'stripe';
@@ -60,7 +59,7 @@ export async function POST(request: NextRequest) {
   }
 }
 
-async function handleSubscriptionEvent(data: any) {
+async function handleSubscriptionEvent(_data: unknown) {
   // TODO: Update subscription in database based on Stripe event
   // const customerId = data.customer;
   // Find user with this Stripe customer ID
@@ -68,19 +67,19 @@ async function handleSubscriptionEvent(data: any) {
   console.log('[Webhook] Subscription event processed');
 }
 
-async function handlePaymentSucceeded(data: any) {
+async function handlePaymentSucceeded(_data: unknown) {
   // TODO: Create Payment record and update subscription
   // const customerId = data.customer;
   // const amount = data.amount_paid;
   console.log('[Webhook] Payment succeeded');
 }
 
-async function handlePaymentFailed(data: any) {
+async function handlePaymentFailed(_data: unknown) {
   // TODO: Log payment failure
   console.log('[Webhook] Payment failed');
 }
 
-async function handleSubscriptionCancelled(data: any) {
+async function handleSubscriptionCancelled(_data: unknown) {
   // TODO: Downgrade subscription to free tier
   // const customerId = data.customer;
   console.log('[Webhook] Subscription cancelled');

@@ -7,7 +7,6 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { email, phone, otp } = body;
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
 
     if (!email || !phone || !otp) {
       return NextResponse.json(
