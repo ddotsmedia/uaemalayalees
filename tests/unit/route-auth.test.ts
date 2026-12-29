@@ -40,6 +40,8 @@ const PUBLIC_GET = new Set([
   'businesses',
   'follow',
   'profiles',
+  'groups', // public group directory
+  'events', // public event and festival listing
 ]);
 
 // Writes that need no session because they are not tied to a person.

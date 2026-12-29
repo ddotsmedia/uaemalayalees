@@ -8,6 +8,7 @@ const testEnv = {
   APP_ENV: "test",
   MAIL_STUB: "1",
   SIGNIN_SEND_LIMIT: "50",
+  SIGNIN_IP_LIMIT: "500",
   NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'local-e2e-secret-only-for-tests-0123456789',
   NEXTAUTH_URL: baseURL,
 };

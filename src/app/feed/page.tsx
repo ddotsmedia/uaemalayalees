@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/lib/use-current-user';
+import { profilePath } from '@/lib/profile-path';
 
 interface ActivityItem {
   id: string;
@@ -105,7 +106,7 @@ export default function FeedPage() {
             <div key={item.id} className="card">
               {item.type === 'profile_update' && item.user && (
                 <Link
-                  href={`/profile/${item.user.username}`}
+                  href={`${profilePath(item.user.username)}`}
                   className="flex items-center gap-3 hover:opacity-75 transition-opacity"
                 >
                   <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
@@ -134,7 +135,7 @@ export default function FeedPage() {
               {item.type === 'connection' && item.users && item.users.length >= 2 && (
                 <div className="flex items-center gap-3">
                   <div className="flex">
-                    <Link href={`/profile/${item.users[0].username}`}>
+                    <Link href={`${profilePath(item.users[0].username)}`}>
                       <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center overflow-hidden border-2 border-bg">
                         {item.users[0].photoUrl ? (
                           <img
@@ -147,7 +148,7 @@ export default function FeedPage() {
                         )}
                       </div>
                     </Link>
-                    <Link href={`/profile/${item.users[1].username}`}>
+                    <Link href={`${profilePath(item.users[1].username)}`}>
                       <div className="h-10 w-10 rounded-full bg-accent/20 flex items-center justify-center overflow-hidden border-2 border-bg -ml-3">
                         {item.users[1].photoUrl ? (
                           <img
@@ -164,14 +165,14 @@ export default function FeedPage() {
                   <div className="flex-1">
                     <p className="font-medium text-text">
                       <Link
-                        href={`/profile/${item.users[0].username}`}
+                        href={`${profilePath(item.users[0].username)}`}
                         className="text-primary hover:underline"
                       >
                         {item.users[0].name}
                       </Link>
                       {' and '}
                       <Link
-                        href={`/profile/${item.users[1].username}`}
+                        href={`${profilePath(item.users[1].username)}`}
                         className="text-primary hover:underline"
                       >
                         {item.users[1].name}

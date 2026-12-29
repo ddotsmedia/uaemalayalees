@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { storageBackend } from '@/lib/cv-storage';
 
 // The signed-in user's own summary. Returns 401 when signed out.
 export async function GET() {
@@ -29,6 +30,7 @@ export async function GET() {
         role: user.role,
         locale: user.locale,
         username: user.personalProfile?.username ?? null,
+        cvUploadEnabled: storageBackend() !== 'none',
       },
     });
   } catch (error) {

@@ -132,3 +132,58 @@ Goal: no route writes or returns private data without a session; identity comes 
 2. Legacy profile creation still lets a user create the profile row for their own account only (fixed), but duplicate creation returns 500 instead of 409.
 3. Malayalam strings need a native-speaker check.
 4. The admin moderation list shows the reporter email. It is returned only by the admin-only GET /api/reports.
+
+## Release-1 continuation (signed-in flows, Steps 2-3)
+
+### A. Signed-in flows (local Postgres and Redis)
+- Local containers only: `uam-pg` (Postgres 16, 127.0.0.1:55432) and `uam-redis` (Redis 7, 127.0.0.1:56379). No prune, no remote database.
+- `docs/migrations/release-1-profile.sql` applied to a scratch database; `prisma migrate diff` after applying returns an empty migration (the SQL matches the schema).
+- Test-only mail stub: active only when `APP_ENV=test` and `MAIL_STUB=1`. Stores the last message in Redis for 15 minutes. Tests read the code from there. Never set in production.
+- `tests/e2e/flows.spec.ts` (8 tests, 390px and 1280px): sign-up for members A and B, profile creation, privacy (phone and home district hidden from guests and members, shown to connections), post, comment, reaction, follow, connect, report, admin moderation, and a member refused on admin actions.
+- `tests/e2e/community.spec.ts`: onboarding, profile editor, CV upload and privacy, follow and connect buttons, emirate page, groups, events and RSVP, festival calendar, Malayalam labels.
+
+Failures found by the signed-in runs and fixed:
+1. Follow duplicate check used `findUnique` with nullable compound keys; Prisma rejects this. Now `findFirst`.
+2. Profile update ignored `phone`; now accepted, stored on the user row, unique (409 on clash).
+3. Sign-in test race (waiting for a navigation that had already happened); helper polls the URL.
+4. Per-email sign-in limit (3 per 15 minutes) and per-IP limit (20 per 15 minutes) were hit by repeated test runs. The e2e config raises the per-email limit with `SIGNIN_SEND_LIMIT` (production default 3), and a global setup clears rate-limit keys in the local test Redis (refuses non-local URLs).
+
+### B. CI and push
+- `.github/workflows/ci.yml` also runs on push to `release-**`. `deploy.yml` is unchanged.
+- `release-1` pushed to `origin` (not `main`). No merge, no PR.
+
+### C. Onboarding, profile editor, CV, follow and connect
+- `/onboarding` (4 steps: basics, work, skills and languages, privacy). Creates the profile, then saves emirate, area, languages, skills, work, phone and visibility through the owner-only PATCH.
+- `/settings/profile` (editor): basics, emirate, area, home district, languages, open-to-work, phone, the three visibility settings, work and education lists, skills, CV panel, and a live profile-strength score.
+- Profile page: Follow and Connect buttons (state computed on the server), CV download link when the viewer may see the CV.
+- CV: PDF only (checked by the first bytes, `%PDF-`), 5 MB maximum, owner upload and remove, visibility checked on download (`Cache-Control: private, no-store`).
+- Storage: R2 through its S3 API with AWS SigV4 implemented in `src/lib/sigv4.ts` (no SDK). The signer is checked against the AWS published test vector. Local disk in development and in the e2e test environment only (`.private-uploads/`, git-ignored). Production without R2: upload is switched off (503 and the editor shows "not available").
+- EN and ML strings for all new screens (`messages/en.json`, `messages/ml.json`).
+
+### D. Emirates, groups, events, festival calendar
+- Models `Group`, `Membership`, `Event`, `Rsvp` (additive). SQL in `docs/migrations/release-1-community.sql`.
+- Routes: `groups` (list, create: creator becomes group admin), `groups/[groupId]/membership` (join, leave; the last admin cannot leave while members remain: 409), `events` (list public; create: festivals are admin-only, group events need a group admin or a site admin), `events/[eventId]/rsvp` (one RSVP per person, upsert; delete).
+- Pages: `/emirates/[slug]` (404 for unknown slugs), `/groups`, `/groups/[groupId]`, `/events`, `/calendar` (festivals and events by month, UAE time).
+
+### Tests (this continuation)
+- Unit: 182 passing, including the static route audit (new public list endpoints `groups` and `events` added with a reason), community behaviour tests (401 signed out; 403 for non-admin festival, non-admin group event, another user's CV, private CV for a non-connection), SigV4 test vector, CV storage rules, Stripe signature.
+
+### Late fixes from the full e2e run
+5. Profile URLs with a leading `@` never matched a route (Next.js does not route `@` segments). Profile links now drop the `@` (`profilePath()`), and the page adds it back (`usernameFromParam()`). Existing stored usernames are unchanged.
+6. The profile page had two dead buttons (Follow, Connect, Send Message) with no handlers. Removed; the working buttons sit in the header.
+7. Follow and connect returned a 500 (foreign key) when the viewer had no profile. Now 400 "Create your profile first".
+8. Per-IP sign-in code limit (20 per 15 minutes) was reached in a full run. The e2e config raises it with `SIGNIN_IP_LIMIT` (production default 20).
+
+### Results at the end of this continuation
+- `npx playwright test` (local Postgres and Redis, both viewports): 44 tests passing (signed-in flows, community and onboarding, CV, follow and connect, emirate pages, groups, events and RSVP, festival rule, Malayalam labels, smoke and signed-out checks).
+- `npm run lint`: 0 errors. `npx tsc --noEmit`: 0 errors. `npx vitest run`: 182 passing. `next build`: passes.
+- CI on `release-1`: the run for the pushed trigger commit (`3b46b54`) passed. Commits made after that are not yet pushed at the time of writing.
+
+### Known gaps (not done in this continuation)
+- Followers page (`/profile/[username]/followers`) sends the username where the API expects a user ID. Pre-existing; needs a fix before release.
+- R2 storage path is implemented and signed against the AWS test vector, but has not been run against a live R2 bucket.
+- Onboarding and editor copy are in EN and ML, but the Malayalam translations need a native-speaker review. Visual review at 390px and 1280px was done by the Playwright runs, not by eye.
+- Group and event editing and deletion are not built; only create, list, join, leave and RSVP.
+- Events and groups have no moderation queue beyond the existing report flow.
+- The Malayalam "change language" test only checks labels, not every string.
+- Docker containers `uam-pg` and `uam-redis` are still running on 127.0.0.1 (ports 55432 and 56379). Remove with `docker rm -f` when finished.

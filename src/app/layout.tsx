@@ -1,20 +1,10 @@
 import type { Metadata } from 'next';
-import { cookies } from 'next/headers';
 import { Noto_Sans_Malayalam } from 'next/font/google';
 
 import SiteHeader from '@/components/SiteHeader';
-import { LOCALE_COOKIE, DEFAULT_LOCALE, type Locale, resolveLocale } from '@/lib/i18n';
-import { prisma } from '@/lib/db';
-import { getViewerId } from '@/lib/session';
+import { getRequestLocale } from '@/lib/locale-server';
 
 import './globals.css';
-
-async function savedLocaleFor(userId: string | null): Promise<Locale> {
-  if (!userId) return DEFAULT_LOCALE;
-  const user = await prisma.user.findUnique({ where: { id: userId }, select: { locale: true } });
-  return resolveLocale(user?.locale);
-}
-
 
 // Malayalam script font. Loaded for every page; applied only when the page language is Malayalam.
 const malayalamFont = Noto_Sans_Malayalam({
@@ -40,9 +30,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const cookieLocale = cookieStore.get(LOCALE_COOKIE)?.value;
-  const locale = cookieLocale ? resolveLocale(cookieLocale) : await savedLocaleFor(await getViewerId());
+  const locale = await getRequestLocale();
 
   return (
     <html lang={locale} className={malayalamFont.variable} suppressHydrationWarning>

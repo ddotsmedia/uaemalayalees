@@ -12,6 +12,10 @@ export async function POST(request: NextRequest) {
     const limited = await rateLimitRequest(request, 'follow:create', 200, 3600);
     if (limited) return limited;
     const followerId = auth.userId;
+    const ownProfile = await prisma.personalProfile.findUnique({ where: { userId: followerId }, select: { id: true } });
+    if (!ownProfile) {
+      return NextResponse.json({ success: false, error: 'Create your profile first' }, { status: 400 });
+    }
     const { targetId, targetType } = body;
 
     if (!followerId || !targetId || !targetType) {

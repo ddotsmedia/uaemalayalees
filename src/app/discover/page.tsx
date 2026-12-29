@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/lib/use-current-user';
+import { profilePath } from '@/lib/profile-path';
 
 interface Suggestion {
   userId: string;
@@ -107,7 +108,7 @@ export default function DiscoverPage() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {suggestions.map((person) => (
             <div key={person.userId} className="card">
-              <Link href={`/profile/${person.username}`}>
+              <Link href={`${profilePath(person.username)}`}>
                 <div className="text-center mb-4">
                   <div className="h-24 w-24 rounded-full mx-auto mb-3 bg-primary/20 flex items-center justify-center overflow-hidden">
                     {person.photoUrl ? (

@@ -93,6 +93,10 @@ model User {
   moderationFlags   ModerationFlag[]
   dailyAnalytics    DailyAnalytics[]
   refreshTokens     RefreshToken[]
+  groupsCreated     Group[]      @relation("GroupCreator")
+  memberships       Membership[]
+  eventsOrganized   Event[]      @relation("EventOrganizer")
+  rsvps             Rsvp[]
 
   @@index([email])
   @@index([phone])
@@ -712,4 +716,90 @@ model Skill {
 
   @@unique([profileId, name])
   @@index([profileId])
+}
+
+// ============================================================================
+// COMMUNITY: emirate groups, memberships, events, RSVPs
+// ============================================================================
+
+enum GroupRole {
+  MEMBER
+  ADMIN
+}
+
+enum RsvpStatus {
+  GOING
+  INTERESTED
+}
+
+enum EventKind {
+  EVENT
+  FESTIVAL
+}
+
+model Group {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String?  @db.Text
+  emirate         String   // emirate slug, e.g. "dubai"
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdBy       User     @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  memberships     Membership[]
+  events          Event[]
+
+  @@index([emirate])
+}
+
+model Membership {
+  id              String    @id @default(cuid())
+  groupId         String
+  userId          String
+  role            GroupRole @default(MEMBER)
+  createdAt       DateTime  @default(now())
+
+  group           Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model Event {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?   @db.Text
+  kind            EventKind @default(EVENT)
+  emirate         String    // emirate slug
+  location        String
+  startsAt        DateTime
+  endsAt          DateTime?
+  organizerId     String
+  groupId         String?
+  createdAt       DateTime  @default(now())
+
+  organizer       User      @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  group           Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  rsvps           Rsvp[]
+
+  @@index([emirate, startsAt])
+  @@index([kind, startsAt])
+}
+
+model Rsvp {
+  id              String     @id @default(cuid())
+  eventId         String
+  userId          String
+  status          RsvpStatus @default(GOING)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  event           Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
 }

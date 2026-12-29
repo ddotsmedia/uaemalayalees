@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { profilePath } from '@/lib/profile-path';
 
 interface Follower {
   id: string;
@@ -74,7 +75,7 @@ export default function FollowersPage() {
             {followers.map((follow) => (
               <Link
                 key={follow.id}
-                href={`/profile/${follow.followerProfile.username}`}
+                href={`${profilePath(follow.followerProfile.username)}`}
                 className="flex items-center gap-4 p-3 rounded-lg hover:bg-bg-secondary transition-colors"
               >
                 <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">

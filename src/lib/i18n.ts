@@ -30,3 +30,8 @@ export function t(locale: Locale, key: string): string {
   };
   return read(catalogs[locale]) ?? read(catalogs[DEFAULT_LOCALE]) ?? key;
 }
+
+// Like t(), with {name} placeholders: tf(locale, 'editor.strength', { score: 80 })
+export function tf(locale: Locale, key: string, vars: Record<string, string | number> = {}): string {
+  return t(locale, key).replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? `{${name}}`));
+}

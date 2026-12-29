@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { profilePath } from '@/lib/profile-path';
 
 interface Report {
   id: string;
@@ -128,7 +129,7 @@ export default function ModerationPage() {
                   </h3>
                   {report.targetPersonalProfile ? (
                     <Link
-                      href={`/profile/${report.targetPersonalProfile.username}`}
+                      href={`${profilePath(report.targetPersonalProfile.username)}`}
                       className="text-sm text-primary hover:underline"
                     >
                       {report.targetPersonalProfile.name}

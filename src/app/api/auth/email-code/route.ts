@@ -11,7 +11,7 @@ const GENERIC_RESPONSE = {
 // Same response for new and existing emails, so accounts cannot be probed.
 export async function POST(request: NextRequest) {
   try {
-    const limited = await rateLimitRequest(request, 'auth:email-code', 20, 900);
+    const limited = await rateLimitRequest(request, 'auth:email-code', Number(process.env.SIGNIN_IP_LIMIT) || 20, 900);
     if (limited) return limited;
 
     const body = await request.json().catch(() => null);

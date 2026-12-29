@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/lib/use-current-user';
+import { profilePath } from '@/lib/profile-path';
 
 interface Connection {
   id: string;
@@ -111,7 +112,7 @@ export default function ConnectionsPage() {
                 className="flex items-center justify-between gap-4 p-4 rounded-lg border border-border"
               >
                 <Link
-                  href={`/profile/${conn.initiator.username}`}
+                  href={`${profilePath(conn.initiator.username)}`}
                   className="flex items-center gap-3 flex-1 hover:opacity-75"
                 >
                   <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">

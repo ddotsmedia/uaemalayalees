@@ -5,6 +5,10 @@ import { timeAgo } from '@/lib/utils';
 import { getViewerId } from '@/lib/session';
 import { relationshipFor } from '@/lib/relationship';
 import { redactProfile } from '@/lib/profile-view';
+import { getRequestLocale } from '@/lib/locale-server';
+import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
+import { t } from '@/lib/i18n';
+import { profilePath, usernameFromParam } from '@/lib/profile-path';
 
 export const revalidate = 60; // ISR: revalidate every 60 seconds
 
@@ -13,9 +17,9 @@ type Props = {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { username } = await params;
+  const { username: param } = await params;
   const profile = await prisma.personalProfile.findUnique({
-    where: { username },
+    where: { username: usernameFromParam(param) },
     include: { user: true },
   });
 
@@ -32,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: profile.name,
       description: profile.headline || profile.bio || undefined,
       images: profile.photoUrl ? [profile.photoUrl] : [],
-      url: `https://uaemalayalees.com/profile/${profile.username}`,
+      url: `https://uaemalayalees.com${profilePath(profile.username)}`,
       type: 'profile',
     },
     twitter: {
@@ -77,13 +81,39 @@ async function getProfileData(username: string) {
 }
 
 export default async function ProfilePage({ params }: Props) {
-  const profile = await getProfileData((await params).username);
+  const profile = await getProfileData(usernameFromParam((await params).username));
 
   if (!profile) {
     notFound();
   }
 
   const followersCount = profile.followers.length;
+
+  // Viewer state, computed on the server
+  const viewerId = await getViewerId();
+  const locale = await getRequestLocale();
+  const isSelf = viewerId === profile.userId;
+  const followRow = viewerId && !isSelf
+    ? await prisma.follow.findFirst({ where: { followerId: viewerId, targetPersonalProfileId: profile.userId }, select: { id: true } })
+    : null;
+  const link = viewerId && !isSelf
+    ? await prisma.connection.findFirst({
+        where: {
+          OR: [
+            { initiatorId: viewerId, receiverId: profile.userId },
+            { initiatorId: profile.userId, receiverId: viewerId },
+          ],
+        },
+        select: { status: true, initiatorId: true },
+      })
+    : null;
+  const connection: ConnectionState = !link
+    ? 'none'
+    : link.status === 'ACCEPTED'
+      ? 'connected'
+      : link.initiatorId === viewerId
+        ? 'requested'
+        : 'incoming';
   const followingCount = profile.following.length;
 
   return (
@@ -151,7 +181,21 @@ export default async function ProfilePage({ params }: Props) {
                 )}
                 <span>📅 Joined {timeAgo(profile.joinedAt)}</span>
                 {profile.phone && <span>📞 {profile.phone}</span>}
+                {profile.cv && (
+                  <a href={`/api/profiles/${profile.userId}/cv`} className="text-primary underline">{t(locale, 'profile.downloadCv')}</a>
+                )}
               </div>
+              {!isSelf && (
+                <div className="mt-4">
+                  <ProfileActions
+                    locale={locale}
+                    targetUserId={profile.userId}
+                    viewerSignedIn={!!viewerId}
+                    initialFollowing={!!followRow}
+                    initialConnection={connection}
+                  />
+                </div>
+              )}
 
               {/* Stats */}
               <div className="mt-4 flex gap-6 border-t border-border pt-4">
@@ -182,13 +226,6 @@ export default async function ProfilePage({ params }: Props) {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Action Buttons */}
-          <div className="card space-y-2">
-            <button className="btn-primary w-full">Follow</button>
-            <button className="btn-secondary w-full">Send Message</button>
-            <button className="btn-secondary w-full">Connect</button>
-          </div>
-
           {/* Suggested Profiles (Empty for Phase 1) */}
           <div className="card">
             <h3 className="font-semibold mb-4">Suggested Connections</h3>
