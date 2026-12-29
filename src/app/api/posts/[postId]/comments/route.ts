@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
-import { requireUser } from '@/lib/api-auth';
+import { forbidden, requireUser } from '@/lib/api-auth';
+import { isBlockedEitherWay } from '@/lib/blocks';
+import { accountAllows } from '@/lib/account-limits';
 
 const MAX_COMMENT_LENGTH = 300;
 
@@ -33,10 +35,17 @@ export async function POST(
       );
     }
 
+    if (!(await accountAllows(auth.userId, 'comments:create', 20, 500))) {
+      return NextResponse.json({ success: false, error: 'You have reached today’s comment limit' }, { status: 429 });
+    }
+
     // Verify post exists
     const post = await prisma.post.findUnique({
       where: { id: postId, deletedAt: null },
     });
+    if (post && (await isBlockedEitherWay(auth.userId, post.authorId))) {
+      return forbidden('You cannot comment on this post');
+    }
 
     if (!post) {
       return NextResponse.json(
