@@ -7,13 +7,15 @@ import { emirateName } from '@/lib/community';
 import { formatWhen } from '@/lib/format-date';
 import RsvpButtons from '@/components/community/RsvpButtons';
 import CreateEventForm from '@/components/community/CreateEventForm';
+import ManageEvent from '@/components/community/ManageEvent';
+import ReportButton from '@/components/safety/ReportButton';
 
 export default async function EventsPage() {
   const locale = await getRequestLocale();
   const viewerId = await getViewerId();
   const events = await prisma.event.findMany({
     where: { startsAt: { gte: new Date() } },
-    select: { id: true, title: true, kind: true, emirate: true, location: true, startsAt: true },
+    select: { id: true, title: true, kind: true, emirate: true, location: true, startsAt: true, organizerId: true, groupId: true },
     orderBy: { startsAt: 'asc' },
     take: 100,
   });
@@ -25,6 +27,13 @@ export default async function EventsPage() {
     : [];
   const myStatus = new Map(mine.map(r => [r.eventId, r.status]));
   const isAdmin = viewerId ? await isAdminUser(viewerId) : false;
+  const adminGroups = new Set(
+    viewerId
+      ? (await prisma.membership.findMany({ where: { userId: viewerId, role: 'ADMIN' }, select: { groupId: true } })).map(m => m.groupId)
+      : [],
+  );
+  const canManage = (e: { organizerId: string; groupId: string | null }) =>
+    !!viewerId && (isAdmin || e.organizerId === viewerId || (!!e.groupId && adminGroups.has(e.groupId)));
 
   return (
     <main className="container-content py-8 grid gap-8 md:grid-cols-3">
@@ -41,6 +50,8 @@ export default async function EventsPage() {
               <p className="text-sm text-text-secondary">
                 {formatWhen(e.startsAt, locale)} · {e.location} · {emirateName(e.emirate)}
               </p>
+              {viewerId && !canManage(e) && <ReportButton locale={locale} targetType="event" targetId={e.id} signedIn />}
+              {canManage(e) && <ManageEvent locale={locale} eventId={e.id} title={e.title} location={e.location} />}
               <RsvpButtons
                 locale={locale}
                 eventId={e.id}

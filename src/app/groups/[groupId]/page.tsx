@@ -5,6 +5,9 @@ import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 import { emirateName } from '@/lib/community';
 import GroupMembership from '@/components/community/GroupMembership';
+import ManageGroup from '@/components/community/ManageGroup';
+import ReportButton from '@/components/safety/ReportButton';
+import { canManageGroup } from '@/lib/community-access';
 
 export default async function GroupPage({ params }: { params: Promise<{ groupId: string }> }) {
   const { groupId } = await params;
@@ -16,6 +19,7 @@ export default async function GroupPage({ params }: { params: Promise<{ groupId:
 
   const locale = await getRequestLocale();
   const viewerId = await getViewerId();
+  const canManage = viewerId ? await canManageGroup(viewerId, groupId) : false;
   const membership = viewerId
     ? await prisma.membership.findUnique({ where: { groupId_userId: { groupId, userId: viewerId } }, select: { role: true } })
     : null;
@@ -31,6 +35,8 @@ export default async function GroupPage({ params }: { params: Promise<{ groupId:
       </header>
       {group.description && <p className="whitespace-pre-line">{group.description}</p>}
       <GroupMembership locale={locale} groupId={group.id} signedIn={!!viewerId} initialJoined={!!membership} />
+      {viewerId && <ReportButton locale={locale} targetType="group" targetId={group.id} signedIn />}
+      {canManage && <ManageGroup locale={locale} groupId={group.id} name={group.name} description={group.description} />}
     </main>
   );
 }
