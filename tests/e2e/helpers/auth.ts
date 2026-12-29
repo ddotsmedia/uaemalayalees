@@ -10,7 +10,7 @@ export async function readSignInCode(email: string): Promise<string> {
     for (let i = 0; i < 20; i++) {
       const raw = await redis.get(`mailstub:${email}`);
       if (raw) {
-        const match = (JSON.parse(raw) as { text: string }).text.match(/code is (\d{6})/);
+        const match = (JSON.parse(raw) as { text: string }).text.match(/\b(\d{6})\b/);
         if (match) return match[1];
       }
       await new Promise(r => setTimeout(r, 250));

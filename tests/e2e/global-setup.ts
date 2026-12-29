@@ -10,7 +10,7 @@ export default async function globalSetup() {
   }
   const redis = new Redis(url, { maxRetriesPerRequest: 2 });
   try {
-    for (const pattern of ['rl:*', 'signin-*', 'mailstub:*']) {
+    for (const pattern of ['rl:*', 'rlu:*', 'signin-*', 'delete-*', 'mailstub:*']) {
       const keys = await redis.keys(pattern);
       if (keys.length) await redis.del(...keys);
     }

@@ -132,7 +132,7 @@ export async function GET(request: NextRequest) {
       follows.map(async f => ({
         id: f.id,
         followerId: f.followerId,
-        profile: await prisma.personalProfile.findUnique({
+        followerProfile: await prisma.personalProfile.findUnique({
           where: { userId: f.followerId },
           select: {
             userId: true,
@@ -148,7 +148,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: followers,
+      data: followers.filter(f => f.followerProfile !== null),
     });
   } catch (error) {
     console.error('Fetch followers error:', error);
