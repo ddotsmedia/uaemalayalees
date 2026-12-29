@@ -49,3 +49,8 @@ fix-admin-login.sh
 files/
 files.zip
 *.tsbuildinfo
+
+# Test output
+/test-results/
+/playwright-report/
+playwright/.cache/
