@@ -3,9 +3,20 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.PORT || 3000);
 const baseURL = process.env.E2E_BASE_URL || `http://localhost:${PORT}`;
 
+// Test-only settings. APP_ENV=test enables the mail stub; never set this in production.
+const testEnv = {
+  APP_ENV: "test",
+  MAIL_STUB: "1",
+  SIGNIN_SEND_LIMIT: "50",
+  NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET || 'local-e2e-secret-only-for-tests-0123456789',
+  NEXTAUTH_URL: baseURL,
+};
+
 export default defineConfig({
-  testDir: 'tests/e2e',
-  fullyParallel: true,
+  testDir: "tests/e2e",
+  globalSetup: "tests/e2e/global-setup.ts",
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
@@ -31,5 +42,6 @@ export default defineConfig({
         url: baseURL,
         reuseExistingServer: !process.env.CI,
         timeout: 300_000,
+        env: { ...(process.env as Record<string, string>), ...testEnv },
       },
 });

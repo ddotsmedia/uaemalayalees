@@ -46,6 +46,8 @@ const profileUpdateSchema = z.object({
     .max(10)
     .optional(),
   skills: z.array(z.string().trim().min(1).max(40)).max(50).optional(),
+  // Phone lives on the User row; stored as digits with an optional leading +. Never shown without visibility.
+  phone: z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/).nullable().optional(),
   // Existing fields, kept from the original endpoint
   categoryId: z.string().min(1).optional(),
   locationId: z.string().min(1).optional(),
@@ -117,7 +119,14 @@ export async function PATCH(
         { status: 400 }
       );
     }
-    const { experiences, educations, skills, languages, ...fields } = parsed.data;
+    const { experiences, educations, skills, languages, phone, ...fields } = parsed.data;
+    const phoneDigits = phone === undefined ? undefined : phone === null ? null : phone.replace(/[^0-9+]/g, '');
+    if (phoneDigits) {
+      const taken = await prisma.user.findFirst({ where: { phone: phoneDigits, NOT: { id: userId } }, select: { id: true } });
+      if (taken) {
+        return NextResponse.json({ success: false, error: 'That phone number is already in use' }, { status: 409 });
+      }
+    }
 
     const existing = await prisma.personalProfile.findUnique({ where: { userId }, select: { id: true } });
     if (!existing) {
@@ -125,6 +134,9 @@ export async function PATCH(
     }
 
     await prisma.$transaction(async tx => {
+      if (phoneDigits !== undefined) {
+        await tx.user.update({ where: { id: userId }, data: { phone: phoneDigits } });
+      }
       await tx.personalProfile.update({
         where: { userId },
         data: {

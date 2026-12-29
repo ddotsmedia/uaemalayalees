@@ -22,14 +22,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if already following
-    const existing = await prisma.follow.findUnique({
+    // findFirst: Prisma rejects null inside a compound unique key lookup
+    const existing = await prisma.follow.findFirst({
       where: {
-        followerId_targetPersonalProfileId_targetBusinessPageId: {
-          followerId,
-          targetPersonalProfileId: targetType === 'personal' ? targetId : null,
-          targetBusinessPageId: targetType === 'business' ? targetId : null,
-        },
+        followerId,
+        targetPersonalProfileId: targetType === 'personal' ? targetId : null,
+        targetBusinessPageId: targetType === 'business' ? targetId : null,
       },
+      select: { id: true },
     });
 
     if (existing) {
