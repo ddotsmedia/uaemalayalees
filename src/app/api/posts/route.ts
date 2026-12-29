@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 const MAX_POST_LENGTH = 500;
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'posts:create', 20, 3600);
+    if (limited) return limited;
     const { authorId, content, media } = body;
 
     if (!authorId || !content) {

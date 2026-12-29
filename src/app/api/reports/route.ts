@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkAndAutoSuspend } from '@/lib/moderation';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'reports:create', 10, 3600);
+    if (limited) return limited;
     const { reporterId, targetId, targetType, reason, message } = body;
 
     if (!reporterId || !targetId || !targetType || !reason) {

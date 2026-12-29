@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'follow:create', 200, 3600);
+    if (limited) return limited;
     const { followerId, targetId, targetType } = body;
 
     if (!followerId || !targetId || !targetType) {

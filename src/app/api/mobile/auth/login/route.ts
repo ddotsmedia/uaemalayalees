@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 // TODO: npm install jsonwebtoken
 // import jwt from 'jsonwebtoken';
@@ -10,6 +11,8 @@ const REFRESH_EXPIRY = 7 * 24 * 60 * 60; // 7 days in seconds
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'auth:mobile-login', 10, 900);
+    if (limited) return limited;
     const { email, phone, otp } = body;
 
     if (!email || !phone || !otp) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { notifyPostLike } from '@/lib/notifications';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 'fire', 'rocket'];
 
@@ -11,6 +12,8 @@ export async function POST(
   try {
     const { postId } = await params;
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'reactions:create', 300, 3600);
+    if (limited) return limited;
     const { authorId, type } = body;
 
     if (!authorId || !type) {

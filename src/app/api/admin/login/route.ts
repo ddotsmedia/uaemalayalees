@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'auth:admin-login', 10, 900);
+    if (limited) return limited;
     const { email, password } = body;
 
     if (!email || !password) {

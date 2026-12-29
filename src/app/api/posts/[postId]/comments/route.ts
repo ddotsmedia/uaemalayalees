@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
 
 const MAX_COMMENT_LENGTH = 300;
 
@@ -10,6 +11,8 @@ export async function POST(
   try {
     const { postId } = await params;
     const body = await request.json();
+    const limited = await rateLimitRequest(request, 'comments:create', 60, 3600);
+    if (limited) return limited;
     const { authorId, content, parentCommentId } = body;
 
     if (!authorId || !content) {
