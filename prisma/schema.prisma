@@ -97,6 +97,10 @@ model User {
   memberships       Membership[]
   eventsOrganized   Event[]      @relation("EventOrganizer")
   rsvps             Rsvp[]
+  jobsPosted        Job[]        @relation("JobPoster")
+  applications      Application[]
+  blocksMade        Block[]      @relation("BlockerUser")
+  blocksReceived    Block[]      @relation("BlockedUser")
 
   @@index([email])
   @@index([phone])
@@ -384,11 +388,25 @@ model Report {
   targetBusinessPageId    String?
   targetBusinessPage      BusinessPage? @relation("TargetBusinessPage", fields: [targetBusinessPageId], references: [id], onDelete: Cascade)
 
+  // What was reported (exactly one is set for a new report)
+  targetPostId            String?
+  targetPost              Post?    @relation(fields: [targetPostId], references: [id], onDelete: Cascade)
+  targetJobId             String?
+  targetJob               Job?     @relation(fields: [targetJobId], references: [id], onDelete: Cascade)
+  targetGroupId           String?
+  targetGroup             Group?   @relation(fields: [targetGroupId], references: [id], onDelete: Cascade)
+  targetEventId           String?
+  targetEvent             Event?   @relation(fields: [targetEventId], references: [id], onDelete: Cascade)
+
   @@index([reporterId])
   @@index([status])
   @@index([reason])
   @@index([targetPersonalProfileId])
   @@index([targetBusinessPageId])
+  @@index([targetPostId])
+  @@index([targetJobId])
+  @@index([targetGroupId])
+  @@index([targetEventId])
 }
 
 // ============================================================================
@@ -429,6 +447,7 @@ model Post {
   comments        Comment[]
   reactions       Reaction[]
   views           PostView[]
+  reports         Report[]
   notifications   Notification[]
   moderationFlags ModerationFlag[]
   sponsoredPost   SponsoredPost?
@@ -750,6 +769,7 @@ model Group {
   createdBy       User     @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
   memberships     Membership[]
   events          Event[]
+  reports         Report[]
 
   @@index([emirate])
 }
@@ -784,6 +804,7 @@ model Event {
   organizer       User      @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
   group           Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
   rsvps           Rsvp[]
+  reports         Report[]
 
   @@index([emirate, startsAt])
   @@index([kind, startsAt])
@@ -802,4 +823,67 @@ model Rsvp {
 
   @@unique([eventId, userId])
   @@index([userId])
+}
+
+// ============================================================================
+// JOBS: postings (DRAFT / OPEN / CLOSED) and applications
+// ============================================================================
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+model Job {
+  id              String    @id @default(cuid())
+  title           String
+  company         String
+  description     String    @db.Text
+  emirate         String    // emirate slug
+  area            String?
+  status          JobStatus @default(DRAFT)
+  posterId        String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  poster          User      @relation("JobPoster", fields: [posterId], references: [id], onDelete: Cascade)
+  applications    Application[]
+  reports         Report[]
+
+  @@index([status, emirate])
+  @@index([posterId])
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  jobId           String
+  applicantId     String
+  cvKey           String?  // private storage key for the CV sent with this application
+  cvFileName      String?
+  note            String?  @db.Text
+  createdAt       DateTime @default(now())
+
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicant       User     @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, applicantId])
+  @@index([applicantId])
+}
+
+// ============================================================================
+// SAFETY: blocks between members
+// ============================================================================
+
+model Block {
+  id              String   @id @default(cuid())
+  blockerId       String
+  blockedId       String
+  createdAt       DateTime @default(now())
+
+  blocker         User     @relation("BlockerUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked         User     @relation("BlockedUser", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
 }
