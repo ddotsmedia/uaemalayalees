@@ -33,6 +33,14 @@ enum VerificationType {
   TRADELIT
 }
 
+// Who may see a field. Enforced on the server, never only in the UI.
+enum Visibility {
+  EVERYONE
+  MEMBERS
+  CONNECTIONS
+  ONLY_ME
+}
+
 enum ReportStatus {
   NEW
   REVIEWING
@@ -54,11 +62,12 @@ enum ReportReason {
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
-  phone         String    @unique
+  phone         String?   @unique // optional: Google sign-in users may not have one
   emailVerified Boolean   @default(false)
   phoneVerified Boolean   @default(false)
   role          UserRole  @default(USER)
   active        Boolean   @default(true)
+  locale        String    @default("en") // en | ml, saved per user
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -133,7 +142,19 @@ model PersonalProfile {
   headline        String?
   bio             String?  @db.Text
   photoUrl        String?
-  nativePlace     String? // Kerala district name
+  nativePlace     String? // Kerala district name (home district)
+  emirate         String?
+  area            String?
+  languages       String[] @default([])
+  openToWork      Boolean  @default(false)
+  phoneVisibility         Visibility @default(ONLY_ME)
+  homeDistrictVisibility  Visibility @default(MEMBERS)
+  cvVisibility            Visibility @default(CONNECTIONS)
+  cvKey           String?  // private storage key; never returned as a public URL
+  cvFileName      String?
+  experiences     Experience[]
+  educations      Education[]
+  skills          Skill[]
   offersServices  Boolean  @default(false)
   links           Json? // { linkedin: "...", twitter: "...", website: "..." }
   verified        Boolean  @default(false)
@@ -646,4 +667,49 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// ============================================================================
+// PROFILE DETAILS (work, education, skills)
+// ============================================================================
+
+model Experience {
+  id              String   @id @default(cuid())
+  profileId       String
+  title           String
+  company         String
+  startYear       Int?
+  endYear         Int?
+  current         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Education {
+  id              String   @id @default(cuid())
+  profileId       String
+  school          String
+  degree          String?
+  startYear       Int?
+  endYear         Int?
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Skill {
+  id              String   @id @default(cuid())
+  profileId       String
+  name            String
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, name])
+  @@index([profileId])
 }
