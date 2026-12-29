@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useCurrentUser } from '@/lib/use-current-user';
 
 interface VerificationStatus {
   type: 'EMAIL' | 'PHONE' | 'TRADELIT';
@@ -14,10 +15,8 @@ export default function VerificationPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // TODO: Get userId from session
-  const userId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('userId')
-    : null;
+  const { user: me } = useCurrentUser();
+  const userId = me?.id ?? null;
 
   const [tradelicenseForm, setTradelicenseForm] = useState({
     licenseNumber: '',
@@ -60,7 +59,6 @@ export default function VerificationPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          userId,
           ...tradelicenseForm,
         }),
       });

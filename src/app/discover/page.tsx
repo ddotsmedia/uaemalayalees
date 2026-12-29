@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCurrentUser } from '@/lib/use-current-user';
 
 interface Suggestion {
   userId: string;
@@ -21,17 +22,15 @@ export default function DiscoverPage() {
   const [error, setError] = useState('');
   const [following, setFollowing] = useState<Set<string>>(new Set());
 
-  // TODO: Get userId from session
-  const userId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('userId')
-    : null;
+  const { user: me } = useCurrentUser();
+  const userId = me?.id ?? null;
 
   useEffect(() => {
     if (!userId) return;
 
     const fetchSuggestions = async () => {
       try {
-        const res = await fetch(`/api/discover/suggestions?userId=${userId}&limit=20`);
+        const res = await fetch('/api/discover/suggestions?limit=20');
         const data = await res.json();
 
         if (!res.ok) {
@@ -56,7 +55,6 @@ export default function DiscoverPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          followerId: userId,
           targetId: targetUserId,
           targetType: 'personal',
         }),

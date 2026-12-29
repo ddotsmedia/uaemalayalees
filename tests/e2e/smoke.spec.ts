@@ -40,3 +40,30 @@ test('email code endpoint rejects a malformed email', async ({ request }) => {
   const res = await request.post('/api/auth/email-code', { data: { email: 'not-an-email' } });
   expect(res.status()).toBe(400);
 });
+
+test.describe('signed-out access', () => {
+  test('admin pages send signed-out visitors to sign-in', async ({ page }) => {
+    await page.goto('/admin/moderation');
+    await expect(page).toHaveURL(/\/auth\/signin/);
+  });
+
+  test('admin API returns 401 when signed out', async ({ request }) => {
+    expect((await request.get('/api/admin/categories')).status()).toBe(401);
+    expect((await request.get('/api/reports')).status()).toBe(401);
+  });
+
+  test('write routes return 401 when signed out', async ({ request }) => {
+    expect((await request.post('/api/posts', { data: { content: 'hi' } })).status()).toBe(401);
+    expect((await request.post('/api/follow', { data: { targetId: 'x', targetType: 'personal' } })).status()).toBe(401);
+    expect((await request.patch('/api/profiles/someone', { data: { name: 'x' } })).status()).toBe(401);
+  });
+
+  test('current-user endpoint returns 401 when signed out', async ({ request }) => {
+    expect((await request.get('/api/me')).status()).toBe(401);
+  });
+
+  test('Stripe webhook refuses to run without a configured secret', async ({ request }) => {
+    const res = await request.post('/api/webhooks/stripe', { data: { type: 'x' } });
+    expect(res.status()).toBe(503);
+  });
+});

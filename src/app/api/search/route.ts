@@ -64,7 +64,16 @@ export async function GET(request: NextRequest) {
       const [profiles, profileCount] = await Promise.all([
         prisma.personalProfile.findMany({
           where: profileWhere,
-          include: {
+          // Public fields only: no CV key, home district or contact visibility settings
+          select: {
+            userId: true,
+            username: true,
+            name: true,
+            headline: true,
+            photoUrl: true,
+            verified: true,
+            emirate: true,
+            area: true,
             category: true,
             location: true,
           },

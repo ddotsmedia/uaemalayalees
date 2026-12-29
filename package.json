@@ -15,7 +15,8 @@
     "db:studio": "prisma studio",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "make-admin": "node scripts/make-admin.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.2.0",

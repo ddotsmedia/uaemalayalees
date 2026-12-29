@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCurrentUser } from '@/lib/use-current-user';
 
 interface Connection {
   id: string;
@@ -23,17 +24,15 @@ export default function ConnectionsPage() {
   const [error, setError] = useState('');
   const [actingOn, setActingOn] = useState<string | null>(null);
 
-  // TODO: Get userId from session
-  const userId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('userId')
-    : null;
+  const { user: me } = useCurrentUser();
+  const userId = me?.id ?? null;
 
   useEffect(() => {
     if (!userId) return;
 
     const fetchConnections = async () => {
       try {
-        const res = await fetch(`/api/connect?userId=${userId}`);
+        const res = await fetch('/api/connect');
         const data = await res.json();
 
         if (!res.ok) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCurrentUser } from '@/lib/use-current-user';
 
 interface ActivityItem {
   id: string;
@@ -25,17 +26,15 @@ export default function FeedPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  // TODO: Get userId from session
-  const userId = typeof window !== 'undefined'
-    ? new URLSearchParams(window.location.search).get('userId')
-    : null;
+  const { user: me } = useCurrentUser();
+  const userId = me?.id ?? null;
 
   useEffect(() => {
     if (!userId) return;
 
     const fetchActivity = async () => {
       try {
-        const res = await fetch(`/api/activity?userId=${userId}&limit=20`);
+        const res = await fetch('/api/activity?limit=20');
         const data = await res.json();
 
         if (!res.ok) {

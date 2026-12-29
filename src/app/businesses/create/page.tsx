@@ -3,14 +3,15 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
+import { useCurrentUser } from '@/lib/use-current-user';
 
 export default function CreateBusinessPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // TODO: Get userId from session
-  const userId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('userId') : null;
+  const { user: me } = useCurrentUser();
+  const userId = me?.id ?? null;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -49,7 +50,6 @@ export default function CreateBusinessPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ownerId: userId,
           name: formData.name,
           categoryId: formData.categoryId,
           description: formData.description,
