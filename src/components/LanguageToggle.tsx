@@ -15,6 +15,12 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
     } catch {
       // Cookies blocked: the page still switches for this view only.
     }
+    // Signed-in users keep the choice on their account. Guests keep only the cookie.
+    fetch('/api/me/locale', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ locale: next }),
+    }).catch(() => undefined);
     startTransition(() => router.refresh());
   };
 
