@@ -1,6 +1,19 @@
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
+import { Noto_Sans_Malayalam } from 'next/font/google';
+
+import SiteHeader from '@/components/SiteHeader';
+import { LOCALE_COOKIE, resolveLocale } from '@/lib/i18n';
 
 import './globals.css';
+
+// Malayalam script font. Loaded for every page; applied only when the page language is Malayalam.
+const malayalamFont = Noto_Sans_Malayalam({
+  subsets: ['malayalam'],
+  weight: ['400', '500', '700'],
+  display: 'swap',
+  variable: '--font-malayalam',
+});
 
 // Every page reads from Postgres/Redis, so render per request instead of prerendering at build time
 export const dynamic = 'force-dynamic';
@@ -13,14 +26,18 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const cookieStore = await cookies();
+  const locale = resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value);
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} className={malayalamFont.variable} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
+        <SiteHeader locale={locale} />
         {children}
       </body>
     </html>

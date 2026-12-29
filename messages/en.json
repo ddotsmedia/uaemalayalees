@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "home": "Home",
+    "browse": "Browse",
+    "discover": "Discover",
+    "feed": "Feed",
+    "connections": "Connections",
+    "search": "Search",
+    "signIn": "Sign in",
+    "menu": "Menu"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "മലയാളം"
+  },
+  "footer": {
+    "tagline": "Connecting Malayalees across the UAE"
+  }
+}

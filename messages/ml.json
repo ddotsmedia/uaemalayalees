@@ -1,0 +1,19 @@
+{
+  "nav": {
+    "home": "ഹോം",
+    "browse": "ബ്രൗസ്",
+    "discover": "കണ്ടെത്തുക",
+    "feed": "ഫീഡ്",
+    "connections": "കണക്ഷനുകൾ",
+    "search": "തിരയുക",
+    "signIn": "സൈൻ ഇൻ",
+    "menu": "മെനു"
+  },
+  "language": {
+    "label": "ഭാഷ",
+    "switchTo": "English"
+  },
+  "footer": {
+    "tagline": "യുഎഇയിലെ മലയാളികളെ ബന്ധിപ്പിക്കുന്നു"
+  }
+}
