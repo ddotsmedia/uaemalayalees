@@ -13,7 +13,15 @@ Document only. Nothing in this file has been run against any server or database.
 3. Copy the server `.env` to a secure location (it holds secrets; do not paste it anywhere).
 
 ## 2. Migrations (additive only), in this order
-Each file is additive: new tables, new columns, one relaxation (`User.phone` becomes nullable). Review the SQL, then apply with `npx prisma db push` from a checkout of the release commit, pointed at production, **after** the backup.
+Each file is additive: new tables, new columns, one relaxation (`User.phone` becomes nullable). Apply them with `psql`, **not** `prisma db push`, after the backup. Each file runs in its own single transaction and stops on the first error:
+
+```
+for f in profile community jobs safety; do
+  psql "$PROD_DATABASE_URL" -v ON_ERROR_STOP=1 -1 -q -f docs/migrations/release-1-$f.sql || break
+done
+```
+
+`$PROD_DATABASE_URL` is typed in by the operator for the session and is not stored in any file.
 1. `docs/migrations/release-1-profile.sql`
 2. `docs/migrations/release-1-community.sql`
 3. `docs/migrations/release-1-jobs.sql`
@@ -59,10 +67,12 @@ There is no safe path from the container. `scripts/make-admin.mjs` is not in the
 4. `docker compose -f docker-compose.prod.yml ps` shows `app` and `redis` healthy. Check the logs for `Rate limit check failed` or `Email is not configured`.
 
 ## 7. Rollback
-1. Find the previous image tag from step 1.
-2. On the server: `cd /opt/uaemalayalees && APP_IMAGE=ghcr.io/<owner>/<repo>:<previous-sha> docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120`.
-3. The migrations are additive, so the old image runs against the new schema. Do not roll back the database unless a restore is needed; if it is, restore the step 1 dump into a new database first and switch over deliberately.
-4. Revert the merge on `main` only through a normal reviewed PR. Do not force-push `main`.
+Rollback is one of two actions, and **the old image is never redeployed**:
+1. **Stop this project only:** `cd /opt/uaemalayalees && docker compose -f docker-compose.prod.yml down`. This stops the `uaemalayalees` services (`app`, `redis`) and nothing else on the VPS. Then tell the owner; do not restart the old image.
+2. **Or fix forward:** push a fix to `release-1`, let CI pass, and merge again.
+
+The migrations are additive, so no database rollback is needed. Restore from the step 1 dump only if data is lost, and restore into a new database first.
+Revert on `main` only through a normal reviewed PR. Do not force-push `main`.
 
 ## 8. Other sites on the same VPS
 The VPS also runs other projects (for example the `ddotspos-*` and `ddots-ops-*` containers). Before and after the release:
@@ -79,3 +89,16 @@ The VPS also runs other projects (for example the `ddotspos-*` and `ddots-ops-*`
 - The R2 path is tested against the AWS signing test vector only; run one upload and one download against the real bucket on staging first.
 - Reviews still need phone verification, which is not built. Reviews are blocked for everyone until it is.
 - Seed data (`npm run db:seed:demo`) is for local use only; never run it on a server.
+
+## 10. Pre-merge rehearsal (30 Dec 2026)
+Read-only check of the server and a local rehearsal. No migration, restart or `.env` change was made on the server.
+
+- **Server:** hostname srv988590; 37 GB free on `/` (82% used), above the 5 GB floor. The app container is `uaemalayalees-app-1` (image `197898c...`, the previous release), with `uaemalayalees-redis-1`. Healthy. `https://uaemalayalees.com` returns 200. Hosted on host PostgreSQL 16.16, database `uaemalayalees` (9.4 MB).
+- **Env var names set on the app container:** `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `REDIS_URL`. Values were not read.
+- **Backup:** `/root/backups/uaemalayalees/uaemalayalees-20261229T204218Z.dump` on the server (84,702 bytes, mode 600) and a copy at `D:/Backups/uaemalayalees/` with the same SHA-256. The database holds **no users, profiles or posts**, so there was no personal data in this dump.
+- **Restore:** into a throwaway local PostgreSQL 16 database. The four release SQL files applied with `ON_ERROR_STOP` in single transactions. `prisma migrate diff` against the committed schema: **no drift**.
+- **Image:** `uaemalayalees:release1-check` built locally. Running against the restored copy and local Redis: `/api/health` 200, `/` 200, `/auth/signin` 200, `/jobs` 200, `/events` 200, `/privacy` 200, `/calendar` 200, `/emirates/dubai` 200, `/api/me` 401 signed out. No errors in the container log.
+- **Missing on the server for release 1** (no values, names only): `EMAIL_FROM`, `RESEND_API_KEY` (sign-in codes return 503 without them), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` (CV and job uploads stay off in production). Optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `STRIPE_WEBHOOK_SECRET`.
+- **Other notes:** `REDIS_URL` on the server is set; confirm it resolves inside compose (`redis://redis:6379`). `package.json#prisma` is deprecated in Prisma 7 (move the seed to `prisma.config.ts`).
+
+**Decision: NO-GO for merge** until the four R2 and two email variables are set on the server and one real sign-in and one CV upload pass on staging.
