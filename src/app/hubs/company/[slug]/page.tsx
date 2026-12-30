@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
+import CompanyActions from '@/components/company/CompanyActions';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
 import { getRequestLocale } from '@/lib/locale-server';
@@ -20,5 +21,10 @@ export default async function CompanyHub({ params }: { params: Promise<{ slug: s
     orderBy: { name: 'asc' }, take: 200,
     select: { name: true, username: true, headline: true, emirate: true },
   });
-  return <HubList locale={locale} title={company} lead={t(locale, 'hub.companyLead')} members={members} />;
+  return (
+    <>
+      <div className="container-content pt-8"><CompanyActions slug={slug} /></div>
+      <HubList locale={locale} title={company} lead={t(locale, 'hub.companyLead')} members={members} />
+    </>
+  );
 }

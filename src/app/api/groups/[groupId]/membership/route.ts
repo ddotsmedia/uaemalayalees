@@ -11,7 +11,7 @@ export async function POST(
 
   try {
     const { groupId } = await params;
-    const group = await prisma.group.findUnique({ where: { id: groupId }, select: { id: true } });
+    const group = await prisma.group.findUnique({ where: { id: groupId }, select: { id: true, joinApproval: true } });
     if (!group) {
       return NextResponse.json({ success: false, error: 'Group not found' }, { status: 404 });
     }
@@ -22,8 +22,8 @@ export async function POST(
     if (existing) {
       return NextResponse.json({ success: true, data: { joined: true } });
     }
-    await prisma.membership.create({ data: { groupId, userId: auth.userId, role: 'MEMBER' } });
-    return NextResponse.json({ success: true, data: { joined: true } }, { status: 201 });
+    await prisma.membership.create({ data: { groupId, userId: auth.userId, role: 'MEMBER', status: group.joinApproval ? 'PENDING' : 'ACTIVE' } });
+    return NextResponse.json({ success: true, data: { joined: !group.joinApproval, pending: group.joinApproval } }, { status: 201 });
   } catch (error) {
     console.error('Join group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });

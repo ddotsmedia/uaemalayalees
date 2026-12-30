@@ -15,6 +15,17 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const [typing, setTyping] = useState(false);
+  const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastTypingSent = useRef(0);
+
+  // Tell the other person I am typing, at most every 3 seconds.
+  function signalTyping() {
+    const now = Date.now();
+    if (now - lastTypingSent.current < 3000) return;
+    lastTypingSent.current = now;
+    void fetch(`/api/conversations/${id}/typing`, { method: 'POST' }).catch(() => undefined);
+  }
 
   const refresh = useCallback(async () => {
     try {
@@ -40,11 +51,16 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
       try {
         const ev = JSON.parse(e.data) as { type?: string; conversationId?: string };
         if (ev.type === 'message' && ev.conversationId === id) void refresh();
+        if (ev.type === 'typing' && ev.conversationId === id) {
+          setTyping(true);
+          if (typingTimer.current) clearTimeout(typingTimer.current);
+          typingTimer.current = setTimeout(() => setTyping(false), 4000);
+        }
       } catch {
         // Ignore malformed events.
       }
     };
-    return () => es.close();
+    return () => { es.close(); if (typingTimer.current) clearTimeout(typingTimer.current); };
   }, [id, refresh]);
 
   useEffect(() => {
@@ -99,7 +115,8 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
         <form onSubmit={e => void send(e)} className="space-y-2">
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <label htmlFor="msg-body" className="sr-only">{t(locale, 'messages.placeholder')}</label>
-          <textarea id="msg-body" rows={3} maxLength={MESSAGE_MAX} value={text} onChange={e => setText(e.target.value)} placeholder={t(locale, 'messages.placeholder')} className={inputClass} />
+          <textarea id="msg-body" rows={3} maxLength={MESSAGE_MAX} value={text} onChange={e => { setText(e.target.value); signalTyping(); }} placeholder={t(locale, 'messages.placeholder')} className={inputClass} />
+          {typing && <p className="text-xs text-text-secondary" role="status">{t(locale, 'messages.typing')}</p>}
           <button type="submit" className="btn-primary px-5 py-2.5 text-sm" disabled={busy || !text.trim()}>{t(locale, 'messages.send')}</button>
         </form>
       ) : (

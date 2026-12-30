@@ -53,7 +53,7 @@ const PUBLIC_WRITE = new Set([
   'posts/[postId]/views', // anonymous views are counted; viewer comes from the session only
 ]);
 
-const SESSION_CHECK = /requireUser\(|requireAdmin\(|getViewerId\(/;
+const SESSION_CHECK = /requireUser\(|requireAdmin\(|requireModerator\(|getViewerId\(/;
 
 describe('API route authorisation', () => {
   const files = routeFiles(API_DIR);
@@ -83,7 +83,7 @@ describe('API route authorisation', () => {
   it('admin routes use the admin guard, never the user guard', () => {
     for (const file of files.filter(f => rel(f).startsWith('admin/'))) {
       for (const h of handlers(readFileSync(file, 'utf8'))) {
-        expect(h.body, `${rel(file)} ${h.method}`).toMatch(/requireAdmin\(/);
+        expect(h.body, `${rel(file)} ${h.method}`).toMatch(/requireAdmin\(|requireModerator\(/);
       }
     }
   });

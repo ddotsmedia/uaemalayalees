@@ -43,6 +43,12 @@ export async function POST(request: NextRequest) {
     }
 
     if (body.poll && !(await featureOn('polls'))) return NextResponse.json({ success: false, error: 'Polls are paused right now' }, { status: 503 });
+    const groupId = typeof body.groupId === 'string' ? body.groupId : null;
+    if (groupId) {
+      if (!(await featureOn('groupPosts'))) return NextResponse.json({ success: false, error: 'Group posts are paused right now' }, { status: 503 });
+      const member = await prisma.membership.findUnique({ where: { groupId_userId: { groupId, userId: auth.userId } }, select: { status: true } });
+      if (!member || member.status !== 'ACTIVE') return NextResponse.json({ success: false, error: 'Only active members can post in this group' }, { status: 403 });
+    }
     // Optional poll: 2 to 4 options, closes in 1 to 7 days
     const poll = body.poll && typeof body.poll === 'object' ? body.poll as { options?: unknown; days?: unknown } : null;
     let pollOptions: string[] = [];
@@ -60,6 +66,7 @@ export async function POST(request: NextRequest) {
         authorId: auth.userId,
         content,
         media: media || null,
+        ...(groupId ? { groupId } : {}),
         ...(pollOptions.length ? { poll: { create: { closesAt: new Date(Date.now() + pollDays * 86400000), options: { create: pollOptions.map((text, i) => ({ text, position: i })) } } } } : {}),
       },
       include: {

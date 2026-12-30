@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
     const allUserIds = [...new Set([userId, ...followedUserIds, ...connected])];
 
     const candidates = await prisma.post.findMany({
-      where: { authorId: { in: allUserIds }, deletedAt: null },
+      where: { authorId: { in: allUserIds }, deletedAt: null, groupId: null },
       include: {
         author: { select: { id: true, personalProfile: { select: { username: true, name: true, photoUrl: true, verified: true } } } },
         comments: { where: { deletedAt: null }, select: { id: true } },

@@ -365,7 +365,8 @@
     "saveFailed": "Your message could not be sent. Try again.",
     "notFound": "Conversation not found",
     "withMember": "Conversation with {name}",
-    "seen": "Seen"
+    "seen": "Seen",
+    "typing": "typing…"
   },
   "alerts": {
     "title": "Alerts",
