@@ -21,9 +21,11 @@
 - **Deployment**: Vercel + managed PostgreSQL
 
 **Color System** (Locked):
-- Primary: Emerald #14958A
-- Accent: Gold #D9A441
-- Full light/dark mode via Tailwind CSS variables
+- Primary: #0f766e (dark #115e59), deep #0f3d37
+- Accent: #f2b84b (text on it #2b1d00)
+- Page bg #f5f7f6, card #ffffff, text #10231f, secondary text #4b615c, border #dbe4e1, soft #e1f2ee, warning bg #fdf1d6 / text #5c3d02
+- Manrope (Latin) + Noto Sans Malayalam via next/font; cards 16px radius, buttons 12px, touch targets 44px, content width 1100px
+- Full light/dark mode via Tailwind CSS variables (dark tokens keep text readable)
 
 ## Entity Model (Locked)
 

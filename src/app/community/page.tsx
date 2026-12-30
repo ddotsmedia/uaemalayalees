@@ -11,6 +11,9 @@ export default async function CommunityPage() {
     { href: '/groups', title: t(locale, 'hub.groups'), text: t(locale, 'hub.groupsText') },
     { href: '/discover', title: t(locale, 'hub.discover'), text: t(locale, 'hub.discoverText') },
     { href: '/connections', title: t(locale, 'hub.connections'), text: t(locale, 'hub.connectionsText') },
+    { href: '/housing', title: t(locale, 'housing.title'), text: t(locale, 'housing.lead') },
+    { href: '/market', title: t(locale, 'market.title'), text: t(locale, 'market.lead') },
+    { href: '/directory', title: t(locale, 'directory.title'), text: t(locale, 'directory.lead') },
     { href: '/browse', title: t(locale, 'hub.browse'), text: t(locale, 'hub.browseText') },
   ];
 

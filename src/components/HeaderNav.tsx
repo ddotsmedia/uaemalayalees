@@ -11,6 +11,9 @@ const ITEMS = [
   { href: '/community', key: 'nav.community' },
   { href: '/jobs', key: 'nav.jobs' },
   { href: '/events', key: 'nav.events' },
+  { href: '/housing', key: 'nav.housing' },
+  { href: '/market', key: 'nav.market' },
+  { href: '/directory', key: 'nav.directory' },
 ] as const;
 
 function isActive(pathname: string, href: string) {

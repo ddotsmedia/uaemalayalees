@@ -101,6 +101,7 @@ model User {
   applications      Application[]
   blocksMade        Block[]      @relation("BlockerUser")
   blocksReceived    Block[]      @relation("BlockedUser")
+  listings          Listing[]
 
   @@index([email])
   @@index([phone])
@@ -397,6 +398,10 @@ model Report {
   targetGroup             Group?   @relation(fields: [targetGroupId], references: [id], onDelete: Cascade)
   targetEventId           String?
   targetEvent             Event?   @relation(fields: [targetEventId], references: [id], onDelete: Cascade)
+  targetListingId         String?
+  targetListing           Listing? @relation(fields: [targetListingId], references: [id], onDelete: Cascade)
+  targetDirectoryId       String?
+  targetDirectory         DirectoryEntry? @relation(fields: [targetDirectoryId], references: [id], onDelete: Cascade)
 
   @@index([reporterId])
   @@index([status])
@@ -407,6 +412,8 @@ model Report {
   @@index([targetJobId])
   @@index([targetGroupId])
   @@index([targetEventId])
+  @@index([targetListingId])
+  @@index([targetDirectoryId])
 }
 
 // ============================================================================
@@ -886,4 +893,57 @@ model Block {
 
   @@unique([blockerId, blockedId])
   @@index([blockedId])
+}
+
+// ============================================================================
+// HOUSING, BUY AND SELL, SERVICES (listings) and the community directory
+// ============================================================================
+
+enum ListingKind {
+  HOUSING
+  ITEM
+  SERVICE
+}
+
+enum ListingStatus {
+  OPEN
+  CLOSED
+  REMOVED
+}
+
+model Listing {
+  id              String        @id @default(cuid())
+  ownerId         String
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  kind            ListingKind
+  category        String        // ROOM | FLAT | BEDSPACE | SELL | WANTED | FREE | service type
+  title           String
+  description     String        @db.Text
+  emirate         String
+  area            String?
+  priceAed        Int?
+  pricePeriod     String?       // MONTH | YEAR | ONCE
+  whatsapp        String?       // opt-in per listing, shown to signed-in members only
+  status          ListingStatus @default(OPEN)
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  reports         Report[]
+
+  @@index([kind, status, emirate, createdAt])
+  @@index([ownerId])
+}
+
+model DirectoryEntry {
+  id              String    @id @default(cuid())
+  category        String    // EMERGENCY | CLINIC | TRANSLATOR | LEGAL | EMBASSY | ASSOCIATION | OTHER
+  name            String
+  emirate         String?
+  phone           String?
+  website         String?
+  note            String?
+  verifiedAt      DateTime?
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  reports         Report[]
 }
