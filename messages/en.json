@@ -389,7 +389,9 @@
       "profile_viewed": "viewed your profile"
     },
     "other": "You have a new update",
-    "festivalSoon": "is coming up on"
+    "festivalSoon": "is coming up on",
+    "eventSoon": "starts on",
+    "addToCalendar": "Add to calendar"
   },
   "services": {
     "title": "Services",
@@ -569,5 +571,52 @@
     "pollClosed": "Poll closed",
     "save": "Save",
     "unsave": "Saved ✓"
+  },
+  "career": {
+    "navIntros": "Introductions",
+    "navMentors": "Mentors",
+    "navReferrals": "Referrals",
+    "sent": "Sent.",
+    "mentorNote": "Why you would like mentorship (20 to 500 characters)",
+    "askMentor": "Ask for mentorship",
+    "introNote": "What you would like to be introduced for (20 to 500 characters)",
+    "askIntro": "Ask for an introduction",
+    "topics": "Topics you mentor (comma separated)",
+    "topicsHint": "e.g. nursing, career change, interviews",
+    "capacity": "Mentees at a time",
+    "mentorActive": "I am open to mentoring",
+    "referralNote": "A short note for the referral (20 to 500 characters)",
+    "askReferral": "Ask for a referral",
+    "referralTitle": "Ask a connection for a referral",
+    "introsTitle": "Introductions",
+    "introsLead": "Ask a mutual connection to introduce you. They choose whether to forward it.",
+    "toForward": "Waiting for you to forward",
+    "noneToForward": "Nothing waiting for you.",
+    "asked": "Introductions you asked for",
+    "noneAsked": "You have not asked for any.",
+    "forward": "Forward",
+    "decline": "Decline",
+    "introStatus": {
+      "pending": "Waiting",
+      "forwarded": "Forwarded",
+      "declined": "Declined"
+    },
+    "mentorsTitle": "Mentors",
+    "mentorsLead": "Members who offer mentorship. Requests are accepted within each mentor’s capacity.",
+    "filtering": "Showing mentors for",
+    "clear": "Show all",
+    "noMentors": "No mentors for this topic yet.",
+    "becomeMentor": "Offer mentorship",
+    "referralsTitle": "Referrals",
+    "referralsLead": "Requests for referrals for jobs at companies where your connections work.",
+    "askedOfMe": "Asked of you",
+    "noReferrals": "No referral requests yet.",
+    "sentByMe": "Sent by you",
+    "accept": "Accept",
+    "referralStatus": {
+      "pending": "Waiting",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    }
   }
 }

@@ -12,6 +12,7 @@ import ApplyForm from '@/components/jobs/ApplyForm';
 import JobManage from '@/components/jobs/JobManage';
 import ReportButton from '@/components/safety/ReportButton';
 import MessageButton from '@/components/messages/MessageButton';
+import ReferralPanel from '@/components/career/ReferralPanel';
 
 export default async function JobPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;
@@ -106,6 +107,9 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
           <MessageButton locale={locale} targetUserId={job.posterId} signedIn />
           <ReportButton locale={locale} targetType="job" targetId={job.id} signedIn />
         </div>
+      )}
+      {viewerId && !isPoster && (
+        <ReferralPanel locale={locale} jobId={job.id} company={job.company} viewerId={viewerId} />
       )}
     </main>
   );

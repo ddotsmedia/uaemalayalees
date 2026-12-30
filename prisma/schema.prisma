@@ -113,6 +113,14 @@ model User {
   profileViewsMade     ProfileView[]  @relation("ProfileViewsMade")
   pollVotes            PollVote[]
   savedPosts           SavedPost[]
+  introsFrom           IntroRequest[] @relation("IntroFrom")
+  introsVia            IntroRequest[] @relation("IntroVia")
+  introsTo             IntroRequest[] @relation("IntroTo")
+  mentorProfile        MentorProfile?
+  mentorRequestsReceived MentorRequest[] @relation("MentorRequestsReceived")
+  mentorRequestsSent   MentorRequest[] @relation("MentorRequestsSent")
+  referralsSent        ReferralRequest[] @relation("ReferralsSent")
+  referralsReceived    ReferralRequest[] @relation("ReferralsReceived")
   helpOffers           HelpOffer[]    @relation("HelpOffers")
 
   @@index([email])
@@ -789,6 +797,7 @@ model Group {
   description     String?  @db.Text
   emirate         String   // emirate slug, e.g. "dubai"
   createdById     String
+  joinApproval    Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -805,6 +814,7 @@ model Membership {
   groupId         String
   userId          String
   role            GroupRole @default(MEMBER)
+  status          String    @default("ACTIVE") // ACTIVE | PENDING (join approval)
   createdAt       DateTime  @default(now())
 
   group           Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
@@ -862,6 +872,7 @@ enum JobStatus {
 }
 
 model Job {
+  referrals       ReferralRequest[]
   id              String    @id @default(cuid())
   title           String
   company         String
@@ -1141,4 +1152,82 @@ model SavedPost {
   post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([userId, postId])
+}
+
+// ============================================================================
+// CAREER AND COMMUNITY: introductions, mentors, referrals
+// ============================================================================
+
+enum IntroStatus {
+  PENDING
+  FORWARDED
+  DECLINED
+}
+
+model IntroRequest {
+  id              String      @id @default(cuid())
+  fromUserId      String
+  viaUserId       String
+  toUserId        String
+  note            String      @db.Text
+  status          IntroStatus @default(PENDING)
+  createdAt       DateTime    @default(now())
+
+  fromUser        User        @relation("IntroFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  viaUser         User        @relation("IntroVia", fields: [viaUserId], references: [id], onDelete: Cascade)
+  toUser          User        @relation("IntroTo", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@index([viaUserId, status])
+}
+
+model MentorProfile {
+  userId          String   @id
+  topics          String[] @default([])
+  capacity        Int      @default(2)
+  active          Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum MentorRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model MentorRequest {
+  id              String              @id @default(cuid())
+  mentorId        String
+  menteeId        String
+  note            String              @db.Text
+  status          MentorRequestStatus @default(PENDING)
+  createdAt       DateTime            @default(now())
+
+  mentor          User                @relation("MentorRequestsReceived", fields: [mentorId], references: [id], onDelete: Cascade)
+  mentee          User                @relation("MentorRequestsSent", fields: [menteeId], references: [id], onDelete: Cascade)
+
+  @@unique([mentorId, menteeId])
+}
+
+enum ReferralStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model ReferralRequest {
+  id              String         @id @default(cuid())
+  jobId           String
+  fromUserId      String
+  toUserId        String
+  note            String         @db.Text
+  status          ReferralStatus @default(PENDING)
+  createdAt       DateTime       @default(now())
+
+  job             Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  fromUser        User           @relation("ReferralsSent", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser          User           @relation("ReferralsReceived", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, toUserId, fromUserId])
 }

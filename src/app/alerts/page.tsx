@@ -20,6 +20,12 @@ export default async function AlertsPage() {
     select: { id: true, type: true, read: true, createdAt: true, actor: { select: { personalProfile: { select: { name: true } } } } },
   });
   const publicKey = process.env.VAPID_PUBLIC_KEY || null;
+  const eventSoon = await prisma.rsvp.findMany({
+    where: { userId: viewerId, status: 'GOING', event: { startsAt: { gte: new Date(), lte: new Date(Date.now() + 24 * 3600000) } } },
+    orderBy: { event: { startsAt: 'asc' } },
+    take: 10,
+    select: { event: { select: { id: true, title: true, startsAt: true } } },
+  });
   const festivalSoon = await prisma.festival.findMany({
     where: { date: { gte: new Date(), lte: new Date(Date.now() + 14 * 86400000) } },
     orderBy: { date: 'asc' },
@@ -33,6 +39,13 @@ export default async function AlertsPage() {
         <ul className="space-y-2">
           {festivalSoon.map(f => (
             <li key={f.slug}><Card><p className="text-sm"><span className="font-semibold">{f.name}</span> {t(locale, 'alerts.festivalSoon')} {f.date ? formatWhen(f.date, locale) : ''}</p></Card></li>
+          ))}
+        </ul>
+      )}
+      {eventSoon.length > 0 && (
+        <ul className="space-y-2">
+          {eventSoon.map(r => (
+            <li key={r.event.id}><Card><p className="text-sm"><span className="font-semibold">{r.event.title}</span> {t(locale, 'alerts.eventSoon')} {formatWhen(r.event.startsAt, locale)} · <a href={`/api/events/${r.event.id}/ics`} className="text-primary underline">{t(locale, 'alerts.addToCalendar')}</a></p></Card></li>
           ))}
         </ul>
       )}

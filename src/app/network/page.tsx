@@ -52,6 +52,11 @@ export default async function NetworkPage() {
   return (
     <main className="container-content space-y-8 py-8">
       <PageHeader title={t(locale, 'network.title')} lead={t(locale, 'network.lead')} />
+      <nav aria-label={t(locale, 'network.title')} className="flex flex-wrap gap-2 text-sm">
+        <Link href="/intros" className="badge">{t(locale, 'career.navIntros')}</Link>
+        <Link href="/mentors" className="badge">{t(locale, 'career.navMentors')}</Link>
+        <Link href="/referrals" className="badge">{t(locale, 'career.navReferrals')}</Link>
+      </nav>
 
       <section aria-labelledby="net-requests" className="space-y-3">
         <h2 id="net-requests" className="text-lg font-semibold text-deep">{t(locale, 'network.requests')} ({requests.length})</h2>
