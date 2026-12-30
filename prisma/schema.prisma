@@ -60,6 +60,8 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  companyFollows       CompanyFollow[] @relation("CompanyFollows")
+  companyUpdates       CompanyUpdate[] @relation("CompanyUpdates")
   id            String    @id @default(cuid())
   email         String    @unique
   phone         String?   @unique // optional: Google sign-in users may not have one
@@ -421,6 +423,10 @@ model Report {
   targetGroup             Group?   @relation(fields: [targetGroupId], references: [id], onDelete: Cascade)
   targetEventId           String?
   targetEvent             Event?   @relation(fields: [targetEventId], references: [id], onDelete: Cascade)
+  targetMessageId         String?
+  targetMessage           Message? @relation(fields: [targetMessageId], references: [id], onDelete: Cascade)
+  targetRecommendationId  String?
+  targetRecommendation    Recommendation? @relation(fields: [targetRecommendationId], references: [id], onDelete: Cascade)
   targetListingId         String?
   targetListing           Listing? @relation(fields: [targetListingId], references: [id], onDelete: Cascade)
   targetDirectoryId       String?
@@ -482,6 +488,8 @@ model Post {
   moderationFlags ModerationFlag[]
   sponsoredPost   SponsoredPost?
   poll            Poll?
+  groupId         String?
+  group           Group?  @relation(fields: [groupId], references: [id], onDelete: SetNull)
   tags            PostTag[]
   savedBy         SavedPost[]
 
@@ -791,6 +799,7 @@ enum EventKind {
 }
 
 model Group {
+  posts           Post[]
   id              String   @id @default(cuid())
   slug            String   @unique
   name            String
@@ -999,6 +1008,7 @@ model Conversation {
 }
 
 model Message {
+  reports         Report[]
   id              String       @id @default(cuid())
   conversationId  String
   conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -1046,6 +1056,7 @@ enum RecommendationStatus {
 }
 
 model Recommendation {
+  reports         Report[]
   id              String               @id @default(cuid())
   toUserId        String
   fromUserId      String
@@ -1230,4 +1241,46 @@ model ReferralRequest {
   toUser          User           @relation("ReferralsReceived", fields: [toUserId], references: [id], onDelete: Cascade)
 
   @@unique([jobId, toUserId, fromUserId])
+}
+
+// ============================================================================
+// ADMIN, ANNOUNCEMENTS, COMPANY PAGES
+// ============================================================================
+
+model Announcement {
+  id              String    @id @default(cuid())
+  title           String
+  body            String    @db.Text
+  active          Boolean   @default(false)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  createdBy       String
+  createdAt       DateTime  @default(now())
+}
+
+model SiteSetting {
+  key             String   @id
+  value           Json
+  updatedBy       String?
+  updatedAt       DateTime @updatedAt
+}
+
+model CompanyFollow {
+  userId          String
+  company         String   // company name as listed on experience, compared without case
+  createdAt       DateTime @default(now())
+  user            User     @relation("CompanyFollows", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, company])
+}
+
+model CompanyUpdate {
+  id              String   @id @default(cuid())
+  company         String
+  authorId        String
+  body            String   @db.Text
+  createdAt       DateTime @default(now())
+  author          User     @relation("CompanyUpdates", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([company, createdAt])
 }
