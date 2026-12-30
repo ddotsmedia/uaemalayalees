@@ -3,11 +3,11 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { checkAndAutoSuspend } from '@/lib/moderation';
 import { rateLimitRequest } from '@/lib/rate-limit';
-import { requireAdmin, requireUser } from '@/lib/api-auth';
+import { requireModerator, requireUser } from '@/lib/api-auth';
 
 const reportSchema = z.object({
   targetId: z.string().min(1).max(100),
-  targetType: z.enum(['profile', 'business', 'post', 'job', 'group', 'event']),
+  targetType: z.enum(['profile', 'business', 'post', 'job', 'group', 'event', 'message', 'recommendation']),
   reason: z.enum(['FAKE_PROFILE', 'SPAM', 'INAPPROPRIATE', 'OTHER']),
   message: z.string().trim().max(1000).optional(),
 });
@@ -61,6 +61,19 @@ export async function POST(request: NextRequest) {
       if (!g) return notFound();
       columns = { targetGroupId: targetId };
       existingWhere = { targetGroupId: targetId };
+    } else if (targetType === 'message') {
+      const m = await prisma.message.findUnique({ where: { id: targetId }, select: { senderId: true, conversation: { select: { userAId: true, userBId: true } } } });
+      if (!m) return notFound();
+      if (m.conversation.userAId !== reporterId && m.conversation.userBId !== reporterId) return notFound();
+      if (m.senderId === reporterId) return own();
+      columns = { targetMessageId: targetId };
+      existingWhere = { targetMessageId: targetId };
+    } else if (targetType === 'recommendation') {
+      const rec = await prisma.recommendation.findUnique({ where: { id: targetId }, select: { fromUserId: true, toUserId: true } });
+      if (!rec || (rec.fromUserId !== reporterId && rec.toUserId !== reporterId)) return notFound();
+      if (rec.fromUserId === reporterId) return own();
+      columns = { targetRecommendationId: targetId };
+      existingWhere = { targetRecommendationId: targetId };
     } else if (targetType === 'event') {
       const e = await prisma.event.findUnique({ where: { id: targetId }, select: { organizerId: true } });
       if (!e) return notFound();
@@ -92,7 +105,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await requireAdmin();
+  const auth = await requireModerator();
   if (!auth.ok) return auth.response;
 
   try {

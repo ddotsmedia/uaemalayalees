@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { requireAdmin } from '@/lib/api-auth';
+import { requireModerator } from '@/lib/api-auth';
 
 
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ reportId: string }> }
 ) {
-  const auth = await requireAdmin();
+  const auth = await requireModerator();
   if (!auth.ok) return auth.response;
 
   try {
