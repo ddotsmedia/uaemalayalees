@@ -128,7 +128,7 @@ test('admin moderates a report and the audit log records it', async ({ browser }
   expect(list.length).toBeGreaterThan(0);
 
   await adminSession.page.goto('/admin/moderation');
-  await expect(adminSession.page.getByRole('heading', { name: 'Admin Panel' })).toBeVisible();
+  await expect(adminSession.page.getByRole('heading', { name: 'Admin', exact: true })).toBeVisible();
 
   const patch = await adminSession.page.request.patch(`/api/admin/reports/${list[0].id}`, {
     data: { status: 'DISMISSED' },
