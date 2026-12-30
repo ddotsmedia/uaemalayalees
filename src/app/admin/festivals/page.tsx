@@ -2,8 +2,10 @@ import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 import FestivalAdmin from '@/components/admin/FestivalAdmin';
+import { assertAdminPage } from '@/lib/admin';
 
 export default async function AdminFestivalsPage() {
+  await assertAdminPage();
   const locale = await getRequestLocale();
   const festivals = await prisma.festival.findMany({ orderBy: { name: 'asc' }, select: { slug: true, name: true, date: true, note: true } });
   return (

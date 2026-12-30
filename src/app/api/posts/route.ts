@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { requireUser } from '@/lib/api-auth';
 import { accountAllows } from '@/lib/account-limits';
+import { featureOn } from '@/lib/admin';
 
 const MAX_POST_LENGTH = 500;
 
@@ -41,6 +42,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    if (body.poll && !(await featureOn('polls'))) return NextResponse.json({ success: false, error: 'Polls are paused right now' }, { status: 503 });
     // Optional poll: 2 to 4 options, closes in 1 to 7 days
     const poll = body.poll && typeof body.poll === 'object' ? body.poll as { options?: unknown; days?: unknown } : null;
     let pollOptions: string[] = [];

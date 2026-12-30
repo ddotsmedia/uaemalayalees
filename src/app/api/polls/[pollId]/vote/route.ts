@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { featureOn } from '@/lib/admin';
 
 // One vote per member per poll. Votes stop when the poll closes. The author of a poll may vote too.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ pollId: string }> }) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
   try {
+    if (!(await featureOn('polls'))) return NextResponse.json({ success: false, error: 'Polls are paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'polls:vote', 60, 3600);
     if (limited) return limited;
     const { pollId } = await params;

@@ -7,6 +7,7 @@ import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 
 import './globals.css';
+import AnnouncementBanner from '@/components/AnnouncementBanner';
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -45,6 +46,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${manrope.variable} ${malayalamFont.variable}`} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
+        <AnnouncementBanner />
         <SiteHeader locale={locale} />
         <ServiceWorker />
         {children}

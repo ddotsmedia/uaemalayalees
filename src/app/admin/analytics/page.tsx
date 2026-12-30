@@ -2,9 +2,11 @@ import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 import { Card, PageHeader } from '@/components/ui';
+import { assertAdminPage } from '@/lib/admin';
 
 // Counts only. No personal details are shown on this page.
 export default async function AdminAnalyticsPage() {
+  await assertAdminPage();
   const locale = await getRequestLocale();
   const weekAgo = new Date(Date.now() - 7 * 86400000);
   const [users, signUps, activeMembers, profiles, openReports, applications, openJobs, messagesWeek, pendingRecs, activeHelp, postsWeek, reactionsWeek, connectionsWeek, introsWeek, mentorWeek, referralsWeek] = await Promise.all([

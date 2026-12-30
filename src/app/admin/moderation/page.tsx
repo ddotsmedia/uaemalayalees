@@ -21,6 +21,8 @@ interface Report {
   targetJob?: { id: string; title: string } | null;
   targetGroup?: { id: string; name: string } | null;
   targetEvent?: { id: string; title: string } | null;
+  targetMessage?: { id: string; body: string; createdAt: string } | null;
+  targetRecommendation?: { id: string; body: string; status: string } | null;
   reporter: { email: string };
   targetPersonalProfile: {
     userId: string;
@@ -163,6 +165,15 @@ export default function ModerationPage() {
                 </div>
 
                 {/* Report Details */}
+                {(report.targetMessage || report.targetRecommendation) && (
+                  <div>
+                    <h3 className="font-semibold text-sm text-text mb-1">
+                      {report.targetMessage ? 'Reported message (only this message is shown)' : 'Reported recommendation'}
+                    </h3>
+                    <p className="text-sm whitespace-pre-line">{report.targetMessage?.body ?? report.targetRecommendation?.body}</p>
+                  </div>
+                )}
+
                 <div>
                   <h3 className="font-semibold text-sm text-text mb-1">
                     Reason

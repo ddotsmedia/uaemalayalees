@@ -5,6 +5,7 @@ import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { connectionIds } from '@/lib/network';
+import { featureOn } from '@/lib/admin';
 
 const referralSchema = z.object({
   jobId: z.string().min(1),
@@ -17,6 +18,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
   try {
+    if (!(await featureOn('referrals'))) return NextResponse.json({ success: false, error: 'Referral requests are paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'referrals:create', 20, 86400);
     if (limited) return limited;
     const parsed = referralSchema.safeParse(await request.json().catch(() => null));

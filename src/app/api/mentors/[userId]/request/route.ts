@@ -3,12 +3,14 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { featureOn } from '@/lib/admin';
 
 // Ask an active mentor for mentorship. The mentor's capacity is checked against accepted requests.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
   try {
+    if (!(await featureOn('mentorship'))) return NextResponse.json({ success: false, error: 'Mentorship is paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'mentor:request', 10, 86400);
     if (limited) return limited;
     const { userId: mentorId } = await params;

@@ -14,8 +14,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const adminLinks = [
     ['/admin', 'Dashboard'], ['/admin/members', 'Members'], ['/admin/moderation', 'Moderation'],
     ['/admin/content', 'Content'], ['/admin/announcements', 'Announcements'], ['/admin/settings', 'Feature switches'],
-    ['/admin/analytics', 'Analytics'], ['/admin/festivals', 'Festivals'], ['/admin/categories', 'Categories'],
-    ['/admin/locations', 'Locations'], ['/admin/audit', 'Audit log'],
+    ['/admin/analytics', 'Analytics'], ['/admin/festivals', 'Festivals'], 
+    ['/admin/audit', 'Audit log'],
   ] as const;
   const moderatorLinks = [['/admin/moderation', 'Moderation']] as const;
   const links = isAdmin ? adminLinks : moderatorLinks;

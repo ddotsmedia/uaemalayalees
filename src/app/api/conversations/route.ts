@@ -6,6 +6,7 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { MESSAGE_RATE, otherParticipant, pairIds, validateBody } from '@/lib/messages';
 import { notifyNewMessage } from '@/lib/push';
 import { publishToUser } from '@/lib/realtime';
+import { featureOn } from '@/lib/admin';
 
 // Your conversations, newest first. Only people you are talking to appear here.
 export async function GET() {
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
   try {
+    if (!(await featureOn('messages'))) return NextResponse.json({ success: false, error: 'Messaging is paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'messages:send', MESSAGE_RATE.limit, MESSAGE_RATE.windowSeconds);
     if (limited) return limited;
 

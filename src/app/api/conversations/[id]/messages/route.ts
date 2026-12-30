@@ -6,6 +6,7 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { MESSAGE_RATE, isParticipant, otherParticipant, validateBody } from '@/lib/messages';
 import { notifyNewMessage } from '@/lib/push';
 import { publishToUser } from '@/lib/realtime';
+import { featureOn } from '@/lib/admin';
 
 // Send a message in an existing conversation. Blocked pairs cannot send.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -13,6 +14,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!auth.ok) return auth.response;
   try {
     const { id } = await params;
+    if (!(await featureOn('messages'))) return NextResponse.json({ success: false, error: 'Messaging is paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'messages:send', MESSAGE_RATE.limit, MESSAGE_RATE.windowSeconds);
     if (limited) return limited;
     const conv = await prisma.conversation.findUnique({ where: { id }, select: { id: true, userAId: true, userBId: true } });

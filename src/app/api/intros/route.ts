@@ -6,6 +6,7 @@ import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { connectionIds } from '@/lib/network';
 import { publishToUser } from '@/lib/realtime';
+import { featureOn } from '@/lib/admin';
 
 const introSchema = z.object({
   viaUserId: z.string().min(1),
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
   try {
+    if (!(await featureOn('introductions'))) return NextResponse.json({ success: false, error: 'Introductions are paused right now' }, { status: 503 });
     const limited = await rateLimitRequest(request, 'intros:create', 10, 86400);
     if (limited) return limited;
     const parsed = introSchema.safeParse(await request.json().catch(() => null));

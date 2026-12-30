@@ -133,6 +133,8 @@ export async function GET(request: NextRequest) {
         targetJob: { select: { id: true, title: true, status: true } },
         targetGroup: { select: { id: true, name: true } },
         targetEvent: { select: { id: true, title: true } },
+        targetMessage: { select: { id: true, body: true, createdAt: true } },
+        targetRecommendation: { select: { id: true, body: true, status: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
