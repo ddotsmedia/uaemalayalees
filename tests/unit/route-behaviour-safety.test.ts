@@ -11,7 +11,7 @@ const h = vi.hoisted(() => {
     prisma: {
       user: model(), job: model(), application: model(), personalProfile: model(), block: model(), follow: model(),
       connection: model(), report: model(), post: model(), group: model(), membership: model(), event: model(),
-      comment: model(), reaction: model(), rsvp: model(),
+      comment: model(), reaction: model(), rsvp: model(), message: model(), conversation: model(),
       $transaction: vi.fn(async (ops: unknown) => (Array.isArray(ops) ? ops : [])),
     },
     session: { viewer: null as string | null },

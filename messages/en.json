@@ -15,7 +15,9 @@
     "admin": "Admin",
     "housing": "Housing",
     "market": "Buy & sell",
-    "directory": "Directory"
+    "directory": "Directory",
+    "messages": "Messages",
+    "alerts": "Alerts"
   },
   "language": {
     "label": "Language",
@@ -331,5 +333,46 @@
     "note": "Note",
     "verifiedLabel": "Verified",
     "saved": "Saved."
+  },
+  "messages": {
+    "title": "Messages",
+    "lead": "Your conversations with members.",
+    "empty": "No conversations yet. Message someone from their profile, a listing or a job.",
+    "open": "Open",
+    "you": "You",
+    "placeholder": "Write a message (up to 2000 characters)",
+    "send": "Send",
+    "back": "All messages",
+    "signInToMessage": "Sign in to message members",
+    "cannotSend": "You cannot message this member.",
+    "startTitle": "Send a message",
+    "start": "Message",
+    "blockedNote": "Messages are not available between you and this member.",
+    "saveFailed": "Your message could not be sent. Try again.",
+    "notFound": "Conversation not found",
+    "withMember": "Conversation with {name}"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "lead": "Connections, follows, comments and messages.",
+    "empty": "No alerts yet",
+    "markAll": "Mark all as read",
+    "newBadge": "New",
+    "pushOn": "Turn on alerts on this device",
+    "pushOff": "Turn off alerts on this device",
+    "pushOnDone": "Alerts are on for this device.",
+    "pushOffDone": "Alerts are off for this device.",
+    "pushHint": "Get a notification when you receive a message.",
+    "pushFailed": "Alerts could not be turned on. Check the browser permission.",
+    "types": {
+      "connection_requested": "sent you a connection request",
+      "connection_accepted": "accepted your connection request",
+      "post_liked": "liked your post",
+      "post_commented": "commented on your post",
+      "reply_to_comment": "replied to your comment",
+      "user_followed": "started following you",
+      "profile_viewed": "viewed your profile"
+    },
+    "other": "You have a new update"
   }
 }

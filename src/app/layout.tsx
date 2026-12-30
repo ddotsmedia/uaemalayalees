@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Manrope, Noto_Sans_Malayalam } from 'next/font/google';
 
 import SiteHeader from '@/components/SiteHeader';
+import ServiceWorker from '@/components/ServiceWorker';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 
@@ -28,6 +29,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'UAE Malayalees - Connect with Malayalees in UAE',
   description: 'Discover and connect with Malayalee individuals and businesses across UAE',
+  manifest: '/manifest.webmanifest',
   icons: {
     icon: '/favicon.ico',
   },
@@ -44,6 +46,7 @@ export default async function RootLayout({
     <html lang={locale} className={`${manrope.variable} ${malayalamFont.variable}`} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
         <SiteHeader locale={locale} />
+        <ServiceWorker />
         {children}
         <footer className="mt-12 border-t border-border">
           <div className="container-content flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-text-secondary">

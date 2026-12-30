@@ -11,6 +11,7 @@ import { profilePath } from '@/lib/profile-path';
 import ApplyForm from '@/components/jobs/ApplyForm';
 import JobManage from '@/components/jobs/JobManage';
 import ReportButton from '@/components/safety/ReportButton';
+import MessageButton from '@/components/messages/MessageButton';
 
 export default async function JobPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;
@@ -101,7 +102,10 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
       )}
 
       {viewerId && !isPoster && (
-        <ReportButton locale={locale} targetType="job" targetId={job.id} signedIn />
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          <MessageButton locale={locale} targetUserId={job.posterId} signedIn />
+          <ReportButton locale={locale} targetType="job" targetId={job.id} signedIn />
+        </div>
       )}
     </main>
   );

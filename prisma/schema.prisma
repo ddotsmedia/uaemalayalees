@@ -102,6 +102,10 @@ model User {
   blocksMade        Block[]      @relation("BlockerUser")
   blocksReceived    Block[]      @relation("BlockedUser")
   listings          Listing[]
+  conversationsA    Conversation[] @relation("ConvUserA")
+  conversationsB    Conversation[] @relation("ConvUserB")
+  messagesSent      Message[]    @relation("MessageSender")
+  pushSubscriptions PushSubscription[]
 
   @@index([email])
   @@index([phone])
@@ -929,6 +933,7 @@ model Listing {
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
   reports         Report[]
+  conversations   Conversation[]
 
   @@index([kind, status, emirate, createdAt])
   @@index([ownerId])
@@ -946,4 +951,48 @@ model DirectoryEntry {
   active          Boolean   @default(true)
   createdAt       DateTime  @default(now())
   reports         Report[]
+}
+
+// ============================================================================
+// MESSAGES, ALERTS (web push)
+// ============================================================================
+
+model Conversation {
+  id              String    @id @default(cuid())
+  userAId         String    // always the lower id of the two (userAId < userBId)
+  userBId         String
+  listingId       String?
+  listing         Listing?  @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  lastMessageAt   DateTime  @default(now())
+  userA           User      @relation("ConvUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB           User      @relation("ConvUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages        Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userBId, lastMessageAt])
+}
+
+model Message {
+  id              String       @id @default(cuid())
+  conversationId  String
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId        String
+  sender          User         @relation("MessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+  body            String       @db.Text
+  readAt          DateTime?
+  createdAt       DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model PushSubscription {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint        String   @unique
+  p256dh          String
+  auth            String
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
 }

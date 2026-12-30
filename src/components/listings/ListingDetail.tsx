@@ -7,6 +7,7 @@ import { Card, Tag, PageHeader } from '@/components/ui';
 import { emirateName } from '@/lib/community';
 import { formatWhen } from '@/lib/format-date';
 import ListingManage from '@/components/listings/ListingManage';
+import MessageButton from '@/components/messages/MessageButton';
 
 // One listing. WhatsApp is shown only to signed-in members who are not blocked either way.
 export default async function ListingDetail({
@@ -51,6 +52,7 @@ export default async function ListingDetail({
           <p className="mt-2 text-sm text-text-secondary">{t(locale, 'listing.noContact')}</p>
         )}
       </Card>
+      {viewerId && !isOwner && <MessageButton locale={locale} targetUserId={listing.ownerId} listingId={listing.id} signedIn />}
       {isOwner && <ListingManage locale={locale} id={listing.id} status={listing.status} backHref={basePath} />}
     </main>
   );

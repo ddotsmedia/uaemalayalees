@@ -35,6 +35,8 @@ export async function GET() {
       prisma.block.count({ where: { blockedId: me } }),
     ]);
 
+    const sentMessages = await prisma.message.findMany({ where: { senderId: me }, select: { conversationId: true, body: true, createdAt: true } });
+    const conversations = await prisma.conversation.findMany({ where: { OR: [{ userAId: me }, { userBId: me }] }, select: { id: true, userAId: true, userBId: true, listingId: true, lastMessageAt: true } });
     const payload = {
       exportedAt: new Date().toISOString(),
       note: 'Contains your own data only. Counts of other people who blocked you are included, not who they are.',
@@ -52,6 +54,8 @@ export async function GET() {
       jobApplications: applications,
       jobsPosted: jobs,
       reportsYouFiled: reportsFiled,
+      messagesYouSent: sentMessages,
+      conversations,
     };
     return new Response(JSON.stringify(payload, null, 2), {
       headers: {
