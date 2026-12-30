@@ -30,7 +30,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         id: conv.id,
         with: { name: other?.personalProfile?.name ?? null, username: other?.personalProfile?.username ?? null },
         canSend: !blocked,
-        messages: conv.messages.map(m => ({ id: m.id, mine: m.senderId === auth.userId, body: m.body, createdAt: m.createdAt })),
+        messages: conv.messages.map(m => ({ id: m.id, mine: m.senderId === auth.userId, body: m.body, createdAt: m.createdAt, readAt: m.readAt })),
       },
     });
   } catch (error) {

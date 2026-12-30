@@ -5,6 +5,7 @@ import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { MESSAGE_RATE, otherParticipant, pairIds, validateBody } from '@/lib/messages';
 import { notifyNewMessage } from '@/lib/push';
+import { publishToUser } from '@/lib/realtime';
 
 // Your conversations, newest first. Only people you are talking to appear here.
 export async function GET() {
@@ -69,6 +70,7 @@ export async function POST(request: NextRequest) {
       return c;
     });
     void notifyNewMessage(userId, conv.id);
+    publishToUser(userId, { type: 'message', conversationId: conv.id });
     return NextResponse.json({ success: true, data: { id: conv.id } }, { status: 201 });
   } catch (error) {
     console.error('Start conversation error:', error);

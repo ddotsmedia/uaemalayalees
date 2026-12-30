@@ -41,11 +41,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Optional poll: 2 to 4 options, closes in 1 to 7 days
+    const poll = body.poll && typeof body.poll === 'object' ? body.poll as { options?: unknown; days?: unknown } : null;
+    let pollOptions: string[] = [];
+    let pollDays = 3;
+    if (poll) {
+      pollOptions = Array.isArray(poll.options) ? poll.options.map(o => (typeof o === 'string' ? o.trim() : '')).filter(Boolean) : [];
+      pollDays = typeof poll.days === 'number' ? Math.min(7, Math.max(1, Math.round(poll.days))) : 3;
+      if (pollOptions.length < 2 || pollOptions.length > 4 || pollOptions.some(o => o.length > 80)) {
+        return NextResponse.json({ success: false, error: 'A poll needs 2 to 4 options of up to 80 characters' }, { status: 400 });
+      }
+    }
+
     const post = await prisma.post.create({
       data: {
         authorId: auth.userId,
         content,
         media: media || null,
+        ...(pollOptions.length ? { poll: { create: { closesAt: new Date(Date.now() + pollDays * 86400000), options: { create: pollOptions.map((text, i) => ({ text, position: i })) } } } } : {}),
       },
       include: {
         author: {
@@ -63,6 +76,19 @@ export async function POST(request: NextRequest) {
         },
       },
     });
+
+    // Hashtags become topic tags; @username mentions notify the member
+    const tags = [...new Set([...content.matchAll(/#([\p{L}\p{M}\p{N}_]{2,40})/gu)].map(m => m[1].toLowerCase()))];
+    if (tags.length) await prisma.postTag.createMany({ data: tags.map(tag => ({ postId: post.id, tag })), skipDuplicates: true });
+    const mentionNames = [...new Set([...content.matchAll(/@([A-Za-z0-9_.]{3,30})/g)].map(m => m[1]))].slice(0, 10);
+    if (mentionNames.length) {
+      const people = await prisma.personalProfile.findMany({ where: { username: { in: mentionNames.flatMap(n => [n, '@' + n]) } }, select: { userId: true } });
+      for (const p of people) {
+        if (p.userId !== auth.userId) {
+          await prisma.notification.create({ data: { recipientId: p.userId, actorId: auth.userId, type: 'mention', postId: post.id } }).catch(() => undefined);
+        }
+      }
+    }
 
     return NextResponse.json(
       { success: true, data: post },

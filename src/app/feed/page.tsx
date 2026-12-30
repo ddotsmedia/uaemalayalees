@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/lib/use-current-user';
 import PostComposer from '@/components/PostComposer';
+import PostFeed from '@/components/feed/PostFeed';
 import { profilePath } from '@/lib/profile-path';
 
 interface ActivityItem {
@@ -85,6 +86,7 @@ export default function FeedPage() {
       </h1>
       <div className="mb-8">
         <PostComposer signedIn={!!userId} />
+        <PostFeed />
       </div>
 
       {loading ? (
@@ -197,13 +199,6 @@ export default function FeedPage() {
         </div>
       )}
 
-      {/* Coming Soon Placeholder */}
-      <div className="card mt-8 border-l-4 border-l-accent">
-        <h3 className="font-semibold text-text mb-2">✨ Coming Soon in Phase 3</h3>
-        <p className="text-sm text-text-secondary">
-          Posts, reactions, and comments - stay tuned!
-        </p>
-      </div>
     </main>
   );
 }

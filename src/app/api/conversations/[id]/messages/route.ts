@@ -5,6 +5,7 @@ import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { MESSAGE_RATE, isParticipant, otherParticipant, validateBody } from '@/lib/messages';
 import { notifyNewMessage } from '@/lib/push';
+import { publishToUser } from '@/lib/realtime';
 
 // Send a message in an existing conversation. Blocked pairs cannot send.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       return m;
     });
     void notifyNewMessage(otherId, id);
+    publishToUser(otherId, { type: 'message', conversationId: id });
     return NextResponse.json({ success: true, data: { id: message.id, mine: true, body: message.body, createdAt: message.createdAt } }, { status: 201 });
   } catch (error) {
     console.error('Send message error:', error);

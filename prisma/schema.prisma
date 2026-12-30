@@ -111,6 +111,8 @@ model User {
   recommendationsReceived Recommendation[] @relation("RecommendationReceived")
   profileViewsReceived ProfileView[] @relation("ProfileViewsReceived")
   profileViewsMade     ProfileView[]  @relation("ProfileViewsMade")
+  pollVotes            PollVote[]
+  savedPosts           SavedPost[]
   helpOffers           HelpOffer[]    @relation("HelpOffers")
 
   @@index([email])
@@ -471,6 +473,9 @@ model Post {
   notifications   Notification[]
   moderationFlags ModerationFlag[]
   sponsoredPost   SponsoredPost?
+  poll            Poll?
+  tags            PostTag[]
+  savedBy         SavedPost[]
 
   @@index([authorId, createdAt])
   @@index([createdAt])
@@ -1078,4 +1083,62 @@ model Festival {
   date            DateTime? // set by an admin only; never invented
   note            String?
   updatedAt       DateTime  @updatedAt
+}
+
+// ============================================================================
+// FEED EXTRAS: polls, hashtags, saved posts
+// ============================================================================
+
+model Poll {
+  id              String       @id @default(cuid())
+  postId          String       @unique
+  closesAt        DateTime
+  createdAt       DateTime     @default(now())
+
+  post            Post         @relation(fields: [postId], references: [id], onDelete: Cascade)
+  options         PollOption[]
+  votes           PollVote[]
+}
+
+model PollOption {
+  id              String     @id @default(cuid())
+  pollId          String
+  text            String
+  position        Int        @default(0)
+
+  poll            Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes           PollVote[]
+}
+
+model PollVote {
+  id              String     @id @default(cuid())
+  pollId          String
+  optionId        String
+  userId          String
+  createdAt       DateTime   @default(now())
+
+  poll            Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option          PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
+}
+
+model PostTag {
+  postId          String
+  tag             String
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tag])
+  @@index([tag])
+}
+
+model SavedPost {
+  userId          String
+  postId          String
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
 }

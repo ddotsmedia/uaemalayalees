@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { t, type Locale } from '@/lib/i18n';
 import { MESSAGE_MAX } from '@/lib/messages';
 import { inputClass } from '@/components/profile/ProfileFields';
 
-type Msg = { id: string; mine: boolean; body: string; createdAt: string };
+type Msg = { id: string; mine: boolean; body: string; createdAt: string; readAt?: string | null };
 const POLL_MS = 10000;
 
-// Thread view. Refreshes every 10 seconds while the tab is visible.
+// Thread view. New messages arrive over the live stream; polling every 10 seconds is the fallback.
 export default function ThreadClient({ locale, id, initial, canSend }: { locale: Locale; id: string; initial: Msg[]; canSend: boolean }) {
   const [messages, setMessages] = useState<Msg[]>(initial);
   const [text, setText] = useState('');
@@ -16,19 +16,36 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
   const [busy, setBusy] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/conversations/${id}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data.success) setMessages(data.data.messages);
+    } catch {
+      // Keep the current thread; the next refresh tries again.
+    }
+  }, [id]);
+
   useEffect(() => {
-    const timer = setInterval(async () => {
-      if (document.visibilityState !== 'visible') return;
-      try {
-        const res = await fetch(`/api/conversations/${id}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (res.ok && data.success) setMessages(data.data.messages);
-      } catch {
-        // Keep the current thread; the next poll tries again.
-      }
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [id]);
+  }, [refresh]);
+
+  useEffect(() => {
+    if (typeof EventSource === 'undefined') return;
+    const es = new EventSource('/api/stream');
+    es.onmessage = e => {
+      try {
+        const ev = JSON.parse(e.data) as { type?: string; conversationId?: string };
+        if (ev.type === 'message' && ev.conversationId === id) void refresh();
+      } catch {
+        // Ignore malformed events.
+      }
+    };
+    return () => es.close();
+  }, [id, refresh]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
@@ -50,7 +67,7 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
       if (!res.ok) {
         setError(data.error || t(locale, 'messages.saveFailed'));
       } else {
-        setMessages(m => [...m, { id: data.data.id, mine: true, body: data.data.body, createdAt: data.data.createdAt }]);
+        setMessages(m => [...m, { id: data.data.id, mine: true, body: data.data.body, createdAt: data.data.createdAt, readAt: null }]);
         setText('');
       }
     } catch {
@@ -59,6 +76,8 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
       setBusy(false);
     }
   }
+
+  const lastMine = [...messages].reverse().find(m => m.mine);
 
   return (
     <div className="space-y-4">
@@ -69,6 +88,7 @@ export default function ThreadClient({ locale, id, initial, canSend }: { locale:
               <p>{m.body}</p>
               <p className={`mt-1 text-xs ${m.mine ? 'text-white/80' : 'text-text-secondary'}`}>
                 {m.mine ? t(locale, 'messages.you') : ''} {new Date(m.createdAt).toLocaleString(locale === 'ml' ? 'ml-IN' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' })}
+                {m.mine && m === lastMine && m.readAt && <span className="ml-2">· {t(locale, 'messages.seen')}</span>}
               </p>
             </div>
           </li>

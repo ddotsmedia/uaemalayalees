@@ -268,7 +268,14 @@
     "posted": "Posted.",
     "signIn": "Sign in to post",
     "tooLong": "Posts are 500 characters or fewer.",
-    "counter": "{n} of {max} characters"
+    "counter": "{n} of {max} characters",
+    "addPoll": "Add a poll",
+    "poll": "Poll",
+    "pollOption": "Option {n}",
+    "addOption": "Add option",
+    "pollDays": "Closes in (days)",
+    "removePoll": "Remove poll",
+    "pollNeedsTwo": "A poll needs at least two options."
   },
   "housing": {
     "title": "Housing",
@@ -357,7 +364,8 @@
     "blockedNote": "Messages are not available between you and this member.",
     "saveFailed": "Your message could not be sent. Try again.",
     "notFound": "Conversation not found",
-    "withMember": "Conversation with {name}"
+    "withMember": "Conversation with {name}",
+    "seen": "Seen"
   },
   "alerts": {
     "title": "Alerts",
@@ -539,5 +547,27 @@
     "events": "Events",
     "jobs": "Jobs",
     "companies": "Companies"
+  },
+  "topics": {
+    "lead": "Posts with this hashtag from members.",
+    "empty": "No posts with this tag yet."
+  },
+  "saved": {
+    "title": "Saved posts",
+    "lead": "Posts you saved for later.",
+    "empty": "Nothing saved yet."
+  },
+  "feed": {
+    "posts": "Posts",
+    "sortLabel": "Sort posts",
+    "ranked": "Top",
+    "latest": "Latest",
+    "loading": "Loading posts…",
+    "noPosts": "No posts yet. Follow people or connect to see their posts here.",
+    "connection": "Connection",
+    "pollOpen": "Poll open",
+    "pollClosed": "Poll closed",
+    "save": "Save",
+    "unsave": "Saved ✓"
   }
 }
