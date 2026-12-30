@@ -7,6 +7,8 @@ import { t, tf } from '@/lib/i18n';
 import { Card, PageHeader } from '@/components/ui';
 import { profilePath } from '@/lib/profile-path';
 import { suggestPeople } from '@/lib/network';
+import { aiEnabled } from '@/lib/ai';
+import AiAssist from '@/components/network/AiAssist';
 import { ConnectSuggestion, ProfileExtrasForm, RequestRow } from '@/components/network/NetworkClient';
 
 export default async function NetworkPage() {
@@ -122,6 +124,7 @@ export default async function NetworkPage() {
         <h2 id="net-extras" className="text-lg font-semibold">{t(locale, 'network.extras')}</h2>
         <ProfileExtrasForm locale={locale} industry={me.industry ?? ''} portfolioLinks={me.portfolioLinks} optOut={me.profileViewsOptOut} />
       </section>
+      {aiEnabled() && <AiAssist locale={locale} />}
     </main>
   );
 }

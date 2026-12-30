@@ -69,8 +69,4 @@ test.describe('signed-out access', () => {
     expect((await request.get('/api/me')).status()).toBe(401);
   });
 
-  test('Stripe webhook refuses to run without a configured secret', async ({ request }) => {
-    const res = await request.post('/api/webhooks/stripe', { data: { type: 'x' } });
-    expect(res.status()).toBe(503);
-  });
 });

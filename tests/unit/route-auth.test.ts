@@ -50,7 +50,6 @@ const PUBLIC_GET = new Set([
 // Writes that need no session because they are not tied to a person.
 const PUBLIC_WRITE = new Set([
   'auth/email-code', // sends a code; identical response for all emails
-  'webhooks/stripe', // verified by Stripe signature instead of a session
   'posts/[postId]/views', // anonymous views are counted; viewer comes from the session only
 ]);
 

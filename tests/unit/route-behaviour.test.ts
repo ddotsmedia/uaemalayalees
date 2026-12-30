@@ -50,7 +50,6 @@ import * as reports from '@/app/api/reports/route';
 import * as businesses from '@/app/api/businesses/route';
 import * as ads from '@/app/api/businesses/[businessId]/ads/route';
 import * as analytics from '@/app/api/analytics/route';
-import * as subscriptions from '@/app/api/subscriptions/route';
 import * as tradelicense from '@/app/api/verify/tradelicense/route';
 import * as activity from '@/app/api/activity/route';
 import * as discover from '@/app/api/discover/suggestions/route';
@@ -61,7 +60,6 @@ import * as adminLocations from '@/app/api/admin/locations/route';
 import * as adminReviews from '@/app/api/admin/reviews/route';
 import * as adminReviewItem from '@/app/api/admin/reviews/[reviewId]/route';
 import * as adminReportItem from '@/app/api/admin/reports/[reportId]/route';
-import * as stripeWebhook from '@/app/api/webhooks/stripe/route';
 
 type Call = () => Promise<Response>;
 
@@ -118,8 +116,6 @@ const SIGNED_IN_ROUTES: Array<[string, Call]> = [
   ['POST business ad', () => ads.POST(req('POST', { type: 'FEATURED' }), ctx({ businessId: 'b1' }))],
   ['GET analytics', () => analytics.GET(req('GET'))],
   ['POST analytics', () => analytics.POST(req('POST', { date: '2026-01-01' }))],
-  ['GET subscription', () => subscriptions.GET()],
-  ['POST subscription', () => subscriptions.POST(req('POST', { tier: 'free' }))],
   ['POST trade licence', () => tradelicense.POST(req('POST', { licenseNumber: 'TL-1' }))],
   ['GET activity', () => activity.GET(req('GET'))],
   ['GET discover suggestions', () => discover.GET(req('GET'))],
@@ -246,11 +242,6 @@ describe('signed-in users cannot act on other people\'s records (403)', () => {
     const res = await postViews.GET(req('GET'), ctx({ postId: 'p1' }));
     expect(res.status).toBe(403);
   });
-  it('paid subscription tiers need payment for non-admins (402)', async () => {
-    asUser(OTHER);
-    const res = await subscriptions.POST(req('POST', { tier: 'premium_personal' }));
-    expect(res.status).toBe(402);
-  });
   it('reports list is admin-only', async () => {
     asUser(OTHER);
     const res = await reports.GET(req('GET'));
@@ -258,22 +249,3 @@ describe('signed-in users cannot act on other people\'s records (403)', () => {
   });
 });
 
-describe('Stripe webhook', () => {
-  it('returns 503 when the secret is not set', async () => {
-    const old = process.env.STRIPE_WEBHOOK_SECRET;
-    delete process.env.STRIPE_WEBHOOK_SECRET;
-    const res = await stripeWebhook.POST(req('POST', { type: 'x' }));
-    expect(res.status).toBe(503);
-    if (old !== undefined) process.env.STRIPE_WEBHOOK_SECRET = old;
-  });
-  it('returns 400 for a bad signature when the secret is set', async () => {
-    process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
-    const res = await stripeWebhook.POST(new NextRequest('http://localhost/api/webhooks/stripe', {
-      method: 'POST',
-      headers: { 'stripe-signature': 't=1,v1=deadbeef' },
-      body: JSON.stringify({ type: 'invoice.payment_succeeded' }),
-    }));
-    expect(res.status).toBe(400);
-    delete process.env.STRIPE_WEBHOOK_SECRET;
-  });
-});

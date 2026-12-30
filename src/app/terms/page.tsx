@@ -16,6 +16,8 @@ export default async function TermsPage() {
       <p>We do not employ job seekers or verify every job. Never pay anyone to apply for or get a job. Use the report button for anything suspicious.</p>
       <h2 className="font-semibold">Liability and governing law</h2>
       <p>Draft: limitation of liability, governing law and dispute resolution to be confirmed by counsel.</p>
+      <h2 className="font-semibold">Networking, introductions and referrals</h2>
+      <p>Introductions, mentor requests and referral requests are between members. You are responsible for what you send and must not ask for payment or personal documents. We do not verify employers or qualifications. Draft: legal review pending.</p>
     </main>
   );
 }

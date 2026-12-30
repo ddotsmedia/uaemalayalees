@@ -501,7 +501,13 @@
     "openListings": "Open listings",
     "messagesWeek": "Messages (7 days)",
     "pendingRecs": "Recommendations pending",
-    "helpOffers": "Active help offers"
+    "helpOffers": "Active help offers",
+    "postsWeek": "Posts (7 days)",
+    "reactionsWeek": "Reactions (7 days)",
+    "connectionsWeek": "New connections (7 days)",
+    "introsWeek": "Introductions (7 days)",
+    "mentorWeek": "Mentor requests (7 days)",
+    "referralsWeek": "Referral requests (7 days)"
   },
   "network": {
     "title": "Network",
@@ -618,5 +624,18 @@
       "accepted": "Accepted",
       "declined": "Declined"
     }
+  },
+  "ai": {
+    "title": "Writing help",
+    "notice": "Optional. Only the text you type here is sent to our AI writing service. Nothing else from your profile is sent. Draft: legal review pending.",
+    "kind": "What do you need help with?",
+    "kinds": {
+      "profile": "Profile summary",
+      "translate": "Translate (Malayalam ↔ English)",
+      "intro": "Introduction request"
+    },
+    "input": "Your text",
+    "run": "Get a draft",
+    "output": "Draft (edit before you use it)"
   }
 }

@@ -7,7 +7,7 @@ import { Card, PageHeader } from '@/components/ui';
 export default async function AdminAnalyticsPage() {
   const locale = await getRequestLocale();
   const weekAgo = new Date(Date.now() - 7 * 86400000);
-  const [users, signUps, activeMembers, profiles, openReports, applications, openJobs, messagesWeek, pendingRecs, activeHelp] = await Promise.all([
+  const [users, signUps, activeMembers, profiles, openReports, applications, openJobs, messagesWeek, pendingRecs, activeHelp, postsWeek, reactionsWeek, connectionsWeek, introsWeek, mentorWeek, referralsWeek] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.user.count({ where: { active: true, personalProfile: { isNot: null } } }),
@@ -18,6 +18,12 @@ export default async function AdminAnalyticsPage() {
         prisma.message.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.recommendation.count({ where: { status: 'PENDING' } }),
     prisma.helpOffer.count({ where: { active: true } }),
+    prisma.post.count({ where: { createdAt: { gte: weekAgo }, deletedAt: null } }),
+    prisma.reaction.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.connection.count({ where: { status: 'ACCEPTED', updatedAt: { gte: weekAgo } } }),
+    prisma.introRequest.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.mentorRequest.count({ where: { createdAt: { gte: weekAgo } } }),
+    prisma.referralRequest.count({ where: { createdAt: { gte: weekAgo } } }),
   ]);
   const rows: Array<[string, number]> = [
     [t(locale, 'analytics.users'), users],
@@ -30,6 +36,12 @@ export default async function AdminAnalyticsPage() {
     [t(locale, 'analytics.messagesWeek'), messagesWeek],
     [t(locale, 'analytics.pendingRecs'), pendingRecs],
     [t(locale, 'analytics.helpOffers'), activeHelp],
+    [t(locale, 'analytics.postsWeek'), postsWeek],
+    [t(locale, 'analytics.reactionsWeek'), reactionsWeek],
+    [t(locale, 'analytics.connectionsWeek'), connectionsWeek],
+    [t(locale, 'analytics.introsWeek'), introsWeek],
+    [t(locale, 'analytics.mentorWeek'), mentorWeek],
+    [t(locale, 'analytics.referralsWeek'), referralsWeek],
   ];
   return (
     <main className="container-content space-y-6 py-8">

@@ -15,6 +15,8 @@ export default async function GuidelinesPage() {
         <li>Never share anyone else&apos;s personal details without permission.</li>
         <li>Report scams, fake profiles and abuse using the report button.</li>
       </ul>
+      <h2 className="font-semibold">Networking etiquette</h2>
+      <p>Be respectful in posts, messages and recommendations. Recommend only people you have worked or studied with. Report anything that looks like a scam, harassment or a fake profile. Draft: legal review pending.</p>
     </main>
   );
 }
