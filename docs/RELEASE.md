@@ -3,6 +3,7 @@
 Document only. Nothing in this file has been run against any server or database. Read the whole file before starting.
 
 ## 0. Before you start
+- **Host port:** the app publishes `127.0.0.1:3150:3000` (was 3001). Port 3001 is claimed by the malayalidoctor.com nginx upstream, which has no running backend; 3150 had no listener, binding, nginx, PM2, systemd or compose reference when checked. nginx `uaemalayalees.com` must proxy to 3150.
 - Merging to `main` **auto-deploys** (`.github/workflows/deploy.yml`). Migrations are not run by the deploy. Everything in section 2 must be finished before the merge.
 - Do not run `make-admin`, seeds or migrations against production from a developer machine.
 - Keep the previous image tag (section 6). Note the current `docker compose` status on the VPS.
