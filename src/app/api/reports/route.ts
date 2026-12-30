@@ -1,80 +1,100 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { checkAndAutoSuspend } from '@/lib/moderation';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireAdmin, requireUser } from '@/lib/api-auth';
 
+const reportSchema = z.object({
+  targetId: z.string().min(1).max(100),
+  targetType: z.enum(['profile', 'business', 'post', 'job', 'group', 'event']),
+  reason: z.enum(['FAKE_PROFILE', 'SPAM', 'INAPPROPRIATE', 'OTHER']),
+  message: z.string().trim().max(1000).optional(),
+});
+
+// Targets are checked to exist. You cannot report yourself or your own content, and each person reports a target once.
 export async function POST(request: NextRequest) {
-  try {
-    const body = await request.json();
-    const { reporterId, targetId, targetType, reason, message } = body;
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!reporterId || !targetId || !targetType || !reason) {
-      return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
-        { status: 400 }
-      );
+  try {
+    const limited = await rateLimitRequest(request, 'reports:create', 10, 3600);
+    if (limited) return limited;
+    const parsed = reportSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message ?? 'Invalid report' }, { status: 400 });
+    }
+    const { targetId, targetType, reason, message } = parsed.data;
+    const reporterId = auth.userId;
+
+    const notFound = () => NextResponse.json({ success: false, error: 'Not found' }, { status: 404 });
+    const own = () => NextResponse.json({ success: false, error: 'You cannot report your own content' }, { status: 400 });
+    let columns: Record<string, string> = {};
+    let existingWhere: Record<string, string> = {};
+
+    if (targetType === 'profile') {
+      const p = await prisma.personalProfile.findUnique({ where: { userId: targetId }, select: { userId: true } });
+      if (!p) return notFound();
+      if (p.userId === reporterId) return own();
+      columns = { targetPersonalProfileId: targetId };
+      existingWhere = { targetPersonalProfileId: targetId };
+    } else if (targetType === 'business') {
+      const b = await prisma.businessPage.findUnique({ where: { id: targetId }, select: { ownerId: true } });
+      if (!b) return notFound();
+      if (b.ownerId === reporterId) return own();
+      columns = { targetBusinessPageId: targetId };
+      existingWhere = { targetBusinessPageId: targetId };
+    } else if (targetType === 'post') {
+      const p = await prisma.post.findUnique({ where: { id: targetId, deletedAt: null }, select: { authorId: true } });
+      if (!p) return notFound();
+      if (p.authorId === reporterId) return own();
+      columns = { targetPostId: targetId };
+      existingWhere = { targetPostId: targetId };
+    } else if (targetType === 'job') {
+      const j = await prisma.job.findUnique({ where: { id: targetId }, select: { posterId: true, status: true } });
+      if (!j || j.status === 'DRAFT') return notFound();
+      if (j.posterId === reporterId) return own();
+      columns = { targetJobId: targetId };
+      existingWhere = { targetJobId: targetId };
+    } else if (targetType === 'group') {
+      const g = await prisma.group.findUnique({ where: { id: targetId }, select: { id: true } });
+      if (!g) return notFound();
+      columns = { targetGroupId: targetId };
+      existingWhere = { targetGroupId: targetId };
+    } else {
+      const e = await prisma.event.findUnique({ where: { id: targetId }, select: { organizerId: true } });
+      if (!e) return notFound();
+      if (e.organizerId === reporterId) return own();
+      columns = { targetEventId: targetId };
+      existingWhere = { targetEventId: targetId };
     }
 
-    // Check if target exists
-    if (targetType === 'profile') {
-      const profile = await prisma.personalProfile.findUnique({
-        where: { userId: targetId },
-      });
-      if (!profile) {
-        return NextResponse.json(
-          { success: false, error: 'Profile not found' },
-          { status: 404 }
-        );
-      }
-    } else if (targetType === 'business') {
-      const business = await prisma.businessPage.findUnique({
-        where: { id: targetId },
-      });
-      if (!business) {
-        return NextResponse.json(
-          { success: false, error: 'Business not found' },
-          { status: 404 }
-        );
-      }
+    const already = await prisma.report.findFirst({ where: { reporterId, ...existingWhere }, select: { id: true } });
+    if (already) {
+      return NextResponse.json({ success: false, error: 'You have already reported this' }, { status: 409 });
     }
 
     const report = await prisma.report.create({
-      data: {
-        reporterId,
-        reason: reason as any,
-        message: message || null,
-        targetPersonalProfileId: targetType === 'profile' ? targetId : null,
-        targetBusinessPageId: targetType === 'business' ? targetId : null,
-      },
+      data: { reporterId, reason, message: message || null, ...columns },
     });
 
-    // Check if should auto-suspend
-    const suspended = await checkAndAutoSuspend(
-      targetId,
-      targetType as 'profile' | 'business'
-    );
+    // Auto-suspension is for profiles and businesses only
+    const suspended =
+      targetType === 'profile' || targetType === 'business'
+        ? await checkAndAutoSuspend(targetId, targetType)
+        : false;
 
-    if (suspended) {
-      console.log(`[MODERATION] Auto-suspended ${targetType} ${targetId} after 5+ reports`);
-    }
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: report,
-        autoSuspended: suspended,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, data: report, autoSuspended: suspended }, { status: 201 });
   } catch (error) {
-    console.error('Report creation error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    console.error('Report error:', error);
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status');
@@ -96,6 +116,10 @@ export async function GET(request: NextRequest) {
         targetBusinessPage: {
           select: { id: true, name: true, slug: true },
         },
+        targetPost: { select: { id: true, content: true, deletedAt: true } },
+        targetJob: { select: { id: true, title: true, status: true } },
+        targetGroup: { select: { id: true, name: true } },
+        targetEvent: { select: { id: true, title: true } },
       },
       orderBy: { createdAt: 'desc' },
     });

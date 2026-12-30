@@ -2,16 +2,26 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
 import { timeAgo } from '@/lib/utils';
+import { getViewerId } from '@/lib/session';
+import { relationshipFor } from '@/lib/relationship';
+import { redactProfile } from '@/lib/profile-view';
+import { getRequestLocale } from '@/lib/locale-server';
+import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
+import BlockButton from '@/components/safety/BlockButton';
+import ReportButton from '@/components/safety/ReportButton';
+import { t } from '@/lib/i18n';
+import { profilePath, usernameFromParam } from '@/lib/profile-path';
 
 export const revalidate = 60; // ISR: revalidate every 60 seconds
 
 type Props = {
-  params: { username: string };
+  params: Promise<{ username: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { username: param } = await params;
   const profile = await prisma.personalProfile.findUnique({
-    where: { username: params.username },
+    where: { username: usernameFromParam(param) },
     include: { user: true },
   });
 
@@ -26,27 +36,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: profile.headline || profile.bio || `Connect with ${profile.name}`,
     openGraph: {
       title: profile.name,
-      description: profile.headline || profile.bio,
+      description: profile.headline || profile.bio || undefined,
       images: profile.photoUrl ? [profile.photoUrl] : [],
-      url: `https://uaemalayalees.com/profile/${profile.username}`,
+      url: `https://uaemalayalees.com${profilePath(profile.username)}`,
       type: 'profile',
     },
     twitter: {
       card: 'summary',
       title: profile.name,
-      description: profile.headline || profile.bio,
+      description: profile.headline || profile.bio || undefined,
       images: profile.photoUrl ? [profile.photoUrl] : [],
     },
   };
 }
 
 async function getProfileData(username: string) {
-  return prisma.personalProfile.findUnique({
+  const raw = await prisma.personalProfile.findUnique({
     where: { username },
     include: {
       user: {
         select: {
           id: true,
+          phone: true,
           email: true,
           createdAt: true,
         },
@@ -61,16 +72,53 @@ async function getProfileData(username: string) {
       },
     },
   });
+  if (!raw) return null;
+  const relationship = await relationshipFor(await getViewerId(), raw.user.id);
+  return {
+    ...redactProfile(raw, relationship),
+    followers: raw.followers,
+    following: raw.following,
+    joinedAt: raw.user.createdAt,
+  };
 }
 
 export default async function ProfilePage({ params }: Props) {
-  const profile = await getProfileData(params.username);
+  const profile = await getProfileData(usernameFromParam((await params).username));
 
   if (!profile) {
     notFound();
   }
 
   const followersCount = profile.followers.length;
+
+  // Viewer state, computed on the server
+  const viewerId = await getViewerId();
+  const locale = await getRequestLocale();
+  const isSelf = viewerId === profile.userId;
+  const blockRow = viewerId && !isSelf
+    ? await prisma.block.findUnique({ where: { blockerId_blockedId: { blockerId: viewerId, blockedId: profile.userId } }, select: { id: true } })
+    : null;
+  const followRow = viewerId && !isSelf
+    ? await prisma.follow.findFirst({ where: { followerId: viewerId, targetPersonalProfileId: profile.userId }, select: { id: true } })
+    : null;
+  const link = viewerId && !isSelf
+    ? await prisma.connection.findFirst({
+        where: {
+          OR: [
+            { initiatorId: viewerId, receiverId: profile.userId },
+            { initiatorId: profile.userId, receiverId: viewerId },
+          ],
+        },
+        select: { status: true, initiatorId: true },
+      })
+    : null;
+  const connection: ConnectionState = !link
+    ? 'none'
+    : link.status === 'ACCEPTED'
+      ? 'connected'
+      : link.initiatorId === viewerId
+        ? 'requested'
+        : 'incoming';
   const followingCount = profile.following.length;
 
   return (
@@ -127,8 +175,8 @@ export default async function ProfilePage({ params }: Props) {
 
               {/* Meta Info */}
               <div className="mt-4 flex flex-wrap gap-4 text-sm text-text-secondary">
-                {profile.nativePlace && (
-                  <span>📍 From {profile.nativePlace}</span>
+                {profile.homeDistrict && (
+                  <span>📍 From {profile.homeDistrict}</span>
                 )}
                 {profile.location && (
                   <span>🌍 Based in {profile.location.area}</span>
@@ -136,8 +184,29 @@ export default async function ProfilePage({ params }: Props) {
                 {profile.category && (
                   <span>💼 {profile.category.name}</span>
                 )}
-                <span>📅 Joined {timeAgo(profile.user.createdAt)}</span>
+                <span>📅 Joined {timeAgo(profile.joinedAt)}</span>
+                {profile.phone && <span>📞 {profile.phone}</span>}
+                {profile.cv && (
+                  <a href={`/api/profiles/${profile.userId}/cv`} className="text-primary underline">{t(locale, 'profile.downloadCv')}</a>
+                )}
               </div>
+              {!isSelf && (
+                <div className="mt-4">
+                  <ProfileActions
+                    locale={locale}
+                    targetUserId={profile.userId}
+                    viewerSignedIn={!!viewerId}
+                    initialFollowing={!!followRow}
+                    initialConnection={connection}
+                  />
+                </div>
+              )}
+              {!isSelf && viewerId && (
+                <div className="mt-3 flex flex-wrap items-center gap-4">
+                  <BlockButton locale={locale} targetUserId={profile.userId} initialBlocked={!!blockRow} />
+                  <ReportButton locale={locale} targetType="profile" targetId={profile.userId} signedIn />
+                </div>
+              )}
 
               {/* Stats */}
               <div className="mt-4 flex gap-6 border-t border-border pt-4">
@@ -168,13 +237,6 @@ export default async function ProfilePage({ params }: Props) {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Action Buttons */}
-          <div className="card space-y-2">
-            <button className="btn-primary w-full">Follow</button>
-            <button className="btn-secondary w-full">Send Message</button>
-            <button className="btn-secondary w-full">Connect</button>
-          </div>
-
           {/* Suggested Profiles (Empty for Phase 1) */}
           <div className="card">
             <h3 className="font-semibold mb-4">Suggested Connections</h3>

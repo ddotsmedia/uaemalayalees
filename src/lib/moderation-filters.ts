@@ -65,7 +65,7 @@ export function detectSpam(content: string): { flagged: boolean; score: number }
 }
 
 export function createModerationReport(
-  postId: string,
+  _postId: string,
   type: 'nsfw' | 'spam',
   score: number
 ): {

@@ -33,6 +33,14 @@ enum VerificationType {
   TRADELIT
 }
 
+// Who may see a field. Enforced on the server, never only in the UI.
+enum Visibility {
+  EVERYONE
+  MEMBERS
+  CONNECTIONS
+  ONLY_ME
+}
+
 enum ReportStatus {
   NEW
   REVIEWING
@@ -54,11 +62,12 @@ enum ReportReason {
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
-  phone         String    @unique
+  phone         String?   @unique // optional: Google sign-in users may not have one
   emailVerified Boolean   @default(false)
   phoneVerified Boolean   @default(false)
   role          UserRole  @default(USER)
   active        Boolean   @default(true)
+  locale        String    @default("en") // en | ml, saved per user
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -84,6 +93,14 @@ model User {
   moderationFlags   ModerationFlag[]
   dailyAnalytics    DailyAnalytics[]
   refreshTokens     RefreshToken[]
+  groupsCreated     Group[]      @relation("GroupCreator")
+  memberships       Membership[]
+  eventsOrganized   Event[]      @relation("EventOrganizer")
+  rsvps             Rsvp[]
+  jobsPosted        Job[]        @relation("JobPoster")
+  applications      Application[]
+  blocksMade        Block[]      @relation("BlockerUser")
+  blocksReceived    Block[]      @relation("BlockedUser")
 
   @@index([email])
   @@index([phone])
@@ -133,7 +150,19 @@ model PersonalProfile {
   headline        String?
   bio             String?  @db.Text
   photoUrl        String?
-  nativePlace     String? // Kerala district name
+  nativePlace     String? // Kerala district name (home district)
+  emirate         String?
+  area            String?
+  languages       String[] @default([])
+  openToWork      Boolean  @default(false)
+  phoneVisibility         Visibility @default(ONLY_ME)
+  homeDistrictVisibility  Visibility @default(MEMBERS)
+  cvVisibility            Visibility @default(CONNECTIONS)
+  cvKey           String?  // private storage key; never returned as a public URL
+  cvFileName      String?
+  experiences     Experience[]
+  educations      Education[]
+  skills          Skill[]
   offersServices  Boolean  @default(false)
   links           Json? // { linkedin: "...", twitter: "...", website: "..." }
   verified        Boolean  @default(false)
@@ -359,11 +388,25 @@ model Report {
   targetBusinessPageId    String?
   targetBusinessPage      BusinessPage? @relation("TargetBusinessPage", fields: [targetBusinessPageId], references: [id], onDelete: Cascade)
 
+  // What was reported (exactly one is set for a new report)
+  targetPostId            String?
+  targetPost              Post?    @relation(fields: [targetPostId], references: [id], onDelete: Cascade)
+  targetJobId             String?
+  targetJob               Job?     @relation(fields: [targetJobId], references: [id], onDelete: Cascade)
+  targetGroupId           String?
+  targetGroup             Group?   @relation(fields: [targetGroupId], references: [id], onDelete: Cascade)
+  targetEventId           String?
+  targetEvent             Event?   @relation(fields: [targetEventId], references: [id], onDelete: Cascade)
+
   @@index([reporterId])
   @@index([status])
   @@index([reason])
   @@index([targetPersonalProfileId])
   @@index([targetBusinessPageId])
+  @@index([targetPostId])
+  @@index([targetJobId])
+  @@index([targetGroupId])
+  @@index([targetEventId])
 }
 
 // ============================================================================
@@ -404,6 +447,7 @@ model Post {
   comments        Comment[]
   reactions       Reaction[]
   views           PostView[]
+  reports         Report[]
   notifications   Notification[]
   moderationFlags ModerationFlag[]
   sponsoredPost   SponsoredPost?
@@ -646,4 +690,200 @@ model RefreshToken {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// ============================================================================
+// PROFILE DETAILS (work, education, skills)
+// ============================================================================
+
+model Experience {
+  id              String   @id @default(cuid())
+  profileId       String
+  title           String
+  company         String
+  startYear       Int?
+  endYear         Int?
+  current         Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Education {
+  id              String   @id @default(cuid())
+  profileId       String
+  school          String
+  degree          String?
+  startYear       Int?
+  endYear         Int?
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+}
+
+model Skill {
+  id              String   @id @default(cuid())
+  profileId       String
+  name            String
+  createdAt       DateTime @default(now())
+
+  profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, name])
+  @@index([profileId])
+}
+
+// ============================================================================
+// COMMUNITY: emirate groups, memberships, events, RSVPs
+// ============================================================================
+
+enum GroupRole {
+  MEMBER
+  ADMIN
+}
+
+enum RsvpStatus {
+  GOING
+  INTERESTED
+}
+
+enum EventKind {
+  EVENT
+  FESTIVAL
+}
+
+model Group {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  name            String
+  description     String?  @db.Text
+  emirate         String   // emirate slug, e.g. "dubai"
+  createdById     String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdBy       User     @relation("GroupCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  memberships     Membership[]
+  events          Event[]
+  reports         Report[]
+
+  @@index([emirate])
+}
+
+model Membership {
+  id              String    @id @default(cuid())
+  groupId         String
+  userId          String
+  role            GroupRole @default(MEMBER)
+  createdAt       DateTime  @default(now())
+
+  group           Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model Event {
+  id              String    @id @default(cuid())
+  title           String
+  description     String?   @db.Text
+  kind            EventKind @default(EVENT)
+  emirate         String    // emirate slug
+  location        String
+  startsAt        DateTime
+  endsAt          DateTime?
+  organizerId     String
+  groupId         String?
+  createdAt       DateTime  @default(now())
+
+  organizer       User      @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  group           Group?    @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  rsvps           Rsvp[]
+  reports         Report[]
+
+  @@index([emirate, startsAt])
+  @@index([kind, startsAt])
+}
+
+model Rsvp {
+  id              String     @id @default(cuid())
+  eventId         String
+  userId          String
+  status          RsvpStatus @default(GOING)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  event           Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([userId])
+}
+
+// ============================================================================
+// JOBS: postings (DRAFT / OPEN / CLOSED) and applications
+// ============================================================================
+
+enum JobStatus {
+  DRAFT
+  OPEN
+  CLOSED
+}
+
+model Job {
+  id              String    @id @default(cuid())
+  title           String
+  company         String
+  description     String    @db.Text
+  emirate         String    // emirate slug
+  area            String?
+  status          JobStatus @default(DRAFT)
+  posterId        String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  poster          User      @relation("JobPoster", fields: [posterId], references: [id], onDelete: Cascade)
+  applications    Application[]
+  reports         Report[]
+
+  @@index([status, emirate])
+  @@index([posterId])
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  jobId           String
+  applicantId     String
+  cvKey           String?  // private storage key for the CV sent with this application
+  cvFileName      String?
+  note            String?  @db.Text
+  createdAt       DateTime @default(now())
+
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  applicant       User     @relation(fields: [applicantId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, applicantId])
+  @@index([applicantId])
+}
+
+// ============================================================================
+// SAFETY: blocks between members
+// ============================================================================
+
+model Block {
+  id              String   @id @default(cuid())
+  blockerId       String
+  blockedId       String
+  createdAt       DateTime @default(now())
+
+  blocker         User     @relation("BlockerUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked         User     @relation("BlockedUser", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
 }

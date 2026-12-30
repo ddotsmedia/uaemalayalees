@@ -1,23 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/api-auth';
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { reviewId: string } }
+  { params }: { params: Promise<{ reviewId: string }> }
 ) {
-  try {
-    const { reviewId } = params;
-    const body = await request.json();
-    const { approved, reviewerId } = body;
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
 
-    if (approved === undefined || !reviewerId) {
+  try {
+    const { reviewId } = await params;
+    const body = await request.json();
+    const { approved } = body;
+
+    if (approved === undefined) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
       );
     }
-
-    // TODO: Add admin authentication check
 
     const review = await prisma.review.findUnique({
       where: { id: reviewId },
@@ -34,7 +36,7 @@ export async function PATCH(
       where: { id: reviewId },
       data: {
         approved,
-        approvedBy: reviewerId,
+        approvedBy: auth.userId,
         approvedAt: new Date(),
       },
       include: {
@@ -47,7 +49,7 @@ export async function PATCH(
     // Log compliance action
     await prisma.auditLog.create({
       data: {
-        userId: reviewerId,
+        userId: auth.userId,
         action: approved ? 'approve_review' : 'reject_review',
         resource: 'review',
         resourceId: reviewId,

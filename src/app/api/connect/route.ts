@@ -1,107 +1,107 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { forbidden, requireUser } from '@/lib/api-auth';
+import { isBlockedEitherWay } from '@/lib/blocks';
 
+const PUBLIC_PROFILE = {
+  username: true,
+  name: true,
+  photoUrl: true,
+  headline: true,
+  verified: true,
+} as const;
+
+// The requester is always the signed-in user. The body supplies only the receiver.
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { initiatorId, receiverId } = body;
-
-    if (!initiatorId || !receiverId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
-        { status: 400 }
-      );
+    const limited = await rateLimitRequest(request, 'connect:request', 30, 3600);
+    if (limited) return limited;
+    const initiatorId = auth.userId;
+    const ownProfile = await prisma.personalProfile.findUnique({ where: { userId: initiatorId }, select: { id: true } });
+    if (!ownProfile) {
+      return NextResponse.json({ success: false, error: 'Create your profile first' }, { status: 400 });
     }
+    const receiverId = typeof body?.receiverId === 'string' ? body.receiverId : '';
 
+    if (!receiverId) {
+      return NextResponse.json({ success: false, error: 'Missing required fields' }, { status: 400 });
+    }
+    if (await isBlockedEitherWay(initiatorId, receiverId)) {
+      return forbidden('You cannot connect with this person');
+    }
     if (initiatorId === receiverId) {
-      return NextResponse.json(
-        { success: false, error: 'Cannot connect to yourself' },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: 'Cannot connect to yourself' }, { status: 400 });
     }
 
-    // Check if connection already exists
-    const existing = await prisma.connection.findUnique({
-      where: { initiatorId_receiverId: { initiatorId, receiverId } },
+    const receiverExists = await prisma.personalProfile.findUnique({
+      where: { userId: receiverId },
+      select: { userId: true },
     });
+    if (!receiverExists) {
+      return NextResponse.json({ success: false, error: 'Profile not found' }, { status: 404 });
+    }
 
+    const existing = await prisma.connection.findFirst({
+      where: {
+        OR: [
+          { initiatorId, receiverId },
+          { initiatorId: receiverId, receiverId: initiatorId },
+        ],
+      },
+      select: { id: true },
+    });
     if (existing) {
-      return NextResponse.json(
-        { success: false, error: 'Connection request already sent' },
-        { status: 409 }
-      );
+      return NextResponse.json({ success: false, error: 'Connection request already exists' }, { status: 409 });
     }
 
     const connection = await prisma.connection.create({
-      data: {
-        initiatorId,
-        receiverId,
-        status: 'PENDING',
-      },
-      include: {
-        initiator: true,
-        receiver: true,
+      data: { initiatorId, receiverId, status: 'PENDING' },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        receiverId: true,
+        initiatorId: true,
       },
     });
 
-    return NextResponse.json(
-      { success: true, data: connection },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, data: connection }, { status: 201 });
   } catch (error) {
     console.error('Connect error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
 
+// Pending requests addressed to the signed-in user.
 export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams;
-    const userId = searchParams.get('userId');
-    const status = searchParams.get('status') || 'PENDING';
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!userId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing userId' },
-        { status: 400 }
-      );
+  try {
+    const status = request.nextUrl.searchParams.get('status') || 'PENDING';
+    if (!['PENDING', 'ACCEPTED', 'BLOCKED'].includes(status)) {
+      return NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 });
     }
 
-    // Get pending connection requests (where user is receiver)
     const connections = await prisma.connection.findMany({
-      where: {
-        receiverId: userId,
-        status: status as any,
-      },
-      include: {
-        initiator: {
-          include: {
-            personalProfile: {
-              select: {
-                username: true,
-                name: true,
-                photoUrl: true,
-                headline: true,
-                verified: true,
-              },
-            },
-          },
-        },
+      where: { receiverId: auth.userId, status: status as 'PENDING' | 'ACCEPTED' | 'BLOCKED' },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        initiatorId: true,
+        initiator: { select: PUBLIC_PROFILE },
       },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: connections,
-    });
+    return NextResponse.json({ success: true, data: connections });
   } catch (error) {
     console.error('Fetch connections error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

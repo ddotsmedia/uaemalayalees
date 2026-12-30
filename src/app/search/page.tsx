@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { BUSINESS_CATEGORIES, PERSONAL_CATEGORIES, EMIRATES } from '@/lib/constants';
+import { profilePath } from '@/lib/profile-path';
 
 interface SearchResult {
   profiles: any[];
@@ -118,7 +119,7 @@ export default function SearchPage() {
               </div>
             )}
 
-            {filters.type !== 'business' && filters.type !== '' && (
+            {filters.type !== 'business' && (
               <div>
                 <label className="block text-sm font-medium text-text mb-2">
                   Professional Category
@@ -178,7 +179,7 @@ export default function SearchPage() {
               {results.profiles.map((profile) => (
                 <Link
                   key={profile.id}
-                  href={`/profile/${profile.username}`}
+                  href={`${profilePath(profile.username)}`}
                   className="card hover:shadow-lg transition-shadow"
                 >
                   <div className="flex gap-4">

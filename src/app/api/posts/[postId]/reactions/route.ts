@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { notifyPostLike } from '@/lib/notifications';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireUser } from '@/lib/api-auth';
 
 const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 'fire', 'rocket'];
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
-  try {
-    const { postId } = params;
-    const body = await request.json();
-    const { authorId, type } = body;
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!authorId || !type) {
+  try {
+    const { postId } = await params;
+    const body = await request.json();
+    const limited = await rateLimitRequest(request, 'reactions:create', 300, 3600);
+    if (limited) return limited;
+    const { type } = body;
+
+    if (!type) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -41,7 +48,7 @@ export async function POST(
 
     // Check if user already has a reaction on this post
     const existing = await prisma.reaction.findFirst({
-      where: { postId, authorId },
+      where: { postId, authorId: auth.userId },
     });
 
     if (existing) {
@@ -69,14 +76,14 @@ export async function POST(
     const reaction = await prisma.reaction.create({
       data: {
         postId,
-        authorId,
+        authorId: auth.userId,
         type,
       },
     });
 
     // Trigger notification for post author
     if (type === 'like') {
-      await notifyPostLike(postId, authorId);
+      await notifyPostLike(postId, auth.userId);
     }
 
     return NextResponse.json(
@@ -93,11 +100,11 @@ export async function POST(
 }
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { postId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
 
     const reactions = await prisma.reaction.findMany({
       where: { postId },

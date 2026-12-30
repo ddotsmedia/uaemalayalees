@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin, requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { userId, licenseNumber, licenseExpiryDate, businessName } = body;
+    const userId = auth.userId;
+    const { licenseNumber, licenseExpiryDate, businessName } = body;
 
     if (!userId || !licenseNumber) {
       return NextResponse.json(
@@ -67,6 +72,9 @@ export async function POST(request: NextRequest) {
 
 // Admin endpoint to approve trade license
 export async function PATCH(request: NextRequest) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
     const { verificationId, approved } = body;
@@ -77,8 +85,6 @@ export async function PATCH(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    // TODO: Add authentication check for admin
 
     const verification = await prisma.verification.update({
       where: { id: verificationId },

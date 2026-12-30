@@ -214,3 +214,8 @@
     }
   }
 }
+
+/* Malayalam pages: use the Malayalam font for body text, keep the rest of the design unchanged */
+html[lang='ml'] body {
+  font-family: var(--font-malayalam), system-ui, sans-serif;
+}

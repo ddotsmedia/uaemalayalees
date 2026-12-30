@@ -2,6 +2,7 @@ import { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/db';
 import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
+import { profilePath } from '@/lib/profile-path';
 
 // Rendered per request so the build never queries the database; the
 // queries below are cached for 1 hour instead.
@@ -32,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [profiles, businesses] = await getSitemapRows();
 
   const profileUrls = profiles.map((p) => ({
-    url: `${baseUrl}/profile/${p.username}`,
+    url: `${baseUrl}${profilePath(p.username)}`,
     lastModified: p.updatedAt,
     changeFrequency: 'weekly' as const,
     priority: 0.8,
@@ -79,7 +80,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/auth/login`,
+      url: `${baseUrl}/auth/signin`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.5,

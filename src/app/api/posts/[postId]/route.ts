@@ -1,17 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { isAdminUser, requireUser } from '@/lib/api-auth';
 
 const MAX_POST_LENGTH = 500;
 const EDIT_WINDOW_MINUTES = 15;
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
-    const { postId } = params;
+    const { postId } = await params;
     const body = await request.json();
-    const { content, authorId } = body;
+    const { content } = body;
 
     if (!content) {
       return NextResponse.json(
@@ -40,7 +44,7 @@ export async function PATCH(
     }
 
     // Check authorization
-    if (post.authorId !== authorId) {
+    if (post.authorId !== auth.userId) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 403 }
@@ -63,7 +67,8 @@ export async function PATCH(
       data: { content },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -88,13 +93,15 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  request: NextRequest,
-  { params }: { params: { postId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ postId: string }> }
 ) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
-    const { postId } = params;
-    const body = await request.json();
-    const { authorId, isAdmin } = body;
+    const { postId } = await params;
+    const isAdminRole = await isAdminUser(auth.userId);
 
     // Get post
     const post = await prisma.post.findUnique({
@@ -109,7 +116,7 @@ export async function DELETE(
     }
 
     // Check authorization (author or admin)
-    if (post.authorId !== authorId && !isAdmin) {
+    if (post.authorId !== auth.userId && !isAdminRole) {
       return NextResponse.json(
         { success: false, error: 'Unauthorized' },
         { status: 403 }
@@ -137,17 +144,18 @@ export async function DELETE(
 }
 
 export async function GET(
-  request: NextRequest,
-  { params }: { params: { postId: string } }
+  _request: NextRequest,
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
 
     const post = await prisma.post.findUnique({
       where: { id: postId, deletedAt: null },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -162,7 +170,8 @@ export async function GET(
           where: { deletedAt: null },
           include: {
             author: {
-              include: {
+              select: {
+                id: true,
                 personalProfile: {
                   select: { username: true, name: true, photoUrl: true },
                 },

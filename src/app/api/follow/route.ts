@@ -1,10 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { isBlockedEitherWay } from '@/lib/blocks';
+import { forbidden, requireUser } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { followerId, targetId, targetType } = body;
+    const limited = await rateLimitRequest(request, 'follow:create', 200, 3600);
+    if (limited) return limited;
+    const followerId = auth.userId;
+    const ownProfile = await prisma.personalProfile.findUnique({ where: { userId: followerId }, select: { id: true } });
+    if (!ownProfile) {
+      return NextResponse.json({ success: false, error: 'Create your profile first' }, { status: 400 });
+    }
+    const { targetId, targetType } = body;
+    if (targetType === 'personal' && typeof targetId === 'string' && (await isBlockedEitherWay(followerId, targetId))) {
+      return forbidden('You cannot follow this person');
+    }
 
     if (!followerId || !targetId || !targetType) {
       return NextResponse.json(
@@ -14,14 +30,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Check if already following
-    const existing = await prisma.follow.findUnique({
+    // findFirst: Prisma rejects null inside a compound unique key lookup
+    const existing = await prisma.follow.findFirst({
       where: {
-        followerId_targetPersonalProfileId_targetBusinessPageId: {
-          followerId,
-          targetPersonalProfileId: targetType === 'personal' ? targetId : null,
-          targetBusinessPageId: targetType === 'business' ? targetId : null,
-        },
+        followerId,
+        targetPersonalProfileId: targetType === 'personal' ? targetId : null,
+        targetBusinessPageId: targetType === 'business' ? targetId : null,
       },
+      select: { id: true },
     });
 
     if (existing) {
@@ -53,9 +69,12 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
-    const followerId = searchParams.get('followerId');
+    const followerId = auth.userId;
     const targetId = searchParams.get('targetId');
     const targetType = searchParams.get('targetType');
 
@@ -113,7 +132,7 @@ export async function GET(request: NextRequest) {
       follows.map(async f => ({
         id: f.id,
         followerId: f.followerId,
-        profile: await prisma.personalProfile.findUnique({
+        followerProfile: await prisma.personalProfile.findUnique({
           where: { userId: f.followerId },
           select: {
             userId: true,
@@ -129,7 +148,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: followers,
+      data: followers.filter(f => f.followerProfile !== null),
     });
   } catch (error) {
     console.error('Fetch followers error:', error);

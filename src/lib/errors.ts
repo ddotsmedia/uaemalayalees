@@ -27,7 +27,6 @@ export const errorMessages = {
   INVALID_EMAIL: 'Invalid email format',
   INVALID_PHONE: 'Invalid phone format',
   USER_EXISTS: 'User already exists',
-  INVALID_OTP: 'Invalid or expired OTP',
   RATE_LIMITED: 'Too many requests. Please try again later.',
   NOT_FOUND: 'Resource not found',
   UNAUTHORIZED: 'Unauthorized',

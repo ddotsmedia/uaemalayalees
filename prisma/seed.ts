@@ -2,7 +2,6 @@ import { PrismaClient } from '@prisma/client';
 import {
   BUSINESS_CATEGORIES,
   PERSONAL_CATEGORIES,
-  EMIRATES,
 } from '../src/lib/constants';
 
 const prisma = new PrismaClient();

@@ -67,6 +67,4 @@ export const REPORT_REASONS = [
   { value: 'OTHER', label: 'Other' },
 ] as const;
 
-export const OTP_EXPIRY_MINUTES = 10;
-export const OTP_MAX_ATTEMPTS = 3;
 export const RATE_LIMIT_WINDOW = 3600; // 1 hour in seconds

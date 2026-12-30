@@ -18,7 +18,6 @@ export async function createNotification(
 ) {
   try {
     // Deduplicate notifications to avoid spam
-    const deduplicationKey = `${recipientId}:${type}:${actorId}:${postId || commentId || ''}`;
     const lastNotification = await prisma.notification.findFirst({
       where: {
         recipientId,
@@ -66,6 +65,7 @@ export async function notifyPostLike(postId: string, likerId: string) {
   if (post && post.authorId !== likerId) {
     return createNotification(post.authorId, 'post_liked', likerId, postId);
   }
+  return null;
 }
 
 export async function notifyPostComment(postId: string, commenterId: string) {
@@ -82,6 +82,7 @@ export async function notifyPostComment(postId: string, commenterId: string) {
       postId
     );
   }
+  return null;
 }
 
 export async function notifyCommentReply(
@@ -102,6 +103,7 @@ export async function notifyCommentReply(
       commentId
     );
   }
+  return null;
 }
 
 export async function notifyConnectionRequest(
@@ -143,6 +145,7 @@ export async function notifyUserFollowed(
       followerId
     );
   }
+  return null;
 }
 
 export async function notifyProfileViewed(
@@ -157,6 +160,7 @@ export async function notifyProfileViewed(
       viewerId
     );
   }
+  return null;
 }
 
 export async function getUnreadNotificationCount(userId: string) {

@@ -48,3 +48,12 @@ fix-admin-login.sh
 10_CLAUDE_CODE_PROMPTS_COMPLETE_WITH_EMBEDDED_RULES.md
 files/
 files.zip
+*.tsbuildinfo
+
+# Test output
+/test-results/
+/playwright-report/
+playwright/.cache/
+
+# Private uploads in local development (CVs). Never commit.
+.private-uploads/

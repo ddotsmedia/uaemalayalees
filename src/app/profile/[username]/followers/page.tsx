@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { profilePath, usernameFromParam } from '@/lib/profile-path';
 
 interface Follower {
   id: string;
@@ -27,10 +28,15 @@ export default function FollowersPage() {
   useEffect(() => {
     const fetchFollowers = async () => {
       try {
-        // TODO: Get profile by username to get userId
-        // const profile = await fetch(`/api/profiles?username=${username}`)
+        // Look the profile up by username to get the user ID the follow API expects
+        const profileRes = await fetch(`/api/profiles?username=${encodeURIComponent(usernameFromParam(username))}`);
+        const profileJson = await profileRes.json();
+        if (!profileRes.ok || !profileJson.data) {
+          setError(profileJson.error || 'Profile not found');
+          return;
+        }
         const res = await fetch(
-          `/api/follow?targetId=${username}&targetType=personal`
+          `/api/follow?targetId=${profileJson.data.userId}&targetType=personal`
         );
         const data = await res.json();
 
@@ -74,7 +80,7 @@ export default function FollowersPage() {
             {followers.map((follow) => (
               <Link
                 key={follow.id}
-                href={`/profile/${follow.followerProfile.username}`}
+                href={`${profilePath(follow.followerProfile.username)}`}
                 className="flex items-center gap-4 p-3 rounded-lg hover:bg-bg-secondary transition-colors"
               >
                 <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0 overflow-hidden">

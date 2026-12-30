@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireUser } from '@/lib/api-auth';
 
 const MAX_REVIEW_LENGTH = 1000;
 const MIN_RATING = 1;
 const MAX_RATING = 5;
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { targetId, targetType, authorId, rating, content } = body;
+    const authorId = auth.userId;
+    const { targetId, targetType, rating, content } = body;
 
     // Validate required fields
     if (!targetId || !targetType || !authorId || rating === undefined || !content) {
@@ -97,7 +102,8 @@ export async function POST(request: NextRequest) {
       },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: { name: true, photoUrl: true, verified: true },
             },
@@ -139,7 +145,6 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const targetId = searchParams.get('targetId');
     const targetType = searchParams.get('targetType');
-    const approved = searchParams.get('approved') === 'true';
     const page = parseInt(searchParams.get('page') || '1');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
     const skip = (page - 1) * limit;
@@ -160,7 +165,8 @@ export async function GET(request: NextRequest) {
         },
         include: {
           author: {
-            include: {
+            select: {
+              id: true,
               personalProfile: {
                 select: { name: true, photoUrl: true, verified: true },
               },

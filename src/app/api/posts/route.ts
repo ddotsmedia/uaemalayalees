@@ -1,14 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { requireUser } from '@/lib/api-auth';
+import { accountAllows } from '@/lib/account-limits';
 
 const MAX_POST_LENGTH = 500;
 
 export async function POST(request: NextRequest) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+
   try {
     const body = await request.json();
-    const { authorId, content, media } = body;
+    const limited = await rateLimitRequest(request, 'posts:create', 20, 3600);
+    if (limited) return limited;
+    if (!(await accountAllows(auth.userId, 'posts:create', 5, 50))) {
+      return NextResponse.json({ success: false, error: 'You have reached today’s post limit' }, { status: 429 });
+    }
+    const { content, media } = body;
 
-    if (!authorId || !content) {
+    if (typeof content !== 'string' || !content.trim()) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -32,13 +43,14 @@ export async function POST(request: NextRequest) {
 
     const post = await prisma.post.create({
       data: {
-        authorId,
+        authorId: auth.userId,
         content,
         media: media || null,
       },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -85,7 +97,8 @@ export async function GET(request: NextRequest) {
         where: { authorId, deletedAt: null },
         include: {
           author: {
-            include: {
+            select: {
+              id: true,
               personalProfile: {
                 select: {
                   username: true,

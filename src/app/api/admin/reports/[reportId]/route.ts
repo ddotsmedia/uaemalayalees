@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { requireAdmin } from '@/lib/api-auth';
 
-// TODO: Add authentication middleware
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { reportId: string } }
+  { params }: { params: Promise<{ reportId: string }> }
 ) {
+  const auth = await requireAdmin();
+  if (!auth.ok) return auth.response;
+
   try {
-    const { reportId } = params;
+    const { reportId } = await params;
     const body = await request.json();
     const { status, action } = body;
 
@@ -37,10 +40,26 @@ export async function PATCH(
       data: {
         status: status as any,
         actionTakenAt: status === 'ACTIONED' ? new Date() : undefined,
+        actionTakenBy: auth.userId,
       },
     });
 
-    // Take action if specified
+    await prisma.auditLog.create({
+      data: {
+        userId: auth.userId,
+        action: `report_${String(status).toLowerCase()}`,
+        resource: 'report',
+        resourceId: reportId,
+        changes: { status, action: action ?? null },
+      },
+    });
+
+    // Take action if specified. 'remove' hides a post or closes a job; both are recorded in the audit log.
+    if (action === 'remove' && report.targetPostId) {
+      await prisma.post.update({ where: { id: report.targetPostId }, data: { deletedAt: new Date() } });
+    } else if (action === 'remove' && report.targetJobId) {
+      await prisma.job.update({ where: { id: report.targetJobId }, data: { status: 'CLOSED' } });
+    }
     if (action === 'suspend' && report.targetPersonalProfileId) {
       await prisma.personalProfile.update({
         where: { userId: report.targetPersonalProfileId },

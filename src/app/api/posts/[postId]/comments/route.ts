@@ -1,18 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { rateLimitRequest } from '@/lib/rate-limit';
+import { forbidden, requireUser } from '@/lib/api-auth';
+import { isBlockedEitherWay } from '@/lib/blocks';
+import { accountAllows } from '@/lib/account-limits';
 
 const MAX_COMMENT_LENGTH = 300;
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
-  try {
-    const { postId } = params;
-    const body = await request.json();
-    const { authorId, content, parentCommentId } = body;
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
 
-    if (!authorId || !content) {
+  try {
+    const { postId } = await params;
+    const body = await request.json();
+    const limited = await rateLimitRequest(request, 'comments:create', 60, 3600);
+    if (limited) return limited;
+    const { content, parentCommentId } = body;
+
+    if (typeof content !== 'string' || !content.trim()) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
         { status: 400 }
@@ -26,10 +35,17 @@ export async function POST(
       );
     }
 
+    if (!(await accountAllows(auth.userId, 'comments:create', 20, 500))) {
+      return NextResponse.json({ success: false, error: 'You have reached today’s comment limit' }, { status: 429 });
+    }
+
     // Verify post exists
     const post = await prisma.post.findUnique({
       where: { id: postId, deletedAt: null },
     });
+    if (post && (await isBlockedEitherWay(auth.userId, post.authorId))) {
+      return forbidden('You cannot comment on this post');
+    }
 
     if (!post) {
       return NextResponse.json(
@@ -55,13 +71,14 @@ export async function POST(
     const comment = await prisma.comment.create({
       data: {
         postId,
-        authorId,
+        authorId: auth.userId,
         content,
         parentCommentId: parentCommentId || null,
       },
       include: {
         author: {
-          include: {
+          select: {
+            id: true,
             personalProfile: {
               select: {
                 username: true,
@@ -91,10 +108,10 @@ export async function POST(
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { postId: string } }
+  { params }: { params: Promise<{ postId: string }> }
 ) {
   try {
-    const { postId } = params;
+    const { postId } = await params;
     const searchParams = request.nextUrl.searchParams;
     const page = parseInt(searchParams.get('page') || '1');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);
@@ -109,7 +126,8 @@ export async function GET(
         },
         include: {
           author: {
-            include: {
+            select: {
+              id: true,
               personalProfile: {
                 select: {
                   username: true,
@@ -124,7 +142,8 @@ export async function GET(
             where: { deletedAt: null },
             include: {
               author: {
-                include: {
+                select: {
+                  id: true,
                   personalProfile: {
                     select: {
                       username: true,
