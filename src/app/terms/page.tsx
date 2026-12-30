@@ -16,8 +16,6 @@ export default async function TermsPage() {
       <p>We do not employ job seekers or verify every job. Never pay anyone to apply for or get a job. Use the report button for anything suspicious.</p>
       <h2 className="font-semibold">Liability and governing law</h2>
       <p>Draft: limitation of liability, governing law and dispute resolution to be confirmed by counsel.</p>
-      <h2 className="font-semibold">Listings, messages and help offers</h2>
-      <p>You are responsible for what you post. We do not verify listings, and we never ask for Emirates ID or visa numbers. Do not pay a deposit before you have seen a property. Draft: legal review pending.</p>
     </main>
   );
 }

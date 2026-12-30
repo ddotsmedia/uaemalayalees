@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { t, type Locale } from '@/lib/i18n';
-import { HELP_NOTE_MAX, RECOMMENDATION_MAX, RECOMMENDATION_MIN, HELP_KINDS } from '@/lib/trust';
+import { RECOMMENDATION_MAX, RECOMMENDATION_MIN } from '@/lib/trust';
 import { inputClass } from '@/components/profile/ProfileFields';
 
 async function call(url: string, method: string, body?: unknown): Promise<{ ok: boolean; error?: string }> {
@@ -92,56 +92,6 @@ export function RecommendationRow({ locale, id, status, mine, canWithdraw, canDe
       {error && <span role="alert" className="text-red-600">{error}</span>}
     </div>
   );
-}
-
-export function HelpForm({ locale, emirates }: { locale: Locale; emirates: Array<{ slug: string; name: string }> }) {
-  const router = useRouter();
-  const [form, setForm] = useState({ kind: HELP_KINDS[0] as string, note: '', emirate: '' });
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    setError('');
-    const r = await call('/api/help-offers', 'POST', { kind: form.kind, note: form.note, emirate: form.emirate || null });
-    setBusy(false);
-    if (!r.ok) return setError(r.error || t(locale, 'onboarding.errorSave'));
-    setForm({ ...form, note: '' });
-    router.refresh();
-  }
-  return (
-    <form onSubmit={e => void submit(e)} className="card max-w-2xl space-y-3">
-      <h2 className="font-semibold">{t(locale, 'help.offer')}</h2>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <label htmlFor="ho-kind" className="block text-sm font-medium">{t(locale, 'help.kind')}
-        <select id="ho-kind" value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })} className={inputClass}>
-          {HELP_KINDS.map(k => <option key={k} value={k}>{t(locale, `help.kinds.${k.toLowerCase()}`)}</option>)}
-        </select>
-      </label>
-      <label htmlFor="ho-emirate" className="block text-sm font-medium">{t(locale, 'community.emirate')}
-        <select id="ho-emirate" value={form.emirate} onChange={e => setForm({ ...form, emirate: e.target.value })} className={inputClass}>
-          <option value="">—</option>
-          {emirates.map(em => <option key={em.slug} value={em.slug}>{em.name}</option>)}
-        </select>
-      </label>
-      <label htmlFor="ho-note" className="block text-sm font-medium">{t(locale, 'help.note')}
-        <textarea id="ho-note" required rows={3} maxLength={HELP_NOTE_MAX} value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} className={inputClass} />
-      </label>
-      <button type="submit" className="btn-primary px-5 py-2.5 text-sm" disabled={busy}>{t(locale, 'help.post')}</button>
-    </form>
-  );
-}
-
-export function CloseOffer({ locale, id }: { locale: Locale; id: string }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  async function close() {
-    setBusy(true);
-    const r = await call(`/api/help-offers/${id}`, 'DELETE');
-    setBusy(false);
-    if (r.ok) router.refresh();
-  }
-  return <button type="button" disabled={busy} className="text-sm text-red-600 underline" onClick={() => void close()}>{t(locale, 'help.close')}</button>;
 }
 
 export function PrintButton({ locale }: { locale: Locale }) {

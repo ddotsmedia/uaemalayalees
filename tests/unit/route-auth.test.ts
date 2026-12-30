@@ -44,9 +44,6 @@ const PUBLIC_GET = new Set([
   'events', // public event and festival listing
   'jobs', // open job listing only (drafts and closed jobs are filtered)
   'jobs/[jobId]', // job detail: drafts are visible to the poster only, enforced in the route
-  'listings', // browse only; contact numbers are withheld from guests in the route
-  'directory', // public directory: active entries only
-  'help-offers', // public list of active offers; contact is by message only
 ]);
 
 // Writes that need no session because they are not tied to a person.

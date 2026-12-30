@@ -5,7 +5,6 @@ test.describe('profile trust, help, services and admin: signed out', () => {
   test('write routes return 401 when signed out', async ({ request }) => {
     expect((await request.post('/api/endorsements', { data: { profileUserId: 'x', skill: 'Driving' } })).status()).toBe(401);
     expect((await request.post('/api/recommendations', { data: { recipientUserId: 'x', body: 'A good colleague to work with.' } })).status()).toBe(401);
-    expect((await request.post('/api/help-offers', { data: { kind: 'NEWCOMER', note: 'Happy to help newcomers settle in.' } })).status()).toBe(401);
   });
 
   test('admin write routes return 401 when signed out', async ({ request }) => {
@@ -21,7 +20,7 @@ test.describe('profile trust, help, services and admin: signed out', () => {
   });
 
   test('public pages load for guests', async ({ page }) => {
-    for (const path of ['/services', '/help', '/calendar']) {
+    for (const path of ['/calendar']) {
       const res = await page.goto(path);
       expect(res?.status()).toBe(200);
     }
@@ -50,12 +49,6 @@ test.describe('profile trust, help, services and admin: signed in, not an admin'
   test('a recommendation must be 20 to 1000 characters', async ({ page }) => {
     await signIn(page, `phased2-${Date.now()}@example.test`);
     const res = await page.request.post('/api/recommendations', { data: { recipientUserId: 'x', body: 'too short' } });
-    expect(res.status()).toBe(400);
-  });
-
-  test('a help offer needs a valid kind', async ({ page }) => {
-    await signIn(page, `phased3-${Date.now()}@example.test`);
-    const res = await page.request.post('/api/help-offers', { data: { kind: 'BANANA', note: 'This note is long enough to pass.' } });
     expect(res.status()).toBe(400);
   });
 

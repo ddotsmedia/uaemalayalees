@@ -20,7 +20,6 @@ export default function AdminHeader() {
         <a href="/admin/analytics" className="underline">Analytics</a>
         <a href="/admin/festivals" className="underline">Festivals</a>
         <a href="/admin/members" className="underline">Members</a>
-        <a href="/admin/directory" className="underline">Directory</a>
       </nav>
     </header>
   );

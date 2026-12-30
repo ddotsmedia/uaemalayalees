@@ -51,7 +51,6 @@ export async function POST(request: NextRequest) {
 
     const input = await request.json().catch(() => null) as { userId?: unknown; listingId?: unknown; body?: unknown } | null;
     const userId = typeof input?.userId === 'string' ? input.userId : '';
-    const listingId = typeof input?.listingId === 'string' ? input.listingId : null;
     if (!userId) return NextResponse.json({ success: false, error: 'Choose someone to message' }, { status: 400 });
     if (userId === auth.userId) return NextResponse.json({ success: false, error: 'You cannot message yourself' }, { status: 400 });
     const checked = validateBody(input?.body);
@@ -61,15 +60,10 @@ export async function POST(request: NextRequest) {
     if (!target?.personalProfile) return NextResponse.json({ success: false, error: 'Member not found' }, { status: 404 });
     if (await isBlockedEitherWay(auth.userId, userId)) return NextResponse.json({ success: false, error: 'You cannot message this member' }, { status: 403 });
 
-    if (listingId) {
-      const listing = await prisma.listing.findUnique({ where: { id: listingId }, select: { status: true } });
-      if (!listing || listing.status !== 'OPEN') return NextResponse.json({ success: false, error: 'Listing not found' }, { status: 404 });
-    }
-
     const pair = pairIds(auth.userId, userId);
     const conv = await prisma.$transaction(async tx => {
       const existing = await tx.conversation.findUnique({ where: { userAId_userBId: pair }, select: { id: true } });
-      const c = existing ?? await tx.conversation.create({ data: { ...pair, listingId }, select: { id: true } });
+      const c = existing ?? await tx.conversation.create({ data: { ...pair, listingId: null }, select: { id: true } });
       await tx.message.create({ data: { conversationId: c.id, senderId: auth.userId, body: checked.body } });
       await tx.conversation.update({ where: { id: c.id }, data: { lastMessageAt: new Date() } });
       return c;

@@ -1,12 +1,8 @@
 import { prisma } from '@/lib/db';
 
-export const HELP_KINDS = ['NEWCOMER', 'REFERRAL', 'VOLUNTEER'] as const;
-export const SERVICE_CATEGORIES = ['TUTORING', 'DRIVING', 'HOME', 'BEAUTY', 'MEDICAL', 'OTHER'] as const;
 export const RECOMMENDATION_MIN = 20;
 export const RECOMMENDATION_MAX = 1000;
-export const HELP_NOTE_MIN = 20;
-export const HELP_NOTE_MAX = 500;
-export const HELP_ACTIVE_LIMIT = 3;
+
 
 export function cleanSkill(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;

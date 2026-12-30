@@ -7,7 +7,7 @@ import { Card, PageHeader } from '@/components/ui';
 export default async function AdminAnalyticsPage() {
   const locale = await getRequestLocale();
   const weekAgo = new Date(Date.now() - 7 * 86400000);
-  const [users, signUps, activeMembers, profiles, openReports, applications, openJobs, openListings, messagesWeek, pendingRecs, activeHelp] = await Promise.all([
+  const [users, signUps, activeMembers, profiles, openReports, applications, openJobs, messagesWeek, pendingRecs, activeHelp] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.user.count({ where: { active: true, personalProfile: { isNot: null } } }),
@@ -15,8 +15,7 @@ export default async function AdminAnalyticsPage() {
     prisma.report.count({ where: { status: 'NEW' } }),
     prisma.application.count(),
     prisma.job.count({ where: { status: 'OPEN' } }),
-    prisma.listing.count({ where: { status: 'OPEN', expiresAt: { gt: new Date() } } }),
-    prisma.message.count({ where: { createdAt: { gte: weekAgo } } }),
+        prisma.message.count({ where: { createdAt: { gte: weekAgo } } }),
     prisma.recommendation.count({ where: { status: 'PENDING' } }),
     prisma.helpOffer.count({ where: { active: true } }),
   ]);
@@ -28,7 +27,6 @@ export default async function AdminAnalyticsPage() {
     [t(locale, 'analytics.openReports'), openReports],
     [t(locale, 'analytics.applications'), applications],
     [t(locale, 'analytics.openJobs'), openJobs],
-    [t(locale, 'analytics.openListings'), openListings],
     [t(locale, 'analytics.messagesWeek'), messagesWeek],
     [t(locale, 'analytics.pendingRecs'), pendingRecs],
     [t(locale, 'analytics.helpOffers'), activeHelp],

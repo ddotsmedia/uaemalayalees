@@ -7,7 +7,7 @@ import { requireAdmin, requireUser } from '@/lib/api-auth';
 
 const reportSchema = z.object({
   targetId: z.string().min(1).max(100),
-  targetType: z.enum(['profile', 'business', 'post', 'job', 'group', 'event', 'listing', 'directory']),
+  targetType: z.enum(['profile', 'business', 'post', 'job', 'group', 'event']),
   reason: z.enum(['FAKE_PROFILE', 'SPAM', 'INAPPROPRIATE', 'OTHER']),
   message: z.string().trim().max(1000).optional(),
 });
@@ -61,18 +61,7 @@ export async function POST(request: NextRequest) {
       if (!g) return notFound();
       columns = { targetGroupId: targetId };
       existingWhere = { targetGroupId: targetId };
-    } else if (targetType === 'listing') {
-      const l = await prisma.listing.findUnique({ where: { id: targetId }, select: { ownerId: true, status: true } });
-      if (!l || l.status === 'REMOVED') return notFound();
-      if (l.ownerId === reporterId) return own();
-      columns = { targetListingId: targetId };
-      existingWhere = { targetListingId: targetId };
-    } else if (targetType === 'directory') {
-      const d = await prisma.directoryEntry.findUnique({ where: { id: targetId }, select: { id: true } });
-      if (!d) return notFound();
-      columns = { targetDirectoryId: targetId };
-      existingWhere = { targetDirectoryId: targetId };
-    } else {
+    } else if (targetType === 'event') {
       const e = await prisma.event.findUnique({ where: { id: targetId }, select: { organizerId: true } });
       if (!e) return notFound();
       if (e.organizerId === reporterId) return own();

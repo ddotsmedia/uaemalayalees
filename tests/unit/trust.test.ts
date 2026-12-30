@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { cleanSkill, HELP_KINDS, SERVICE_CATEGORIES, RECOMMENDATION_MIN, RECOMMENDATION_MAX } from '@/lib/trust';
+import { cleanSkill, RECOMMENDATION_MIN, RECOMMENDATION_MAX } from '@/lib/trust';
 
 describe('skill names', () => {
   it('trims and collapses spaces', () => {
@@ -13,12 +13,8 @@ describe('skill names', () => {
   });
 });
 
-describe('fixed lists and limits', () => {
-  it('has the three help kinds from the brief', () => {
-    expect([...HELP_KINDS]).toEqual(['NEWCOMER', 'REFERRAL', 'VOLUNTEER']);
-  });
-  it('has service types and recommendation bounds', () => {
-    expect(SERVICE_CATEGORIES).toContain('TUTORING');
+describe('recommendation limits', () => {
+  it('keeps the minimum below the maximum', () => {
     expect(RECOMMENDATION_MIN).toBeLessThan(RECOMMENDATION_MAX);
   });
 });
