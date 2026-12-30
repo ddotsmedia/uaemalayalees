@@ -103,3 +103,12 @@ Read-only check of the server and a local rehearsal. No migration, restart or `.
 - **Other notes:** `REDIS_URL` on the server is set; confirm it resolves inside compose (`redis://redis:6379`). `package.json#prisma` is deprecated in Prisma 7 (move the seed to `prisma.config.ts`).
 
 **Decision: NO-GO for merge** until the four R2 and two email variables are set on the server and one real sign-in and one CV upload pass on staging.
+
+## 11. Database network rules (applied 30 Dec 2026, shared host)
+Cause of `/jobs` and `/events` returning 500: the app's compose network `uaemalayalees_default` (subnet `172.27.0.0/16`) reaches PostgreSQL at `host.docker.internal` (= `172.17.0.1`). Existing rules only allowed `172.17.0.0/16`, so the connection was dropped by ufw and had no pg_hba entry.
+
+Rules added on the host (narrow; no existing rule edited or removed):
+- ufw: `allow from 172.27.0.0/16 to 172.17.0.1 port 5432 proto tcp` (comment "uaemalayalees app -> host postgres")
+- pg_hba.conf: `host uaemalayalees uaemalayalees 172.27.0.0/16 scram-sha-256`, followed by `systemctl reload postgresql` (no restart). Backup of the previous file at `/root/backups/postgres/pg_hba.conf-pre-uaemalayalees-*`.
+
+If the app network subnet changes, update both rules to the new subnet (`docker network inspect uaemalayalees_default`). Do not widen them to other projects' networks.
