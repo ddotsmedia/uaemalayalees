@@ -27,6 +27,14 @@
 - Manrope (Latin) + Noto Sans Malayalam via next/font; cards 16px radius, buttons 12px, touch targets 44px, content width 1100px
 - Full light/dark mode via Tailwind CSS variables (dark tokens keep text readable)
 
+## Scope (networking build)
+
+The product is a professional and community networking platform for Malayalees in the UAE: people, connections, conversations, careers, communities.
+
+NOT in scope, do not build: housing, buy and sell, classifieds, marketplace, service listings, helpline directory, exchange rate, ads, subscriptions. Existing code for them is removed from the app; database tables are kept (no drops).
+
+Add-ons left off (no fake UI): email sending for marketing, Google sign-in, photo and CV storage (R2), SMS verification, AI key, passkeys/2FA, video.
+
 ## Entity Model (Locked)
 
 ```
