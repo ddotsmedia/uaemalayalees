@@ -17,13 +17,11 @@ const config: Config = {
         'text-secondary': 'var(--color-text-secondary)',
         border: 'var(--color-border)',
       },
-      spacing: {
-        xs: 'var(--space-xs)',
-        sm: 'var(--space-sm)',
-        md: 'var(--space-md)',
-        lg: 'var(--space-lg)',
-        xl: 'var(--space-xl)',
-        '2xl': 'var(--space-2xl)',
+      // Tailwind 4 resolves max-w-* through the spacing scale; a spacing override breaks it.
+      maxWidth: {
+        md: '28rem',
+        xl: '36rem',
+        '2xl': '42rem',
       },
       borderRadius: {
         none: 'var(--radius-none)',
