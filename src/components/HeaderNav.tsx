@@ -1,0 +1,76 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
+import LanguageToggle from '@/components/LanguageToggle';
+import { t, type Locale } from '@/lib/i18n';
+
+const ITEMS = [
+  { href: '/', key: 'nav.home' },
+  { href: '/community', key: 'nav.community' },
+  { href: '/jobs', key: 'nav.jobs' },
+  { href: '/events', key: 'nav.events' },
+] as const;
+
+function isActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export default function HeaderNav({ locale, signedIn, isAdmin }: { locale: Locale; signedIn: boolean; isAdmin: boolean }) {
+  const pathname = usePathname() || '/';
+  const [open, setOpen] = useState(false);
+
+  const linkClass = (href: string) =>
+    `inline-flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${
+      isActive(pathname, href) ? 'bg-soft text-primary' : 'text-text hover:text-primary'
+    }`;
+
+  const account = signedIn ? (
+    <>
+      <Link href="/settings/profile" className={linkClass('/settings/profile')} onClick={() => setOpen(false)}>{t(locale, 'nav.profile')}</Link>
+      {isAdmin && <Link href="/admin/moderation" className={linkClass('/admin')} onClick={() => setOpen(false)}>{t(locale, 'nav.admin')}</Link>}
+    </>
+  ) : (
+    <Link href="/auth/signin" className="btn-primary px-4 py-2 text-sm" onClick={() => setOpen(false)}>{t(locale, 'nav.signIn')}</Link>
+  );
+
+  return (
+    <div className="container-content flex items-center justify-between gap-3 py-3">
+      <Link href="/" className="text-lg font-bold text-deep">UAE Malayalees</Link>
+
+      <nav aria-label="Main" className="hidden flex-wrap items-center gap-1 md:flex">
+        {ITEMS.map(i => (
+          <Link key={i.href} href={i.href} className={linkClass(i.href)} aria-current={isActive(pathname, i.href) ? 'page' : undefined}>
+            {t(locale, i.key)}
+          </Link>
+        ))}
+        <span className="mx-2 h-6 w-px bg-border" aria-hidden="true" />
+        <LanguageToggle locale={locale} />
+        <span className="ml-2 flex items-center gap-1">{account}</span>
+      </nav>
+
+      <button
+        type="button"
+        className="btn-secondary px-4 py-2 text-sm md:hidden"
+        aria-expanded={open}
+        aria-controls="mobile-menu"
+        onClick={() => setOpen(!open)}
+      >
+        {t(locale, 'nav.menu')}
+      </button>
+
+      {open && (
+        <nav id="mobile-menu" aria-label="Main menu" className="absolute left-0 right-0 top-full z-20 border-b border-border bg-card p-4 shadow-md md:hidden">
+          <div className="flex flex-col gap-1">
+            {ITEMS.map(i => (
+              <Link key={i.href} href={i.href} className={linkClass(i.href)} onClick={() => setOpen(false)}>{t(locale, i.key)}</Link>
+            ))}
+            {account}
+            <div className="pt-2"><LanguageToggle locale={locale} /></div>
+          </div>
+        </nav>
+      )}
+    </div>
+  );
+}

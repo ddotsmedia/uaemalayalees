@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCurrentUser } from '@/lib/use-current-user';
+import PostComposer from '@/components/PostComposer';
 import { profilePath } from '@/lib/profile-path';
 
 interface ActivityItem {
@@ -79,9 +80,12 @@ export default function FeedPage() {
 
   return (
     <main className="container-content max-w-2xl">
-      <h1 className="text-3xl font-bold text-primary mb-8">
+      <h1 className="text-3xl font-bold text-primary mb-6 text-deep">
         Activity Feed
       </h1>
+      <div className="mb-8">
+        <PostComposer signedIn={!!userId} />
+      </div>
 
       {loading ? (
         <div className="text-center py-12 text-text-secondary">

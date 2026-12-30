@@ -5,6 +5,7 @@ import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 import { EMIRATES } from '@/lib/constants';
 import { emirateName } from '@/lib/community';
+import { FilterChips } from '@/components/ui';
 import { formatWhen } from '@/lib/format-date';
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
@@ -29,12 +30,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
         {viewerId && <Link href="/jobs/new" className="btn-primary px-4 py-2 text-sm">{t(locale, 'jobs.post')}</Link>}
       </header>
 
-      <nav aria-label="Emirate filter" className="flex flex-wrap gap-2 text-sm">
-        <Link href="/jobs" className={!validEmirate ? 'font-semibold text-primary' : 'text-text-secondary'}>{t(locale, 'jobs.allEmirates')}</Link>
-        {EMIRATES.map(e => (
-          <Link key={e.slug} href={`/jobs?emirate=${e.slug}`} className={validEmirate === e.slug ? 'font-semibold text-primary' : 'text-text-secondary'}>{e.name}</Link>
-        ))}
-      </nav>
+      <FilterChips basePath="/jobs" allLabel={t(locale, 'jobs.allEmirates')} items={EMIRATES} active={validEmirate} />
 
       {jobs.length === 0 && <p className="text-text-secondary">{t(locale, 'jobs.noJobs')}</p>}
       <ul className="space-y-3">

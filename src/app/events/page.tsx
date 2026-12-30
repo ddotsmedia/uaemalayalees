@@ -7,14 +7,18 @@ import { emirateName } from '@/lib/community';
 import { formatWhen } from '@/lib/format-date';
 import RsvpButtons from '@/components/community/RsvpButtons';
 import CreateEventForm from '@/components/community/CreateEventForm';
+import { FilterChips, Tag } from '@/components/ui';
+import { EMIRATES } from '@/lib/constants';
 import ManageEvent from '@/components/community/ManageEvent';
 import ReportButton from '@/components/safety/ReportButton';
 
-export default async function EventsPage() {
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
+  const { emirate } = await searchParams;
+  const validEmirate = EMIRATES.some(e => e.slug === emirate) ? emirate : undefined;
   const locale = await getRequestLocale();
   const viewerId = await getViewerId();
   const events = await prisma.event.findMany({
-    where: { startsAt: { gte: new Date() } },
+    where: { startsAt: { gte: new Date() }, ...(validEmirate ? { emirate: validEmirate } : {}) },
     select: { id: true, title: true, kind: true, emirate: true, location: true, startsAt: true, organizerId: true, groupId: true },
     orderBy: { startsAt: 'asc' },
     take: 100,
@@ -39,12 +43,13 @@ export default async function EventsPage() {
     <main className="container-content py-8 grid gap-8 md:grid-cols-3">
       <section className="md:col-span-2 space-y-4">
         <h1 className="text-2xl font-semibold">{t(locale, 'community.events')}</h1>
+        <FilterChips basePath="/events" allLabel={t(locale, 'community.allEmirates')} items={EMIRATES} active={validEmirate} />
         {events.length === 0 && <p className="text-text-secondary">{t(locale, 'community.noEvents')}</p>}
         <ul className="space-y-3">
           {events.map(e => (
             <li key={e.id} id={e.id} className="card space-y-2">
               <h2 className="font-medium">
-                {e.kind === 'FESTIVAL' && <span className="mr-2 text-accent">{t(locale, 'community.festival')}</span>}
+                {e.kind === 'FESTIVAL' && <span className="mr-2"><Tag tone="accent">{t(locale, 'community.festival')}</Tag></span>}
                 {e.title}
               </h2>
               <p className="text-sm text-text-secondary">
