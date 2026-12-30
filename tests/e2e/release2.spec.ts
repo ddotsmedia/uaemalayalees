@@ -99,7 +99,8 @@ test('events: organiser edits and deletes; a member cannot edit', async () => {
   await expect(page.getByText(`${EVENT_TITLE} renamed`)).toHaveCount(0);
 });
 
-test('jobs: post, list with filter, apply with CV, applicants visible only to the poster', async () => {
+// Skipped: CV upload is hidden until file storage is switched on (Leave OFF list).
+test.skip('jobs: post, list with filter, apply with CV, applicants visible only to the poster', async () => {
   const page = xSession.page;
   await page.goto('/jobs/new');
   await page.getByLabel('Job title').fill(JOB_TITLE);

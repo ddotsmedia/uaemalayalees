@@ -6,6 +6,7 @@ import { formatWhen, monthKey } from '@/lib/format-date';
 
 export default async function CalendarPage() {
   const locale = await getRequestLocale();
+  const festivalDates = await prisma.festival.findMany({ orderBy: { name: 'asc' }, select: { slug: true, name: true, date: true, note: true } });
   const since = new Date();
   since.setHours(0, 0, 0, 0);
   const events = await prisma.event.findMany({
@@ -34,6 +35,20 @@ export default async function CalendarPage() {
         <h1 className="text-2xl font-semibold">{t(locale, 'community.festivals')}</h1>
         <p className="text-text-secondary">{t(locale, 'community.calendarIntro')}</p>
       </header>
+
+      <section aria-labelledby="cal-dates" className="space-y-3">
+        <h2 id="cal-dates" className="text-xl font-semibold">{t(locale, 'festivals.datesTitle')}</h2>
+        <p className="text-sm text-text-secondary">{t(locale, 'festivals.datesLead')}</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {festivalDates.map(f => (
+            <li key={f.slug} className="card">
+              <p className="font-medium">{f.name}</p>
+              <p className="text-sm text-text-secondary">{f.date ? formatWhen(f.date, locale) : t(locale, 'festivals.notAnnounced')}</p>
+              {f.note && <p className="mt-1 text-sm">{f.note}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="cal-festivals" className="space-y-3">
         <h2 id="cal-festivals" className="text-xl font-semibold">{t(locale, 'community.festival')}</h2>

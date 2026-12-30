@@ -6,7 +6,8 @@ import { inputClass } from '@/components/profile/ProfileFields';
 
 export default function ApplyForm({ locale, jobId }: { locale: Locale; jobId: string }) {
   const [note, setNote] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  // Attaching a CV is off until file storage is switched on, so no file is sent.
+  const file: File | null = null;
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -30,10 +31,6 @@ export default function ApplyForm({ locale, jobId }: { locale: Locale; jobId: st
   return (
     <form onSubmit={e => void submit(e)} className="card space-y-3 max-w-xl">
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <p className="text-sm text-text-secondary">{t(locale, 'jobs.useProfileCv')}</p>
-      <label className="block text-sm font-medium">{t(locale, 'jobs.attachCv')}
-        <input type="file" accept="application/pdf,.pdf" onChange={e => setFile(e.target.files?.[0] ?? null)} className="mt-1 text-sm" />
-      </label>
       <label className="block text-sm font-medium">{t(locale, 'jobs.applyNote')}
         <textarea rows={3} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} className={inputClass} />
       </label>

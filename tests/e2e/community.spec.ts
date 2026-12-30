@@ -61,7 +61,8 @@ test('profile editor saves fields and enforces privacy on the server', async ({ 
   await c.context.close();
 });
 
-test('CV: owner uploads a PDF; another member cannot download a connections-only CV', async ({ browser }, info) => {
+// Skipped: CV upload is hidden until file storage is switched on (Leave OFF list).
+test.skip('CV: owner uploads a PDF; another member cannot download a connections-only CV', async ({ browser }, info) => {
   const c = await session(browser, info.project.use.viewport!);
   await signIn(c.page, EMAIL.c);
   await c.page.goto('/settings/profile');

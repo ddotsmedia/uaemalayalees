@@ -16,6 +16,8 @@ export default async function PrivacyPage() {
       <p>You can download your data and delete your account from your account settings. Deleting your account removes your profile, posts, comments, applications, jobs, RSVPs and stored CV files.</p>
       <h2 className="font-semibold">Retention and sharing</h2>
       <p>Draft: retention periods, processors (hosting, email, storage) and transfers to be confirmed by counsel.</p>
+      <h2 className="font-semibold">Listings and messages</h2>
+      <p>Listings you post (housing, buy and sell, services) are shown to other members. A WhatsApp number you add to a listing is shown only to signed-in members who are not blocked by you. Messages are seen only by the two people in a conversation, and deleting your account deletes your conversations. Draft: legal review pending.</p>
     </main>
   );
 }

@@ -30,6 +30,7 @@
     "next": "^15.0.0",
     "next-auth": "^4.24.0",
     "postcss": "^8.4.38",
+    "qrcode": "^1.5.4",
     "react": "^19.0.0-rc",
     "react-dom": "^19.0.0-rc",
     "resend": "^4.2.0",

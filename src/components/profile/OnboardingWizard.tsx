@@ -165,7 +165,6 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
             </label>
             <VisibilitySelect id="ob-vis-phone" label={t(locale, 'onboarding.phoneVisibility')} value={vis.phoneVisibility} onChange={v => setVis({ ...vis, phoneVisibility: v })} locale={locale} />
             <VisibilitySelect id="ob-vis-home" label={t(locale, 'onboarding.homeVisibility')} value={vis.homeDistrictVisibility} onChange={v => setVis({ ...vis, homeDistrictVisibility: v })} locale={locale} />
-            <VisibilitySelect id="ob-vis-cv" label={t(locale, 'onboarding.cvVisibility')} value={vis.cvVisibility} onChange={v => setVis({ ...vis, cvVisibility: v })} locale={locale} />
           </>
         )}
 

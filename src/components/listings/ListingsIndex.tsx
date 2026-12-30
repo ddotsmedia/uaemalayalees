@@ -10,7 +10,7 @@ import ListingCard from '@/components/listings/ListingCard';
 export default async function ListingsIndex({
   locale, kind, basePath, title, lead, empty, newLabel, emirate, disclaimer,
 }: {
-  locale: Locale; kind: 'HOUSING' | 'ITEM'; basePath: string; title: string; lead: string; empty: string; newLabel: string;
+  locale: Locale; kind: 'HOUSING' | 'ITEM' | 'SERVICE'; basePath: string; title: string; lead: string; empty: string; newLabel: string;
   emirate?: string; disclaimer?: string;
 }) {
   const validEmirate = EMIRATES.some(e => e.slug === emirate) ? emirate : undefined;

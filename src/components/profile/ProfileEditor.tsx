@@ -37,7 +37,6 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
   const [educations, setEducations] = useState(initial.educations);
   const [skillsText, setSkillsText] = useState(initial.skills.join(', '));
   const [languagesText, setLanguagesText] = useState(initial.languages.join(', '));
-  const [cvFileName, setCvFileName] = useState(initial.cvFileName);
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -101,24 +100,6 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
     }
   }
 
-  async function uploadCv(file: File) {
-    setError('');
-    const body = new FormData();
-    body.append('cv', file);
-    const res = await fetch(`/api/profiles/${form.userId}/cv`, { method: 'POST', body });
-    const data = await res.json();
-    if (!res.ok) {
-      setError(data.error || t(locale, 'onboarding.errorSave'));
-      return;
-    }
-    setCvFileName(data.data.fileName);
-    setStatus(t(locale, 'editor.cvSaved'));
-  }
-
-  async function removeCv() {
-    const res = await fetch(`/api/profiles/${form.userId}/cv`, { method: 'DELETE' });
-    if (res.ok) setCvFileName(null);
-  }
 
   return (
     <main className="container-content max-w-2xl py-8 space-y-8">
@@ -179,7 +160,6 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
         </label>
         <VisibilitySelect id="pe-vis-phone" label={t(locale, 'onboarding.phoneVisibility')} value={form.phoneVisibility} onChange={v => setField('phoneVisibility', v)} locale={locale} />
         <VisibilitySelect id="pe-vis-home" label={t(locale, 'onboarding.homeVisibility')} value={form.homeDistrictVisibility} onChange={v => setField('homeDistrictVisibility', v)} locale={locale} />
-        <VisibilitySelect id="pe-vis-cv" label={t(locale, 'onboarding.cvVisibility')} value={form.cvVisibility} onChange={v => setField('cvVisibility', v)} locale={locale} />
       </section>
 
       <section className="space-y-3" aria-label={t(locale, 'editor.workSection')}>
@@ -225,18 +205,6 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
         </label>
       </section>
 
-      <section className="space-y-2" aria-label="CV">
-        <h2 className="font-semibold">{t(locale, 'editor.cvTitle')}</h2>
-        <p className="text-sm text-text-secondary">{cvFileName ?? t(locale, 'editor.cvNone')}</p>
-        {initial.cvUploadEnabled ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <input type="file" accept="application/pdf,.pdf" aria-label={t(locale, 'editor.cvUpload')} onChange={e => { const f = e.target.files?.[0]; if (f) void uploadCv(f); }} className="text-sm" />
-            {cvFileName && <button type="button" className="text-sm text-red-600" onClick={() => void removeCv()}>{t(locale, 'editor.cvRemove')}</button>}
-          </div>
-        ) : (
-          <p className="text-sm text-text-secondary">{t(locale, 'editor.cvDisabled')}</p>
-        )}
-      </section>
 
       <div className="sticky bottom-0 bg-bg py-3">
         <button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void save()}>

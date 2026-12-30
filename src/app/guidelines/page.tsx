@@ -15,6 +15,8 @@ export default async function GuidelinesPage() {
         <li>Never share anyone else&apos;s personal details without permission.</li>
         <li>Report scams, fake profiles and abuse using the report button.</li>
       </ul>
+      <h2 className="font-semibold">Listings and messages</h2>
+      <p>Keep listing text free of links and phone numbers; use the WhatsApp field instead. Report anything that looks like a scam using the report button. Draft: legal review pending.</p>
     </main>
   );
 }

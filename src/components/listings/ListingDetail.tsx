@@ -12,7 +12,7 @@ import MessageButton from '@/components/messages/MessageButton';
 // One listing. WhatsApp is shown only to signed-in members who are not blocked either way.
 export default async function ListingDetail({
   locale, id, kind, basePath, disclaimer,
-}: { locale: Locale; id: string; kind: 'HOUSING' | 'ITEM'; basePath: string; disclaimer?: string }) {
+}: { locale: Locale; id: string; kind: 'HOUSING' | 'ITEM' | 'SERVICE'; basePath: string; disclaimer?: string }) {
   const listing = await prisma.listing.findUnique({
     where: { id },
     select: {
@@ -52,7 +52,7 @@ export default async function ListingDetail({
           <p className="mt-2 text-sm text-text-secondary">{t(locale, 'listing.noContact')}</p>
         )}
       </Card>
-      {viewerId && !isOwner && <MessageButton locale={locale} targetUserId={listing.ownerId} listingId={listing.id} signedIn />}
+      {viewerId && !isOwner && <MessageButton locale={locale} targetUserId={listing.ownerId} listingId={listing.id} signedIn label={kind === 'SERVICE' ? t(locale, 'services.enquire') : undefined} />}
       {isOwner && <ListingManage locale={locale} id={listing.id} status={listing.status} backHref={basePath} />}
     </main>
   );

@@ -8,7 +8,7 @@ import { MESSAGE_MAX } from '@/lib/messages';
 import { inputClass } from '@/components/profile/ProfileFields';
 
 // Starts a conversation with a member, optionally about a listing. Signed-out visitors are sent to sign-in.
-export default function MessageButton({ locale, targetUserId, listingId, signedIn }: { locale: Locale; targetUserId: string; listingId?: string; signedIn: boolean }) {
+export default function MessageButton({ locale, targetUserId, listingId, signedIn, label }: { locale: Locale; targetUserId: string; listingId?: string; signedIn: boolean; label?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -35,7 +35,7 @@ export default function MessageButton({ locale, targetUserId, listingId, signedI
   }
 
   if (!open) {
-    return <button type="button" className="btn-secondary px-4 py-2 text-sm" onClick={() => setOpen(true)}>{t(locale, 'messages.start')}</button>;
+    return <button type="button" className="btn-secondary px-4 py-2 text-sm" onClick={() => setOpen(true)}>{label ?? t(locale, 'messages.start')}</button>;
   }
   return (
     <form onSubmit={e => void send(e)} className="card w-full max-w-md space-y-2">

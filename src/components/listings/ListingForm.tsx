@@ -6,11 +6,16 @@ import { EMIRATES } from '@/lib/constants';
 import { t, type Locale } from '@/lib/i18n';
 import { HOUSING_CATEGORIES, ITEM_CATEGORIES, PRICE_PERIODS } from '@/lib/listings';
 import { inputClass } from '@/components/profile/ProfileFields';
+import { SERVICE_CATEGORIES } from '@/lib/trust';
 
-export default function ListingForm({ locale, kind }: { locale: Locale; kind: 'HOUSING' | 'ITEM' }) {
+export default function ListingForm({ locale, kind }: { locale: Locale; kind: 'HOUSING' | 'ITEM' | 'SERVICE' }) {
   const router = useRouter();
-  const categories = kind === 'HOUSING' ? HOUSING_CATEGORIES : ITEM_CATEGORIES;
-  const catLabel = (c: string) => (kind === 'HOUSING' ? t(locale, `housing.${c === 'ROOM' ? 'rooms' : c === 'FLAT' ? 'flat' : 'bedspace'}`) : t(locale, `market.${c === 'SELL' ? 'sell' : c === 'WANTED' ? 'wanted' : 'free'}`));
+  const categories: readonly string[] = kind === 'HOUSING' ? HOUSING_CATEGORIES : kind === 'ITEM' ? ITEM_CATEGORIES : SERVICE_CATEGORIES;
+  const catLabel = (c: string) => {
+    if (kind === 'HOUSING') return t(locale, `housing.${c === 'ROOM' ? 'rooms' : c === 'FLAT' ? 'flat' : 'bedspace'}`);
+    if (kind === 'ITEM') return t(locale, `market.${c === 'SELL' ? 'sell' : c === 'WANTED' ? 'wanted' : 'free'}`);
+    return t(locale, `services.${c.toLowerCase()}`);
+  };
   const [form, setForm] = useState({ category: categories[0] as string, title: '', description: '', emirate: '', area: '', priceAed: '', pricePeriod: '', whatsapp: '' });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -37,7 +42,7 @@ export default function ListingForm({ locale, kind }: { locale: Locale; kind: 'H
     const data = await res.json();
     setBusy(false);
     if (!res.ok) return setError(data.error || t(locale, 'onboarding.errorSave'));
-    router.push(`/${kind === 'HOUSING' ? 'housing' : 'market'}/${data.data.id}`);
+    router.push(`/${kind === 'HOUSING' ? 'housing' : kind === 'ITEM' ? 'market' : 'services'}/${data.data.id}`);
     router.refresh();
   }
 

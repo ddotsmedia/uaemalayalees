@@ -48,7 +48,7 @@ export default async function RootLayout({
         <SiteHeader locale={locale} />
         <ServiceWorker />
         {children}
-        <footer className="mt-12 border-t border-border">
+        <footer className="mt-12 border-t border-border print:hidden">
           <div className="container-content flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-text-secondary">
             <span>{t(locale, 'footer.tagline')}</span>
             <nav aria-label="Legal" className="flex flex-wrap gap-4">

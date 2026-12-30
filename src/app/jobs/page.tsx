@@ -7,6 +7,7 @@ import { EMIRATES } from '@/lib/constants';
 import { emirateName } from '@/lib/community';
 import { FilterChips } from '@/components/ui';
 import { formatWhen } from '@/lib/format-date';
+import JobSuggestions from '@/components/jobs/JobSuggestions';
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
   const { emirate } = await searchParams;
@@ -25,6 +26,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="container-content py-8 space-y-6">
+      <JobSuggestions locale={locale} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-2xl font-semibold">{t(locale, 'jobs.title')}</h1>
         {viewerId && <Link href="/jobs/new" className="btn-primary px-4 py-2 text-sm">{t(locale, 'jobs.post')}</Link>}

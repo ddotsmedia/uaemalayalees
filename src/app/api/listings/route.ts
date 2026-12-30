@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/api-auth';
 import { accountAllows } from '@/lib/account-limits';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { HOUSING_CATEGORIES, ITEM_CATEGORIES, expiryDate, listingSchema, spamReason } from '@/lib/listings';
+import { SERVICE_CATEGORIES } from '@/lib/trust';
 
 const PUBLIC = {
   id: true, kind: true, category: true, title: true, description: true, emirate: true, area: true,
@@ -56,6 +57,9 @@ export async function POST(request: NextRequest) {
     const data = parsed.data;
     if (data.kind === 'HOUSING' && !(HOUSING_CATEGORIES as readonly string[]).includes(data.category)) {
       return NextResponse.json({ success: false, error: 'Choose ROOM, FLAT or BEDSPACE' }, { status: 400 });
+    }
+    if (data.kind === 'SERVICE' && !(SERVICE_CATEGORIES as readonly string[]).includes(data.category)) {
+      return NextResponse.json({ success: false, error: 'Choose a service type from the list' }, { status: 400 });
     }
     if (data.kind === 'ITEM' && !(ITEM_CATEGORIES as readonly string[]).includes(data.category)) {
       return NextResponse.json({ success: false, error: 'Choose SELL, WANTED or FREE' }, { status: 400 });

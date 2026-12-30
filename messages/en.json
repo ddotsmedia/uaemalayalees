@@ -184,7 +184,8 @@
     "signInToApply": "Sign in to apply",
     "createProfileFirst": "Create your profile before posting",
     "closedNotice": "This job is closed to new applications.",
-    "draftNotice": "This job is a draft and is not public yet."
+    "draftNotice": "This job is a draft and is not public yet.",
+    "suggested": "Suggested for you"
   },
   "safety": {
     "report": "Report",
@@ -373,6 +374,113 @@
       "user_followed": "started following you",
       "profile_viewed": "viewed your profile"
     },
-    "other": "You have a new update"
+    "other": "You have a new update",
+    "festivalSoon": "is coming up on"
+  },
+  "services": {
+    "title": "Services",
+    "lead": "Tutors, drivers, home services and more, offered by members.",
+    "empty": "No services listed right now",
+    "post": "Offer a service",
+    "newTitle": "Offer a service",
+    "enquire": "Enquire",
+    "tutoring": "Tutoring",
+    "driving": "Driving",
+    "home": "Home services",
+    "beauty": "Beauty",
+    "medical": "Medical",
+    "other": "Other"
+  },
+  "help": {
+    "title": "Help offers",
+    "lead": "Newcomer guidance, referrals and volunteering from members.",
+    "empty": "No help offers right now",
+    "signIn": "Sign in to offer help",
+    "offer": "Offer help",
+    "kind": "Type of help",
+    "kinds": {
+      "newcomer": "Newcomer guidance",
+      "referral": "Referral",
+      "volunteer": "Volunteering"
+    },
+    "note": "What you can help with",
+    "post": "Post offer",
+    "close": "Close my offer"
+  },
+  "recommend": {
+    "title": "Recommendations",
+    "pageTitle": "Recommendations",
+    "pageLead": "Written recommendations. Only approved ones appear on a profile.",
+    "none": "No approved recommendations yet",
+    "write": "Write a recommendation",
+    "send": "Send recommendation",
+    "sent": "Sent. It appears on the profile once approved.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "withdraw": "Withdraw",
+    "approve": "Approve",
+    "reject": "Reject",
+    "forMe": "Waiting for your approval",
+    "noneForMe": "Nothing waiting for you",
+    "mine": "Written by you",
+    "noneMine": "You have not written any"
+  },
+  "endorse": {
+    "title": "Skills",
+    "none": "No skills listed yet",
+    "add": "Endorse",
+    "remove": "Remove endorsement"
+  },
+  "share": {
+    "title": "Share this profile",
+    "qrAlt": "QR code for this profile"
+  },
+  "print": {
+    "button": "Print or save as PDF",
+    "link": "Print view",
+    "note": "Print view. Use your browser’s print option to save as PDF.",
+    "about": "About",
+    "experience": "Experience",
+    "present": "Present",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages"
+  },
+  "festivals": {
+    "datesTitle": "Festival dates",
+    "datesLead": "Dates are set by the community team once confirmed.",
+    "notAnnounced": "Date not yet announced"
+  },
+  "admin": {
+    "festivals": "Festival dates",
+    "festivalsLead": "Enter each date once it is confirmed. Clear a date to remove it.",
+    "date": "Date",
+    "note": "Note",
+    "save": "Save",
+    "saved": "Saved.",
+    "members": "Members",
+    "membersLead": "Suspend a member to stop them signing in. Admins cannot be suspended here.",
+    "active": "Active",
+    "suspended": "Suspended",
+    "suspend": "Suspend",
+    "restore": "Restore",
+    "analytics": "Analytics"
+  },
+  "analytics": {
+    "lead": "Totals only. No personal details are shown here.",
+    "users": "Accounts",
+    "signUpsWeek": "Sign-ups (7 days)",
+    "activeMembers": "Active members with a profile",
+    "profiles": "Profiles",
+    "openReports": "Reports waiting",
+    "applications": "Job applications",
+    "openJobs": "Open jobs",
+    "openListings": "Open listings",
+    "messagesWeek": "Messages (7 days)",
+    "pendingRecs": "Recommendations pending",
+    "helpOffers": "Active help offers"
   }
 }

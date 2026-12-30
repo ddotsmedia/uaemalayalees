@@ -8,6 +8,8 @@ import { redactProfile } from '@/lib/profile-view';
 import { getRequestLocale } from '@/lib/locale-server';
 import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
 import BlockButton from '@/components/safety/BlockButton';
+import ProfileTrust from '@/components/trust/ProfileTrust';
+import ShareCard from '@/components/trust/ShareCard';
 import MessageButton from '@/components/messages/MessageButton';
 import ReportButton from '@/components/safety/ReportButton';
 import { t } from '@/lib/i18n';
@@ -228,24 +230,14 @@ export default async function ProfilePage({ params }: Props) {
             </div>
           </div>
 
-          {/* Activity Feed (Empty for Phase 1) */}
-          <div className="card">
-            <h2 className="text-lg font-semibold mb-4">Activity</h2>
-            <div className="text-center py-8 text-text-secondary">
-              <p>No activity yet. Coming soon in Phase 3!</p>
-            </div>
-          </div>
+          {/* Skills, endorsements and recommendations */}
+          <ProfileTrust locale={locale} profileId={profile.id} userId={profile.userId} viewerId={viewerId} />
         </div>
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Suggested Profiles (Empty for Phase 1) */}
-          <div className="card">
-            <h3 className="font-semibold mb-4">Suggested Connections</h3>
-            <p className="text-sm text-text-secondary">
-              Coming in Phase 2
-            </p>
-          </div>
+          {/* Share link and QR code */}
+          <ShareCard locale={locale} username={profile.username} />
         </div>
       </div>
     </main>

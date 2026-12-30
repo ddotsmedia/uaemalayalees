@@ -22,7 +22,7 @@ export default async function SiteHeader({ locale }: { locale: Locale }) {
       ])
     : [0, 0];
   return (
-    <header className="relative border-b border-border bg-card">
+    <header className="relative border-b border-border bg-card print:hidden">
       <HeaderNav locale={locale} signedIn={!!viewerId} isAdmin={isAdmin} alertCount={alertCount} messageCount={messageCount} />
     </header>
   );

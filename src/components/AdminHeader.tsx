@@ -15,6 +15,13 @@ export default function AdminHeader() {
           Sign out
         </button>
       </div>
+      <nav aria-label="Admin" className="container-content flex flex-wrap gap-2 pb-3 text-sm">
+        <a href="/admin/moderation" className="underline">Moderation</a>
+        <a href="/admin/analytics" className="underline">Analytics</a>
+        <a href="/admin/festivals" className="underline">Festivals</a>
+        <a href="/admin/members" className="underline">Members</a>
+        <a href="/admin/directory" className="underline">Directory</a>
+      </nav>
     </header>
   );
 }
