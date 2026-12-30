@@ -1,10 +1,17 @@
--- Release 2 phase D (additive): Endorsement, Recommendation, HelpOffer, Festival. Nothing dropped or altered.
+-- Networking phase 1 (additive): Endorsement, Recommendation, ProfileView, Festival, HelpOffer tables; PersonalProfile columns. Nothing dropped or altered.
+-- CreateEnum
+CREATE TYPE "RecommendationStatus" AS ENUM ('PENDING', 'SHOWN', 'HIDDEN');
+
+-- AlterTable
+ALTER TABLE "PersonalProfile" ADD COLUMN     "industry" TEXT,
+ADD COLUMN     "portfolioLinks" TEXT[] DEFAULT ARRAY[]::TEXT[],
+ADD COLUMN     "profileViewsOptOut" BOOLEAN NOT NULL DEFAULT false;
+
 -- CreateTable
 CREATE TABLE "Endorsement" (
     "id" TEXT NOT NULL,
-    "endorserId" TEXT NOT NULL,
-    "profileUserId" TEXT NOT NULL,
-    "skill" TEXT NOT NULL,
+    "skillId" TEXT NOT NULL,
+    "fromUserId" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "Endorsement_pkey" PRIMARY KEY ("id")
@@ -13,14 +20,24 @@ CREATE TABLE "Endorsement" (
 -- CreateTable
 CREATE TABLE "Recommendation" (
     "id" TEXT NOT NULL,
-    "authorId" TEXT NOT NULL,
-    "recipientId" TEXT NOT NULL,
+    "toUserId" TEXT NOT NULL,
+    "fromUserId" TEXT NOT NULL,
     "body" TEXT NOT NULL,
-    "status" TEXT NOT NULL DEFAULT 'PENDING',
+    "status" "RecommendationStatus" NOT NULL DEFAULT 'PENDING',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "decidedAt" TIMESTAMP(3),
 
     CONSTRAINT "Recommendation_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ProfileView" (
+    "id" TEXT NOT NULL,
+    "profileUserId" TEXT NOT NULL,
+    "viewerId" TEXT NOT NULL,
+    "day" DATE NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ProfileView_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -49,13 +66,19 @@ CREATE TABLE "Festival" (
 );
 
 -- CreateIndex
-CREATE INDEX "Endorsement_profileUserId_skill_idx" ON "Endorsement"("profileUserId", "skill");
+CREATE UNIQUE INDEX "Endorsement_skillId_fromUserId_key" ON "Endorsement"("skillId", "fromUserId");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "Endorsement_endorserId_profileUserId_skill_key" ON "Endorsement"("endorserId", "profileUserId", "skill");
+CREATE INDEX "Recommendation_toUserId_status_idx" ON "Recommendation"("toUserId", "status");
 
 -- CreateIndex
-CREATE INDEX "Recommendation_recipientId_status_idx" ON "Recommendation"("recipientId", "status");
+CREATE UNIQUE INDEX "Recommendation_toUserId_fromUserId_key" ON "Recommendation"("toUserId", "fromUserId");
+
+-- CreateIndex
+CREATE INDEX "ProfileView_profileUserId_day_idx" ON "ProfileView"("profileUserId", "day");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ProfileView_profileUserId_viewerId_day_key" ON "ProfileView"("profileUserId", "viewerId", "day");
 
 -- CreateIndex
 CREATE INDEX "HelpOffer_active_kind_idx" ON "HelpOffer"("active", "kind");
@@ -64,16 +87,22 @@ CREATE INDEX "HelpOffer_active_kind_idx" ON "HelpOffer"("active", "kind");
 CREATE UNIQUE INDEX "Festival_slug_key" ON "Festival"("slug");
 
 -- AddForeignKey
-ALTER TABLE "Endorsement" ADD CONSTRAINT "Endorsement_endorserId_fkey" FOREIGN KEY ("endorserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Endorsement" ADD CONSTRAINT "Endorsement_skillId_fkey" FOREIGN KEY ("skillId") REFERENCES "Skill"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Endorsement" ADD CONSTRAINT "Endorsement_profileUserId_fkey" FOREIGN KEY ("profileUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Endorsement" ADD CONSTRAINT "Endorsement_fromUserId_fkey" FOREIGN KEY ("fromUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Recommendation" ADD CONSTRAINT "Recommendation_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Recommendation" ADD CONSTRAINT "Recommendation_toUserId_fkey" FOREIGN KEY ("toUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Recommendation" ADD CONSTRAINT "Recommendation_recipientId_fkey" FOREIGN KEY ("recipientId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Recommendation" ADD CONSTRAINT "Recommendation_fromUserId_fkey" FOREIGN KEY ("fromUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProfileView" ADD CONSTRAINT "ProfileView_profileUserId_fkey" FOREIGN KEY ("profileUserId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ProfileView" ADD CONSTRAINT "ProfileView_viewerId_fkey" FOREIGN KEY ("viewerId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "HelpOffer" ADD CONSTRAINT "HelpOffer_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

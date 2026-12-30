@@ -4,22 +4,24 @@ import { t, type Locale } from '@/lib/i18n';
 import { profilePath } from '@/lib/profile-path';
 import { EndorseSkill, RecommendForm } from '@/components/trust/TrustClient';
 
-// Skills with endorsement counts, and approved recommendations. Only the person recommended can approve one.
+// Skills with endorsement counts, and recommendations the member has chosen to show.
 export default async function ProfileTrust({ locale, profileId, userId, viewerId }: { locale: Locale; profileId: string; userId: string; viewerId: string | null }) {
   const isSelf = viewerId === userId;
-  const [skills, counts, mine, recs] = await Promise.all([
-    prisma.skill.findMany({ where: { profileId }, select: { name: true }, orderBy: { name: 'asc' } }),
-    prisma.endorsement.groupBy({ by: ['skill'], where: { profileUserId: userId }, _count: { _all: true } }),
-    viewerId ? prisma.endorsement.findMany({ where: { endorserId: viewerId, profileUserId: userId }, select: { skill: true } }) : Promise.resolve([]),
+  const [skills, mine, recs] = await Promise.all([
+    prisma.skill.findMany({
+      where: { profileId },
+      select: { id: true, name: true, _count: { select: { endorsements: true } }, endorsements: { where: { fromUserId: viewerId ?? '' }, select: { id: true } } },
+      orderBy: { name: 'asc' },
+    }),
+    Promise.resolve(null),
     prisma.recommendation.findMany({
-      where: { recipientId: userId, status: 'APPROVED' },
-      orderBy: { decidedAt: 'desc' },
+      where: { toUserId: userId, status: 'SHOWN' },
+      orderBy: { createdAt: 'desc' },
       take: 10,
-      select: { id: true, body: true, author: { select: { personalProfile: { select: { name: true, username: true } } } } },
+      select: { id: true, body: true, fromUser: { select: { personalProfile: { select: { name: true, username: true } } } } },
     }),
   ]);
-  const countBy = new Map(counts.map(c => [c.skill, c._count._all]));
-  const endorsedSet = new Set(mine.map(m => m.skill));
+  void mine;
 
   return (
     <div className="space-y-6">
@@ -30,10 +32,10 @@ export default async function ProfileTrust({ locale, profileId, userId, viewerId
         ) : (
           <ul className="flex flex-wrap gap-3">
             {skills.map(s => (
-              <li key={s.name}>
+              <li key={s.id}>
                 {viewerId && !isSelf
-                  ? <EndorseSkill locale={locale} profileUserId={userId} skill={s.name} count={countBy.get(s.name) ?? 0} endorsed={endorsedSet.has(s.name)} />
-                  : <span className="badge">{s.name} · {countBy.get(s.name) ?? 0}</span>}
+                  ? <EndorseSkill locale={locale} skillId={s.id} name={s.name} count={s._count.endorsements} endorsed={s.endorsements.length > 0} />
+                  : <span className="badge">{s.name} · {s._count.endorsements}</span>}
               </li>
             ))}
           </ul>
@@ -47,15 +49,15 @@ export default async function ProfileTrust({ locale, profileId, userId, viewerId
           {recs.map(r => (
             <li key={r.id} className="border-l-4 border-accent pl-3">
               <p className="whitespace-pre-line text-sm">{r.body}</p>
-              {r.author.personalProfile && (
-                <Link href={profilePath(r.author.personalProfile.username)} className="text-xs text-primary underline">{r.author.personalProfile.name}</Link>
+              {r.fromUser.personalProfile && (
+                <Link href={profilePath(r.fromUser.personalProfile.username)} className="text-xs text-primary underline">{r.fromUser.personalProfile.name}</Link>
               )}
             </li>
           ))}
         </ul>
         {viewerId && !isSelf && (
           <div className="border-t border-border pt-3">
-            <RecommendForm locale={locale} recipientUserId={userId} />
+            <RecommendForm locale={locale} toUserId={userId} />
           </div>
         )}
       </section>

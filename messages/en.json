@@ -17,7 +17,9 @@
     "market": "Buy & sell",
     "directory": "Directory",
     "messages": "Messages",
-    "alerts": "Alerts"
+    "alerts": "Alerts",
+    "network": "Network",
+    "groups": "Groups"
   },
   "language": {
     "label": "Language",
@@ -253,7 +255,11 @@
     "browse": "Browse",
     "browseText": "Businesses and services",
     "emirates": "Emirates",
-    "emiratesText": "Pages for each emirate"
+    "emiratesText": "Pages for each emirate",
+    "noMembers": "No members here yet.",
+    "districtLead": "Members from this Kerala district.",
+    "collegeLead": "Members who studied here.",
+    "companyLead": "Members who work or worked here."
   },
   "post": {
     "title": "Share an update",
@@ -418,7 +424,9 @@
     "status": {
       "pending": "Pending",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "shown": "Shown on profile",
+      "hidden": "Hidden"
     },
     "withdraw": "Withdraw",
     "approve": "Approve",
@@ -426,7 +434,9 @@
     "forMe": "Waiting for your approval",
     "noneForMe": "Nothing waiting for you",
     "mine": "Written by you",
-    "noneMine": "You have not written any"
+    "noneMine": "You have not written any",
+    "show": "Show on profile",
+    "hide": "Hide"
   },
   "endorse": {
     "title": "Skills",
@@ -482,5 +492,52 @@
     "messagesWeek": "Messages (7 days)",
     "pendingRecs": "Recommendations pending",
     "helpOffers": "Active help offers"
+  },
+  "network": {
+    "title": "Network",
+    "lead": "Grow your professional and community network.",
+    "requests": "Connection requests",
+    "noRequests": "No pending requests.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "connections": "Connections",
+    "noConnections": "No connections yet.",
+    "followers": "Followers",
+    "noFollowers": "No followers yet.",
+    "suggested": "People you may know",
+    "noSuggested": "No suggestions yet. Add your emirate, district, skills and work history to your profile.",
+    "connect": "Connect",
+    "requested": "Request sent",
+    "viewers": "Who viewed my profile",
+    "viewersLead": "Members who viewed your profile in the last {days} days.",
+    "noViewers": "No profile views yet.",
+    "extras": "Profile extras",
+    "industry": "Industry",
+    "portfolio": "Portfolio links (one per line, https only, up to 5)",
+    "portfolioHint": "https://your-site.example",
+    "optOut": "Do not record my profile visits",
+    "save": "Save",
+    "saved": "Saved.",
+    "degree1": "1st degree",
+    "degree2": "2nd degree",
+    "degree3": "3rd degree",
+    "mutual": "{count} mutual"
+  },
+  "search": {
+    "title": "Search",
+    "lead": "Find people, groups, events, jobs and companies.",
+    "query": "Name, headline, bio or keyword",
+    "district": "Home district",
+    "skill": "Skill",
+    "college": "College or school",
+    "industry": "Industry",
+    "go": "Search",
+    "hint": "Type a keyword or choose a filter to search.",
+    "people": "People",
+    "noPeople": "No people found",
+    "groups": "Groups",
+    "events": "Events",
+    "jobs": "Jobs",
+    "companies": "Companies"
   }
 }

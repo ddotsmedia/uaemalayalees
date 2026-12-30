@@ -107,9 +107,10 @@ model User {
   messagesSent      Message[]    @relation("MessageSender")
   pushSubscriptions PushSubscription[]
   endorsementsGiven    Endorsement[]  @relation("EndorsementGiven")
-  endorsementsReceived Endorsement[]  @relation("EndorsementReceived")
   recommendationsWritten  Recommendation[] @relation("RecommendationWritten")
   recommendationsReceived Recommendation[] @relation("RecommendationReceived")
+  profileViewsReceived ProfileView[] @relation("ProfileViewsReceived")
+  profileViewsMade     ProfileView[]  @relation("ProfileViewsMade")
   helpOffers           HelpOffer[]    @relation("HelpOffers")
 
   @@index([email])
@@ -174,6 +175,9 @@ model PersonalProfile {
   educations      Education[]
   skills          Skill[]
   offersServices  Boolean  @default(false)
+  industry        String?
+  portfolioLinks  String[] @default([])
+  profileViewsOptOut Boolean @default(false) // when true, this member's visits are not recorded
   links           Json? // { linkedin: "...", twitter: "...", website: "..." }
   verified        Boolean  @default(false)
   active          Boolean  @default(true)
@@ -748,6 +752,7 @@ model Skill {
   createdAt       DateTime @default(now())
 
   profile         PersonalProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  endorsements    Endorsement[]
 
   @@unique([profileId, name])
   @@index([profileId])
@@ -1008,29 +1013,49 @@ model PushSubscription {
 
 model Endorsement {
   id              String   @id @default(cuid())
-  endorserId      String
-  profileUserId   String
-  skill           String
+  skillId         String
+  fromUserId      String
   createdAt       DateTime @default(now())
-  endorser        User     @relation("EndorsementGiven", fields: [endorserId], references: [id], onDelete: Cascade)
-  profileUser     User     @relation("EndorsementReceived", fields: [profileUserId], references: [id], onDelete: Cascade)
 
-  @@unique([endorserId, profileUserId, skill])
-  @@index([profileUserId, skill])
+  skill           Skill    @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  fromUser        User     @relation("EndorsementGiven", fields: [fromUserId], references: [id], onDelete: Cascade)
+
+  @@unique([skillId, fromUserId])
+}
+
+enum RecommendationStatus {
+  PENDING
+  SHOWN
+  HIDDEN
 }
 
 model Recommendation {
-  id              String    @id @default(cuid())
-  authorId        String
-  recipientId     String
-  body            String    @db.Text
-  status          String    @default("PENDING") // PENDING | APPROVED | REJECTED
-  createdAt       DateTime  @default(now())
-  decidedAt       DateTime?
-  author          User      @relation("RecommendationWritten", fields: [authorId], references: [id], onDelete: Cascade)
-  recipient       User      @relation("RecommendationReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  id              String               @id @default(cuid())
+  toUserId        String
+  fromUserId      String
+  body            String               @db.Text
+  status          RecommendationStatus @default(PENDING)
+  createdAt       DateTime             @default(now())
 
-  @@index([recipientId, status])
+  toUser          User                 @relation("RecommendationReceived", fields: [toUserId], references: [id], onDelete: Cascade)
+  fromUser        User                 @relation("RecommendationWritten", fields: [fromUserId], references: [id], onDelete: Cascade)
+
+  @@unique([toUserId, fromUserId])
+  @@index([toUserId, status])
+}
+
+model ProfileView {
+  id              String   @id @default(cuid())
+  profileUserId   String
+  viewerId        String
+  day             DateTime @db.Date
+  createdAt       DateTime @default(now())
+
+  profileUser     User     @relation("ProfileViewsReceived", fields: [profileUserId], references: [id], onDelete: Cascade)
+  viewer          User     @relation("ProfileViewsMade", fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@unique([profileUserId, viewerId, day])
+  @@index([profileUserId, day])
 }
 
 model HelpOffer {

@@ -9,10 +9,11 @@ import { getRequestLocale } from '@/lib/locale-server';
 import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
 import BlockButton from '@/components/safety/BlockButton';
 import ProfileTrust from '@/components/trust/ProfileTrust';
+import { networkDegree, recordProfileView } from '@/lib/network';
 import ShareCard from '@/components/trust/ShareCard';
 import MessageButton from '@/components/messages/MessageButton';
 import ReportButton from '@/components/safety/ReportButton';
-import { t } from '@/lib/i18n';
+import { t, tf } from '@/lib/i18n';
 import { profilePath, usernameFromParam } from '@/lib/profile-path';
 
 export const revalidate = 60; // ISR: revalidate every 60 seconds
@@ -98,6 +99,8 @@ export default async function ProfilePage({ params }: Props) {
   const viewerId = await getViewerId();
   const locale = await getRequestLocale();
   const isSelf = viewerId === profile.userId;
+  if (viewerId && !isSelf) await recordProfileView(viewerId, profile.userId);
+  const degree = viewerId && !isSelf ? await networkDegree(viewerId, profile.userId) : null;
   const blockRow = viewerId && !isSelf
     ? await prisma.block.findUnique({ where: { blockerId_blockedId: { blockerId: viewerId, blockedId: profile.userId } }, select: { id: true } })
     : null;
@@ -154,6 +157,12 @@ export default async function ProfilePage({ params }: Props) {
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <h1 className="text-3xl font-bold text-text">{profile.name}</h1>
+                    {degree && (
+                      <p className="mt-1 text-sm text-text-secondary">
+                        <span className="badge">{t(locale, `network.degree${degree.degree}`)}</span>
+                        {degree.mutual > 0 && <span className="ml-2">{tf(locale, 'network.mutual', { count: degree.mutual })}</span>}
+                      </p>
+                    )}
                     {profile.verified && (
                       <span
                         className="flex items-center gap-1 text-sm font-medium text-primary"

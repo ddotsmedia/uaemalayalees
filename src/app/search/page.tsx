@@ -1,277 +1,79 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { BUSINESS_CATEGORIES, PERSONAL_CATEGORIES, EMIRATES } from '@/lib/constants';
+import { getRequestLocale } from '@/lib/locale-server';
+import { t } from '@/lib/i18n';
 import { profilePath } from '@/lib/profile-path';
+import { cleanParams, searchOthers, searchPeople } from '@/lib/search';
+import { EMIRATES } from '@/lib/constants';
+import { PageHeader, Card, EmptyState } from '@/components/ui';
+import { inputClass } from '@/components/profile/ProfileFields';
+import { slugify } from '@/lib/network';
 
-interface SearchResult {
-  profiles: any[];
-  businesses: any[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  };
-}
-
-export default function SearchPage() {
-  const searchParams = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-
-  const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<SearchResult | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [filters, setFilters] = useState({
-    category: searchParams.get('category') || '',
-    emirate: searchParams.get('emirate') || '',
-    type: (searchParams.get('type') as 'personal' | 'business') || '',
-  });
-
-  useEffect(() => {
-    if (!query && !filters.category && !filters.emirate) {
-      return;
-    }
-
-    const performSearch = async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (query) params.set('q', query);
-        if (filters.category) params.set('category', filters.category);
-        if (filters.emirate) params.set('emirate', filters.emirate);
-        if (filters.type) params.set('type', filters.type);
-
-        const res = await fetch(`/api/search?${params}`);
-        const data = await res.json();
-        setResults(data.data);
-      } catch (err) {
-        console.error('Search failed:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    performSearch();
-  }, [query, filters]);
+// Search across people, groups, events, jobs and companies. Filters combine with the query.
+export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const locale = await getRequestLocale();
+  const p = cleanParams(await searchParams);
+  const [people, others] = p.q || p.district || p.skill || p.college || p.industry || p.emirate
+    ? await Promise.all([searchPeople(p), searchOthers(p)])
+    : [[], { groups: [], events: [], jobs: [], companies: [] }];
+  const searched = !!(p.q || p.district || p.skill || p.college || p.industry || p.emirate);
 
   return (
-    <main className="container-content">
-      <h1 className="text-3xl font-bold text-primary mb-8">
-        Search Profiles & Businesses
-      </h1>
+    <main className="container-content space-y-6 py-8">
+      <PageHeader title={t(locale, 'search.title')} lead={t(locale, 'search.lead')} />
+      <form method="get" className="card grid gap-3 md:grid-cols-2">
+        <label htmlFor="s-q" className="block text-sm font-medium md:col-span-2">{t(locale, 'search.query')}
+          <input id="s-q" name="q" defaultValue={p.q ?? ''} maxLength={80} className={inputClass} />
+        </label>
+        <label htmlFor="s-emirate" className="block text-sm font-medium">{t(locale, 'community.emirate')}
+          <select id="s-emirate" name="emirate" defaultValue={p.emirate ?? ''} className={inputClass}>
+            <option value="">—</option>
+            {EMIRATES.map(e => <option key={e.slug} value={e.slug}>{e.name}</option>)}
+          </select>
+        </label>
+        <label htmlFor="s-district" className="block text-sm font-medium">{t(locale, 'search.district')}
+          <input id="s-district" name="district" defaultValue={p.district ?? ''} className={inputClass} />
+        </label>
+        <label htmlFor="s-skill" className="block text-sm font-medium">{t(locale, 'search.skill')}
+          <input id="s-skill" name="skill" defaultValue={p.skill ?? ''} className={inputClass} />
+        </label>
+        <label htmlFor="s-college" className="block text-sm font-medium">{t(locale, 'search.college')}
+          <input id="s-college" name="college" defaultValue={p.college ?? ''} className={inputClass} />
+        </label>
+        <label htmlFor="s-industry" className="block text-sm font-medium">{t(locale, 'search.industry')}
+          <input id="s-industry" name="industry" defaultValue={p.industry ?? ''} className={inputClass} />
+        </label>
+        <button type="submit" className="btn-primary px-5 py-2.5 text-sm md:col-span-2 md:w-fit">{t(locale, 'search.go')}</button>
+      </form>
 
-      <div className="grid gap-8 md:grid-cols-4">
-        {/* Filters */}
-        <div className="md:col-span-1">
-          <div className="card sticky top-4 space-y-4">
-            <div>
-              <label className="block text-sm font-medium text-text mb-2">
-                Search
-              </label>
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="input w-full"
-                placeholder="Name, business, skill..."
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-text mb-2">
-                Type
-              </label>
-              <select
-                value={filters.type}
-                onChange={(e) =>
-                  setFilters({ ...filters, type: e.target.value as any })
-                }
-                className="input w-full"
-              >
-                <option value="">All Types</option>
-                <option value="personal">Profiles</option>
-                <option value="business">Businesses</option>
-              </select>
-            </div>
-
-            {filters.type !== 'personal' && (
-              <div>
-                <label className="block text-sm font-medium text-text mb-2">
-                  Business Category
-                </label>
-                <select
-                  value={filters.category}
-                  onChange={(e) =>
-                    setFilters({ ...filters, category: e.target.value })
-                  }
-                  className="input w-full"
-                >
-                  <option value="">All Categories</option>
-                  {BUSINESS_CATEGORIES.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+      {!searched && <p className="text-sm text-text-secondary">{t(locale, 'search.hint')}</p>}
+      {searched && (
+        <div className="grid gap-8">
+          <section aria-labelledby="sr-people" className="space-y-3">
+            <h2 id="sr-people" className="text-lg font-semibold text-deep">{t(locale, 'search.people')}</h2>
+            {people.length === 0 ? <EmptyState title={t(locale, 'search.noPeople')} text="" /> : (
+              <ul className="grid gap-3 md:grid-cols-2">
+                {people.map(m => <li key={m.userId}><Card><Link href={profilePath(m.username)} className="font-semibold text-primary">{m.name}</Link>{m.headline && <p className="text-sm text-text-secondary">{m.headline}</p>}</Card></li>)}
+              </ul>
             )}
-
-            {filters.type !== 'business' && (
-              <div>
-                <label className="block text-sm font-medium text-text mb-2">
-                  Professional Category
-                </label>
-                <select
-                  value={filters.category}
-                  onChange={(e) =>
-                    setFilters({ ...filters, category: e.target.value })
-                  }
-                  className="input w-full"
-                >
-                  <option value="">All Categories</option>
-                  {PERSONAL_CATEGORIES.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-sm font-medium text-text mb-2">
-                Emirate
-              </label>
-              <select
-                value={filters.emirate}
-                onChange={(e) =>
-                  setFilters({ ...filters, emirate: e.target.value })
-                }
-                className="input w-full"
-              >
-                <option value="">All Emirates</option>
-                {EMIRATES.map((em) => (
-                  <option key={em.slug} value={em.name}>
-                    {em.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
+          </section>
+          <section aria-labelledby="sr-groups" className="space-y-3">
+            <h2 id="sr-groups" className="text-lg font-semibold text-deep">{t(locale, 'search.groups')}</h2>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.groups.map(g => <li key={g.slug}><Link href={`/groups/${g.slug}`} className="badge">{g.name}</Link></li>)}</ul>
+          </section>
+          <section aria-labelledby="sr-events" className="space-y-3">
+            <h2 id="sr-events" className="text-lg font-semibold text-deep">{t(locale, 'search.events')}</h2>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.events.map(e => <li key={e.id}><Link href={`/events/${e.id}`} className="badge">{e.title}</Link></li>)}</ul>
+          </section>
+          <section aria-labelledby="sr-jobs" className="space-y-3">
+            <h2 id="sr-jobs" className="text-lg font-semibold text-deep">{t(locale, 'search.jobs')}</h2>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.jobs.map(j => <li key={j.id}><Link href={`/jobs/${j.id}`} className="badge">{j.title}</Link></li>)}</ul>
+          </section>
+          <section aria-labelledby="sr-companies" className="space-y-3">
+            <h2 id="sr-companies" className="text-lg font-semibold text-deep">{t(locale, 'search.companies')}</h2>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.companies.map(c => <li key={c}><Link href={`/hubs/company/${slugify(c)}`} className="badge">{c}</Link></li>)}</ul>
+          </section>
         </div>
-
-        {/* Results */}
-        <div className="md:col-span-3">
-          {loading ? (
-            <div className="card text-center py-12">
-              <p className="text-text-secondary">Searching...</p>
-            </div>
-          ) : results && results.pagination.total > 0 ? (
-            <div className="space-y-4">
-              <p className="text-sm text-text-secondary">
-                Found {results.pagination.total} results
-              </p>
-
-              {/* Profiles */}
-              {results.profiles.map((profile) => (
-                <Link
-                  key={profile.id}
-                  href={`${profilePath(profile.username)}`}
-                  className="card hover:shadow-lg transition-shadow"
-                >
-                  <div className="flex gap-4">
-                    <div className="h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-                      {profile.photoUrl ? (
-                        <img
-                          src={profile.photoUrl}
-                          alt={profile.name}
-                          className="h-full w-full rounded-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-2xl">👤</span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-text">
-                          {profile.name}
-                        </h3>
-                        {profile.verified && (
-                          <span className="text-sm text-primary">✓</span>
-                        )}
-                      </div>
-                      {profile.headline && (
-                        <p className="text-sm text-text-secondary">
-                          {profile.headline}
-                        </p>
-                      )}
-                      {profile.category && (
-                        <p className="text-xs text-text-secondary">
-                          {profile.category.name}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              ))}
-
-              {/* Businesses */}
-              {results.businesses.map((business) => (
-                <Link
-                  key={business.id}
-                  href={`/business/${business.slug}`}
-                  className="card hover:shadow-lg transition-shadow"
-                >
-                  <div className="flex gap-4">
-                    <div className="h-16 w-16 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
-                      {business.logoUrl ? (
-                        <img
-                          src={business.logoUrl}
-                          alt={business.name}
-                          className="h-full w-full rounded-lg object-cover"
-                        />
-                      ) : (
-                        <span className="text-2xl">🏢</span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-semibold text-text">
-                          {business.name}
-                        </h3>
-                        {business.verified && (
-                          <span className="text-sm text-primary">✓</span>
-                        )}
-                      </div>
-                      {business.category && (
-                        <p className="text-sm text-text-secondary">
-                          {business.category.name}
-                        </p>
-                      )}
-                      {business.description && (
-                        <p className="text-xs text-text-secondary line-clamp-2">
-                          {business.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="card text-center py-12">
-              <p className="text-text-secondary">
-                {query || Object.values(filters).some(v => v)
-                  ? 'No results found'
-                  : 'Search or browse profiles and businesses'}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+      )}
     </main>
   );
 }

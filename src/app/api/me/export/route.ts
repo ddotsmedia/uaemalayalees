@@ -37,6 +37,13 @@ export async function GET() {
 
     const sentMessages = await prisma.message.findMany({ where: { senderId: me }, select: { conversationId: true, body: true, createdAt: true } });
     const conversations = await prisma.conversation.findMany({ where: { OR: [{ userAId: me }, { userBId: me }] }, select: { id: true, userAId: true, userBId: true, listingId: true, lastMessageAt: true } });
+    const [endorsementsGiven, recommendationsWritten, recommendationsReceived, profileViewsMade, profileViewsReceived] = await Promise.all([
+      prisma.endorsement.findMany({ where: { fromUserId: me }, select: { skillId: true, createdAt: true } }),
+      prisma.recommendation.findMany({ where: { fromUserId: me }, select: { toUserId: true, body: true, status: true, createdAt: true } }),
+      prisma.recommendation.findMany({ where: { toUserId: me }, select: { fromUserId: true, body: true, status: true, createdAt: true } }),
+      prisma.profileView.findMany({ where: { viewerId: me }, select: { profileUserId: true, day: true } }),
+      prisma.profileView.count({ where: { profileUserId: me } }),
+    ]);
     const payload = {
       exportedAt: new Date().toISOString(),
       note: 'Contains your own data only. Counts of other people who blocked you are included, not who they are.',
@@ -55,6 +62,11 @@ export async function GET() {
       jobsPosted: jobs,
       reportsYouFiled: reportsFiled,
       messagesYouSent: sentMessages,
+      endorsementsYouGave: endorsementsGiven,
+      recommendationsYouWrote: recommendationsWritten,
+      recommendationsAboutYou: recommendationsReceived,
+      profilesYouViewed: profileViewsMade,
+      profileViewsOfYouCount: profileViewsReceived,
       conversations,
     };
     return new Response(JSON.stringify(payload, null, 2), {

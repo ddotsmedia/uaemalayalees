@@ -12,16 +12,16 @@ export default async function RecommendationsPage() {
   const locale = await getRequestLocale();
   const [forMe, mine] = await Promise.all([
     prisma.recommendation.findMany({
-      where: { recipientId: viewerId },
+      where: { toUserId: viewerId },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      select: { id: true, body: true, status: true, author: { select: { personalProfile: { select: { name: true } } } } },
+      select: { id: true, body: true, status: true, fromUser: { select: { personalProfile: { select: { name: true } } } } },
     }),
     prisma.recommendation.findMany({
-      where: { authorId: viewerId },
+      where: { fromUserId: viewerId },
       orderBy: { createdAt: 'desc' },
       take: 50,
-      select: { id: true, body: true, status: true, recipient: { select: { personalProfile: { select: { name: true } } } } },
+      select: { id: true, body: true, status: true, toUser: { select: { personalProfile: { select: { name: true } } } } },
     }),
   ]);
 
@@ -35,7 +35,7 @@ export default async function RecommendationsPage() {
             {forMe.map(r => (
               <li key={r.id}>
                 <Card>
-                  <p className="text-sm text-text-secondary">{r.author.personalProfile?.name ?? '—'}</p>
+                  <p className="text-sm text-text-secondary">{r.fromUser.personalProfile?.name ?? '—'}</p>
                   <p className="mt-1 whitespace-pre-line">{r.body}</p>
                   <div className="mt-3"><RecommendationRow locale={locale} id={r.id} status={r.status} mine={false} canWithdraw={false} canDecide /></div>
                 </Card>
@@ -51,7 +51,7 @@ export default async function RecommendationsPage() {
             {mine.map(r => (
               <li key={r.id}>
                 <Card>
-                  <p className="text-sm text-text-secondary">{r.recipient.personalProfile?.name ?? '—'}</p>
+                  <p className="text-sm text-text-secondary">{r.toUser.personalProfile?.name ?? '—'}</p>
                   <p className="mt-1 whitespace-pre-line">{r.body}</p>
                   <div className="mt-3"><RecommendationRow locale={locale} id={r.id} status={r.status} mine canWithdraw canDecide={false} /></div>
                 </Card>

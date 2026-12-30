@@ -12,21 +12,21 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   return res.ok ? { ok: true } : { ok: false, error: data.error };
 }
 
-export function EndorseSkill({ locale, profileUserId, skill, count, endorsed }: { locale: Locale; profileUserId: string; skill: string; count: number; endorsed: boolean }) {
+export function EndorseSkill({ locale, skillId, name, count, endorsed }: { locale: Locale; skillId: string; name: string; count: number; endorsed: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function toggle() {
     setBusy(true);
     setError('');
-    const r = await call('/api/endorsements', endorsed ? 'DELETE' : 'POST', { profileUserId, skill });
+    const r = await call('/api/endorsements', endorsed ? 'DELETE' : 'POST', { skillId });
     setBusy(false);
     if (!r.ok) return setError(r.error || t(locale, 'onboarding.errorSave'));
     router.refresh();
   }
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className="badge">{skill} · {count}</span>
+      <span className="badge">{name} · {count}</span>
       <button type="button" disabled={busy} onClick={() => void toggle()} className="text-xs text-primary underline">
         {endorsed ? t(locale, 'endorse.remove') : t(locale, 'endorse.add')}
       </button>
@@ -35,7 +35,7 @@ export function EndorseSkill({ locale, profileUserId, skill, count, endorsed }: 
   );
 }
 
-export function RecommendForm({ locale, recipientUserId }: { locale: Locale; recipientUserId: string }) {
+export function RecommendForm({ locale, toUserId }: { locale: Locale; toUserId: string }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
@@ -44,7 +44,7 @@ export function RecommendForm({ locale, recipientUserId }: { locale: Locale; rec
     e.preventDefault();
     setBusy(true);
     setError('');
-    const r = await call('/api/recommendations', 'POST', { recipientUserId, body: text });
+    const r = await call('/api/recommendations', 'POST', { toUserId, body: text });
     setBusy(false);
     if (!r.ok) return setError(r.error || t(locale, 'onboarding.errorSave'));
     setSent(true);
@@ -65,7 +65,7 @@ export function RecommendationRow({ locale, id, status, mine, canWithdraw, canDe
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function decide(next: 'APPROVED' | 'REJECTED') {
+  async function decide(next: 'SHOWN' | 'HIDDEN') {
     setBusy(true);
     const r = await call(`/api/recommendations/${id}`, 'PATCH', { status: next });
     setBusy(false);
@@ -83,12 +83,8 @@ export function RecommendationRow({ locale, id, status, mine, canWithdraw, canDe
     <div className="flex flex-wrap items-center gap-2 text-sm">
       <span className="badge">{t(locale, `recommend.status.${status.toLowerCase()}`)}</span>
       {mine && canWithdraw && <button type="button" disabled={busy} className="text-red-600 underline" onClick={() => void withdraw()}>{t(locale, 'recommend.withdraw')}</button>}
-      {canDecide && status === 'PENDING' && (
-        <>
-          <button type="button" disabled={busy} className="btn-primary px-3 py-1.5 text-sm" onClick={() => void decide('APPROVED')}>{t(locale, 'recommend.approve')}</button>
-          <button type="button" disabled={busy} className="btn-secondary px-3 py-1.5 text-sm" onClick={() => void decide('REJECTED')}>{t(locale, 'recommend.reject')}</button>
-        </>
-      )}
+      {canDecide && status !== 'SHOWN' && <button type="button" disabled={busy} className="btn-primary px-3 py-1.5 text-sm" onClick={() => void decide('SHOWN')}>{t(locale, 'recommend.show')}</button>}
+      {canDecide && status !== 'HIDDEN' && <button type="button" disabled={busy} className="btn-secondary px-3 py-1.5 text-sm" onClick={() => void decide('HIDDEN')}>{t(locale, 'recommend.hide')}</button>}
       {error && <span role="alert" className="text-red-600">{error}</span>}
     </div>
   );

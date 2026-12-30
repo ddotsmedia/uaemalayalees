@@ -2,15 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LanguageToggle from '@/components/LanguageToggle';
 import { t, type Locale } from '@/lib/i18n';
 
 const ITEMS = [
   { href: '/', key: 'nav.home' },
-  { href: '/community', key: 'nav.community' },
-  { href: '/jobs', key: 'nav.jobs' },
+  { href: '/feed', key: 'nav.feed' },
+  { href: '/network', key: 'nav.network' },
+  { href: '/groups', key: 'nav.groups' },
   { href: '/events', key: 'nav.events' },
+  { href: '/jobs', key: 'nav.jobs' },
+  { href: '/search', key: 'nav.search' },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -23,7 +26,15 @@ function Badge({ n }: { n: number }) {
 
 export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messageCount }: { locale: Locale; signedIn: boolean; isAdmin: boolean; alertCount: number; messageCount: number }) {
   const pathname = usePathname() || '/';
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  // Kept in session storage so the menu stays open when the language changes (the page refreshes).
+  useEffect(() => {
+    try { setOpenState(sessionStorage.getItem('uam-menu') === '1'); } catch { /* storage unavailable */ }
+  }, []);
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    try { sessionStorage.setItem('uam-menu', v ? '1' : '0'); } catch { /* storage unavailable */ }
+  };
 
   const linkClass = (href: string) =>
     `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium ${

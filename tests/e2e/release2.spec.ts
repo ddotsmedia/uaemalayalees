@@ -14,7 +14,6 @@ const EMAIL = {
 const JOB_TITLE = `Sample nurse ${RUN}`;
 const GROUP_NAME = `Sample group ${RUN}`;
 const EVENT_TITLE = `Sample meetup ${RUN}`;
-const PDF = { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%sample\n') };
 
 async function newSession(browser: Browser, viewport: { width: number; height: number }) {
   const context: BrowserContext = await browser.newContext({ viewport });
@@ -99,8 +98,7 @@ test('events: organiser edits and deletes; a member cannot edit', async () => {
   await expect(page.getByText(`${EVENT_TITLE} renamed`)).toHaveCount(0);
 });
 
-// Skipped: CV upload is hidden until file storage is switched on (Leave OFF list).
-test.skip('jobs: post, list with filter, apply with CV, applicants visible only to the poster', async () => {
+test('jobs: post, list with filter, apply, applicants visible only to the poster', async () => {
   const page = xSession.page;
   await page.goto('/jobs/new');
   await page.getByLabel('Job title').fill(JOB_TITLE);
@@ -121,25 +119,23 @@ test.skip('jobs: post, list with filter, apply with CV, applicants visible only 
   await ySession.page.goto('/jobs?emirate=sharjah');
   await expect(ySession.page.getByText(JOB_TITLE)).toBeVisible();
 
-  // Applicant uploads a CV and applies
+  // Applicant applies (CV upload is off until file storage is switched on)
   await ySession.page.goto(`/jobs/${jobId}`);
-  await ySession.page.locator('input[type=file]').setInputFiles(PDF);
   await ySession.page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(ySession.page.getByText('You have applied to this job')).toBeVisible();
 
-  // Poster sees the applicant and can open the CV; the applicant cannot
+  // Poster sees the applicant; the applicant cannot see the applicant list
   await page.goto(`/jobs/${jobId}`);
   await expect(page.getByRole('heading', { name: /Applicants \(1\)/ })).toBeVisible();
   const cvOk = await page.request.get(`/api/jobs/${jobId}/applications`);
   expect(cvOk.status()).toBe(200);
   const applicationId = (await cvOk.json()).data[0].id;
-  expect((await page.request.get(`/api/applications/${applicationId}/cv`)).status()).toBe(200);
   expect((await ySession.page.request.get(`/api/jobs/${jobId}/applications`)).status()).toBe(403);
-  expect((await ySession.page.request.get(`/api/applications/${applicationId}/cv`)).status()).toBe(403);
+  expect(applicationId).toBeTruthy();
 
   // Applying twice, or applying to your own job, is refused
-  expect((await ySession.page.request.post(`/api/jobs/${jobId}/applications`, { multipart: { cv: PDF } })).status()).toBe(409);
-  expect((await page.request.post(`/api/jobs/${jobId}/applications`, { multipart: { cv: PDF } })).status()).toBe(403);
+  expect((await ySession.page.request.post(`/api/jobs/${jobId}/applications`, { multipart: { note: "sample" } })).status()).toBe(409);
+  expect((await page.request.post(`/api/jobs/${jobId}/applications`, { multipart: { note: "sample" } })).status()).toBe(403);
 });
 
 test('drafts are private; closed jobs take no applications', async () => {

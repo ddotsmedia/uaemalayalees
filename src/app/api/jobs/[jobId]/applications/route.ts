@@ -88,17 +88,20 @@ export async function POST(
         fileName = profile.cvFileName;
       }
     }
-    if (!bytes || !looksLikePdf(bytes)) {
-      return NextResponse.json({ success: false, error: 'Attach a PDF CV, or add one to your profile first' }, { status: 400 });
+    // A CV is optional. Uploads are only stored when file storage is switched on.
+    if (bytes && !looksLikePdf(bytes)) {
+      return NextResponse.json({ success: false, error: 'The CV must be a PDF' }, { status: 400 });
     }
 
     const application = await prisma.application.create({
       data: { jobId, applicantId: auth.userId, note: note || null, cvFileName: fileName },
       select: { id: true },
     });
-    const key = `jobcv/${application.id}.pdf`;
-    await putCv(key, bytes);
-    await prisma.application.update({ where: { id: application.id }, data: { cvKey: key } });
+    if (bytes) {
+      const key = `jobcv/${application.id}.pdf`;
+      await putCv(key, bytes);
+      await prisma.application.update({ where: { id: application.id }, data: { cvKey: key } });
+    }
     return NextResponse.json({ success: true, data: { id: application.id } }, { status: 201 });
   } catch (error) {
     console.error('Apply error:', error);
