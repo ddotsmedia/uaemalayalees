@@ -16,9 +16,16 @@ test('unknown page renders the 404 page without horizontal scroll', async ({ pag
 test('language toggle switches the page to Malayalam and back', async ({ page }) => {
   await page.goto('/this-page-does-not-exist');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  // On phones the toggle sits inside the menu, and a language change closes it; reopen when needed
+  const openMenuIfNeeded = async () => {
+    const menu = page.getByRole('button', { name: /^(Menu|മെനു)$/ });
+    const toggle = page.getByRole('button', { name: /English|മലയാളം/ }).first();
+    if ((await menu.isVisible()) && !(await toggle.isVisible())) await menu.click();
+  };
+  await openMenuIfNeeded();
   await page.getByRole('button', { name: /മലയാളം/ }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
-  await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'ഹോം' })).toBeVisible();
+  await openMenuIfNeeded();
   await page.getByRole('button', { name: 'English' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });

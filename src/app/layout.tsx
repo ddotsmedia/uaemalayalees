@@ -1,11 +1,18 @@
 import type { Metadata } from 'next';
-import { Noto_Sans_Malayalam } from 'next/font/google';
+import { Manrope, Noto_Sans_Malayalam } from 'next/font/google';
 
 import SiteHeader from '@/components/SiteHeader';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
 
 import './globals.css';
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-manrope',
+});
 
 // Malayalam script font. Loaded for every page; applied only when the page language is Malayalam.
 const malayalamFont = Noto_Sans_Malayalam({
@@ -34,7 +41,7 @@ export default async function RootLayout({
   const locale = await getRequestLocale();
 
   return (
-    <html lang={locale} className={malayalamFont.variable} suppressHydrationWarning>
+    <html lang={locale} className={`${manrope.variable} ${malayalamFont.variable}`} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
         <SiteHeader locale={locale} />
         {children}

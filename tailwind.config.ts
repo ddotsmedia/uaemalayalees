@@ -16,6 +16,12 @@ const config: Config = {
         text: 'var(--color-text)',
         'text-secondary': 'var(--color-text-secondary)',
         border: 'var(--color-border)',
+        deep: 'var(--color-deep)',
+        soft: 'var(--color-soft)',
+        card: 'var(--color-card)',
+        'accent-text': 'var(--color-accent-text)',
+        'warning-bg': 'var(--color-warning-bg)',
+        'warning-text': 'var(--color-warning-text)',
       },
       // Tailwind 4 resolves max-w-* through the spacing scale; a spacing override breaks it.
       maxWidth: {
@@ -32,6 +38,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
+          'var(--font-manrope)',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',

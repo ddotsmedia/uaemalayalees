@@ -8,7 +8,11 @@
     "search": "Search",
     "signIn": "Sign in",
     "menu": "Menu",
-    "jobs": "Jobs"
+    "jobs": "Jobs",
+    "community": "Community",
+    "events": "Events",
+    "profile": "Profile",
+    "admin": "Admin"
   },
   "language": {
     "label": "Language",
@@ -211,5 +215,47 @@
   "legal": {
     "draftBanner": "Draft. Needs legal review before publication.",
     "lastUpdated": "Draft, not yet published"
+  },
+  "home": {
+    "heroTitle": "Your Malayalee community across the Emirates",
+    "heroLead": "Jobs, homes, events and trusted contacts in one place.",
+    "join": "Join the community",
+    "tilesTitle": "Explore",
+    "tileCommunity": "Community",
+    "tileCommunityText": "Groups, people and emirate pages",
+    "tileJobs": "Jobs",
+    "tileJobsText": "Open roles near you",
+    "tileEvents": "Events",
+    "tileEventsText": "Meetups and community events",
+    "tileCalendar": "Festival calendar",
+    "tileCalendarText": "Onam, Vishu, Eid, Diwali and more",
+    "latestJobs": "Latest jobs",
+    "latestEvents": "Upcoming events",
+    "seeAll": "See all"
+  },
+  "hub": {
+    "title": "Community",
+    "lead": "Find people, groups and places in your emirate.",
+    "feed": "Feed",
+    "feedText": "Updates from people you follow",
+    "groups": "Groups",
+    "groupsText": "Join groups that match your interests",
+    "discover": "Discover people",
+    "discoverText": "People you may want to connect with",
+    "connections": "Connections",
+    "connectionsText": "Your requests and connections",
+    "browse": "Browse",
+    "browseText": "Businesses and services",
+    "emirates": "Emirates",
+    "emiratesText": "Pages for each emirate"
+  },
+  "post": {
+    "title": "Share an update",
+    "placeholder": "What is happening in your community? (500 characters)",
+    "publish": "Post",
+    "posted": "Posted.",
+    "signIn": "Sign in to post",
+    "tooLong": "Posts are 500 characters or fewer.",
+    "counter": "{n} of {max} characters"
   }
 }
