@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, verifyEmailCode } from '@/lib/email-code';
+import { consumeOwnerToken, ownerAttemptAllowed } from '@/lib/owner-link';
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -26,6 +27,22 @@ const providers: NextAuthOptions['providers'] = [
         select: { id: true, email: true, active: true },
       });
       if (!user.active) return null;
+      return { id: user.id, email: user.email };
+    },
+  }),
+  // Owner link: a one-time token for an existing active ADMIN. No password. Every sign-in is audited.
+  CredentialsProvider({
+    id: 'owner-link',
+    name: 'Owner link',
+    credentials: { token: { label: 'Token', type: 'text' } },
+    async authorize(credentials) {
+      const token = typeof credentials?.token === 'string' ? credentials.token.trim() : '';
+      if (!(await ownerAttemptAllowed())) return null;
+      const userId = await consumeOwnerToken(token);
+      if (!userId) return null;
+      const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true, role: true, active: true } });
+      if (!user || !user.active || user.role !== 'ADMIN') return null;
+      await prisma.auditLog.create({ data: { userId: user.id, action: 'owner_link_sign_in', resource: 'auth', resourceId: user.id } }).catch(() => undefined);
       return { id: user.id, email: user.email };
     },
   }),

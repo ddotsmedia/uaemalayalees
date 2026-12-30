@@ -33,6 +33,17 @@ export async function requireAdmin(): Promise<Guard> {
   return { ok: true, userId };
 }
 
+// Moderators and admins. Moderators may use the moderation tools only; see requireAdmin for everything else.
+export async function requireModerator(): Promise<Guard> {
+  const userId = await getViewerId();
+  if (!userId) return { ok: false, response: unauthorized() };
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true, active: true } });
+  if (!user || !user.active || (user.role !== 'ADMIN' && user.role !== 'MODERATOR')) {
+    return { ok: false, response: forbidden('Moderator access required') };
+  }
+  return { ok: true, userId };
+}
+
 // True when the user has the ADMIN role (checked in the database).
 export async function isAdminUser(userId: string): Promise<boolean> {
   const user = await prisma.user.findUnique({
