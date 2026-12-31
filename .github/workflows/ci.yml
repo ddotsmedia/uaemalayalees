@@ -57,11 +57,11 @@ jobs:
       - name: Type check
         run: npx tsc --noEmit
 
-      - name: Unit tests
-        run: npx vitest run
-
       - name: Create test schema
         run: npx prisma db push --skip-generate
+
+      - name: Unit tests
+        run: npx vitest run
 
       - name: Server migration script check
         run: |
