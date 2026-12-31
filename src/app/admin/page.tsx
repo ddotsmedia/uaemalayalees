@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { emirateName } from '@/lib/community';
 import { prisma } from '@/lib/db';
 import redis from '@/lib/redis';
 import { assertAdminPage } from '@/lib/admin';
@@ -88,7 +89,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       <div className="grid gap-4 xl:grid-cols-2">
         <section className="card space-y-2 text-sm">
           <h3 className="font-semibold">Members by emirate</h3>
-          <ul className="divide-y divide-border">{byEmirate.map(r => <li key={r.emirate ?? 'x'} className="flex justify-between py-1"><span>{r.emirate}</span><span>{r._count._all}</span></li>)}</ul>
+          <ul className="divide-y divide-border">{byEmirate.map(r => <li key={r.emirate ?? 'x'} className="flex justify-between py-1"><span>{emirateName(r.emirate ?? '') ?? r.emirate}</span><span>{r._count._all}</span></li>)}</ul>
         </section>
         <section className="card space-y-2 text-sm">
           <h3 className="font-semibold">Members by home district</h3>

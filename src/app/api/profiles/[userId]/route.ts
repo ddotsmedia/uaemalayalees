@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { approvalAfterEdit } from '@/lib/listing-approval';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
@@ -129,7 +130,7 @@ export async function PATCH(
       }
     }
 
-    const existing = await prisma.personalProfile.findUnique({ where: { userId }, select: { id: true } });
+    const existing = await prisma.personalProfile.findUnique({ where: { userId }, select: { id: true, name: true, headline: true, listed: true, approvalStatus: true } });
     if (!existing) {
       return NextResponse.json({ success: false, error: 'Profile not found' }, { status: 404 });
     }
@@ -138,11 +139,14 @@ export async function PATCH(
       if (phoneDigits !== undefined) {
         await tx.user.update({ where: { id: userId }, data: { phone: phoneDigits } });
       }
+      // A listed profile whose name or headline changes needs approval again.
+      const reset = approvalAfterEdit(existing, { name: fields.name, headline: fields.headline }, { name: existing.name, headline: existing.headline });
       await tx.personalProfile.update({
         where: { userId },
         data: {
           ...fields,
           ...(languages !== undefined ? { languages } : {}),
+          ...(reset ? { approvalStatus: reset, approvalUpdatedAt: new Date() } : {}),
         },
       });
       if (experiences !== undefined) {
