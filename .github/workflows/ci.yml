@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_call:
   push:
     branches: [release-**]
 
@@ -9,16 +10,30 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
-      # Local placeholder only. CI never connects to a database; this just satisfies Prisma at build time.
-      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_placeholder
+      # Throwaway service containers. CI never connects to production.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      REDIS_URL: redis://localhost:6379
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: ci
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
 
     steps:
       - name: Checkout
@@ -45,5 +60,22 @@ jobs:
       - name: Unit tests
         run: npx vitest run
 
-      - name: Build
-        run: npm run build
+      - name: Create test schema
+        run: npx prisma db push --skip-generate
+
+      - name: Server migration script check
+        run: |
+          mkdir -p /tmp/app && cp -r docs/migrations /tmp/app/migrations
+          echo "DATABASE_URL=$DATABASE_URL" > /tmp/app/.env
+          BACKUP_DIR=/tmp/app/backups bash scripts/server-migrate.sh /tmp/app
+          printf 'CREATE TABLE ci_probe (id int);\n' > /tmp/app/migrations/zz-probe.sql
+          BACKUP_DIR=/tmp/app/backups bash scripts/server-migrate.sh /tmp/app
+          printf 'DROP TABLE ci_probe;\n' > /tmp/app/migrations/zz-probe-drop.sql
+          ! BACKUP_DIR=/tmp/app/backups bash scripts/server-migrate.sh /tmp/app
+          psql "$DATABASE_URL" -qc 'DROP TABLE ci_probe; DROP TABLE "_schema_migration"'
+
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Build and end-to-end tests
+        run: npx playwright test

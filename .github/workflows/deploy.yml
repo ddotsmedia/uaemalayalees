@@ -14,7 +14,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
   build-and-deploy:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -65,10 +69,22 @@ jobs:
           # Keep the server's compose file in step with this commit
           "${SSH[@]}" "cat > ${APP_DIR}/docker-compose.prod.yml" < docker-compose.prod.yml
 
+          # Back up and apply new migrations before the new code starts
+          tar -C docs -cf - migrations | "${SSH[@]}" "tar -C ${APP_DIR} -xf -"
+          "${SSH[@]}" "bash -s -- ${APP_DIR}" < scripts/server-migrate.sh
+
           # Registry login on the VPS; the token travels over stdin, not the command line
           printf '%s' "$GHCR_TOKEN" | "${SSH[@]}" "docker login ghcr.io -u '${GHCR_ACTOR}' --password-stdin"
 
-          # Pull the new image and start it; --wait fails the job if the container HEALTHCHECK does not pass
-          "${SSH[@]}" "cd ${APP_DIR} && test -f .env && \
-            APP_IMAGE='${IMAGE_REF}:${GITHUB_SHA}' docker compose -f docker-compose.prod.yml pull app && \
-            APP_IMAGE='${IMAGE_REF}:${GITHUB_SHA}' docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 120"
+          # Pull the new image and start it; if the health check fails, put the previous image back
+          PREV=$("${SSH[@]}" "docker inspect --format '{{.Config.Image}}' uaemalayalees-app-1 2>/dev/null || true")
+          COMPOSE="docker compose -f docker-compose.prod.yml"
+          if ! "${SSH[@]}" "cd ${APP_DIR} && test -f .env && \
+            APP_IMAGE='${IMAGE_REF}:${GITHUB_SHA}' $COMPOSE pull app && \
+            APP_IMAGE='${IMAGE_REF}:${GITHUB_SHA}' $COMPOSE up -d --wait --wait-timeout 120"; then
+            if [ -n "$PREV" ]; then
+              "${SSH[@]}" "cd ${APP_DIR} && APP_IMAGE='$PREV' $COMPOSE up -d --wait --wait-timeout 120"
+              echo "::error::New version failed its health check; previous version restored"
+            fi
+            exit 1
+          fi
