@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Only the receiver of a request can accept, reject or block it.
 export async function PATCH(
@@ -42,7 +43,7 @@ export async function PATCH(
     });
     return NextResponse.json({ success: true, data: connection });
   } catch (error) {
-    console.error('Update connection error:', error);
+    logServerError('Update connection error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

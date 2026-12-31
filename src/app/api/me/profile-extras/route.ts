@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const extrasSchema = z.object({
   industry: z.string().trim().max(60).nullable().optional(),
@@ -39,7 +40,7 @@ export async function PATCH(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Profile extras error:', error);
+    logServerError('Profile extras error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

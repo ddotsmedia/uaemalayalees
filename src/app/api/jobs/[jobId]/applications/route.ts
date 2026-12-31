@@ -4,6 +4,7 @@ import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { getCv, looksLikePdf, putCv, storageBackend, CV_MAX_BYTES } from '@/lib/cv-storage';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { accountAllows } from '@/lib/account-limits';
+import { logServerError } from '@/lib/error-log';
 
 // Only the poster (or an admin) sees who applied.
 export async function GET(
@@ -33,7 +34,7 @@ export async function GET(
     });
     return NextResponse.json({ success: true, data: applications });
   } catch (error) {
-    console.error('List applicants error:', error);
+    logServerError('List applicants error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -104,7 +105,7 @@ export async function POST(
     }
     return NextResponse.json({ success: true, data: { id: application.id } }, { status: 201 });
   } catch (error) {
-    console.error('Apply error:', error);
+    logServerError('Apply error:', error);
     return NextResponse.json({ success: false, error: 'Could not send your application' }, { status: 500 });
   }
 }

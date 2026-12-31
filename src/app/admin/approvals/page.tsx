@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { assertAdminPage } from '@/lib/admin';
 import ApprovalActions from '@/components/admin/ApprovalActions';
+import { emirateName } from '@/lib/community';
 
 // Professional listings waiting for approval. Only approved, listed members appear in the network.
 export default async function ApprovalsPage() {
@@ -21,7 +22,7 @@ export default async function ApprovalsPage() {
             <div className="space-y-1">
               <p className="font-semibold">{r.name}</p>
               <p>{r.headline ?? '—'} · {r.industry ?? '—'}</p>
-              <p>{r.emirate ?? '—'} · {r.area ?? '—'} · {r.yearsExperience ?? '—'} years</p>
+              <p>{r.emirate ? (emirateName(r.emirate) ?? r.emirate) : '—'} · {r.area ?? '—'} · {r.yearsExperience ?? '—'} years</p>
               <p>Skills: {r.skills.map(s => s.name).join(', ') || '—'}</p>
               <p>Help: {r.helpTypes.join(', ') || '—'}</p>
             </div>

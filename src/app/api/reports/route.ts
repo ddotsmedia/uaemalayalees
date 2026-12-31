@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { checkAndAutoSuspend } from '@/lib/moderation';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { requireModerator, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const reportSchema = z.object({
   targetId: z.string().min(1).max(100),
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: report, autoSuspended: suspended }, { status: 201 });
   } catch (error) {
-    console.error('Report error:', error);
+    logServerError('Report error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -144,7 +145,7 @@ export async function GET(request: NextRequest) {
       data: reports,
     });
   } catch (error) {
-    console.error('Fetch reports error:', error);
+    logServerError('Fetch reports error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

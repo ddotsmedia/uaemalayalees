@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { storageBackend } from '@/lib/cv-storage';
+import { logServerError } from '@/lib/error-log';
 
 // The signed-in user's own summary. Returns 401 when signed out.
 export async function GET() {
@@ -34,7 +35,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Me error:', error);
+    logServerError('Me error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

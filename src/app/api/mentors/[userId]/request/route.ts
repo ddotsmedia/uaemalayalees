@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 // Ask an active mentor for mentorship. The mentor's capacity is checked against accepted requests.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ userId: string }> }) {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const row = await prisma.mentorRequest.create({ data: { mentorId, menteeId: auth.userId, note }, select: { id: true, status: true } });
     return NextResponse.json({ success: true, data: row }, { status: 201 });
   } catch (error) {
-    console.error('Mentor request error:', error);
+    logServerError('Mentor request error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

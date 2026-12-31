@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 // One vote per member per poll. Votes stop when the poll closes. The author of a poll may vote too.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ pollId: string }> }) {
@@ -26,7 +27,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await prisma.pollVote.create({ data: { pollId, optionId, userId: auth.userId } });
     return NextResponse.json({ success: true, data: { voted: true } }, { status: 201 });
   } catch (error) {
-    console.error('Vote error:', error);
+    logServerError('Vote error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

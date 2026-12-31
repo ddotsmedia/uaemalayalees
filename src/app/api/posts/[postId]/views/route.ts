@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { getViewerId } from '@/lib/session';
+import { logServerError } from '@/lib/error-log';
 
 // Anyone may count a view. The viewer is taken from the session only; anonymous views have no viewer.
 export async function POST(
@@ -38,7 +39,7 @@ export async function POST(
     });
     return NextResponse.json({ success: true, data: { id: view.id } }, { status: 201 });
   } catch (error) {
-    console.error('View creation error:', error);
+    logServerError('View creation error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -93,7 +94,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Fetch views error:', error);
+    logServerError('Fetch views error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

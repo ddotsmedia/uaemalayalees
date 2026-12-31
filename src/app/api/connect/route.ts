@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
+import { logServerError } from '@/lib/error-log';
 
 const PUBLIC_PROFILE = {
   username: true,
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: connection }, { status: 201 });
   } catch (error) {
-    console.error('Connect error:', error);
+    logServerError('Connect error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -101,7 +102,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: connections });
   } catch (error) {
-    console.error('Fetch connections error:', error);
+    logServerError('Fetch connections error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -7,6 +7,7 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { connectionIds } from '@/lib/network';
 import { publishToUser } from '@/lib/realtime';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 const introSchema = z.object({
   viaUserId: z.string().min(1),
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
     publishToUser(viaUserId, { type: 'alert', kind: 'intro' });
     return NextResponse.json({ success: true, data: intro }, { status: 201 });
   } catch (error) {
-    console.error('Intro error:', error);
+    logServerError('Intro error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

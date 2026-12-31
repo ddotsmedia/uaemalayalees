@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Your blocked list (only you can see it).
 export async function GET() {
@@ -19,7 +20,7 @@ export async function GET() {
     });
     return NextResponse.json({ success: true, data: blocks });
   } catch (error) {
-    console.error('List blocks error:', error);
+    logServerError('List blocks error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     ]);
     return NextResponse.json({ success: true, data: { blocked: true } }, { status: 201 });
   } catch (error) {
-    console.error('Block error:', error);
+    logServerError('Block error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

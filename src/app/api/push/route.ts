@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { pushEnabled } from '@/lib/push';
+import { logServerError } from '@/lib/error-log';
 
 // Subscribe this browser to alerts. Returns 503 when VAPID is not configured.
 export async function POST(request: NextRequest) {
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: { subscribed: true } }, { status: 201 });
   } catch (error) {
-    console.error('Subscribe error:', error);
+    logServerError('Subscribe error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -35,7 +36,7 @@ export async function DELETE(request: NextRequest) {
     await prisma.pushSubscription.deleteMany({ where: { endpoint, userId: auth.userId } });
     return NextResponse.json({ success: true, data: { subscribed: false } });
   } catch (error) {
-    console.error('Unsubscribe error:', error);
+    logServerError('Unsubscribe error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

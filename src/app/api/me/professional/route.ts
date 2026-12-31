@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { EMIRATES } from '@/lib/constants';
+import { logServerError } from '@/lib/error-log';
 
-export const HELP_TYPES = ['CV_REVIEW', 'MENTORING', 'CAREER_ADVICE'] as const;
+const HELP_TYPES = ['CV_REVIEW', 'MENTORING', 'CAREER_ADVICE'] as const;
 
 const schema = z.object({
   headline: z.string().trim().max(120).nullable().optional(),
@@ -87,7 +88,7 @@ export async function PUT(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: { listed, approvalStatus } });
   } catch (error) {
-    console.error('Professional update error:', error);
+    logServerError('Professional update error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

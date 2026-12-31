@@ -4,6 +4,7 @@ import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { RECOMMENDATION_MAX, RECOMMENDATION_MIN } from '@/lib/trust';
+import { logServerError } from '@/lib/error-log';
 
 // A written recommendation. It stays PENDING until the person recommended shows or hides it.
 export async function POST(request: NextRequest) {
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
     const rec = await prisma.recommendation.create({ data: { toUserId, fromUserId: auth.userId, body }, select: { id: true, status: true } });
     return NextResponse.json({ success: true, data: rec }, { status: 201 });
   } catch (error) {
-    console.error('Recommend error:', error);
+    logServerError('Recommend error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

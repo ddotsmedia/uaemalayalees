@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function GET(request: NextRequest) {
   try {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     if (!auth.ok) return auth.response;
     return getUserEngagement(auth.userId);
   } catch (error) {
-    console.error('Engagement error:', error);
+    logServerError('Engagement error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

@@ -6,6 +6,7 @@ import { requireUser } from '@/lib/api-auth';
 import { getViewerId } from '@/lib/session';
 import { relationshipFor } from '@/lib/relationship';
 import { redactProfile } from '@/lib/profile-view';
+import { logServerError } from '@/lib/error-log';
 
 export async function POST(request: NextRequest) {
   const auth = await requireUser();
@@ -64,7 +65,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Profile creation error:', error);
+    logServerError('Profile creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -103,7 +104,7 @@ export async function GET(request: NextRequest) {
       data: { ...redactProfile(profile, relationship), joinedAt: profile.user.createdAt },
     });
   } catch (error) {
-    console.error('Profile fetch error:', error);
+    logServerError('Profile fetch error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

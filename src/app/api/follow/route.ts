@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function POST(request: NextRequest) {
   const auth = await requireUser();
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Follow error:', error);
+    logServerError('Follow error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -98,7 +99,7 @@ export async function DELETE(request: NextRequest) {
       data: { deleted: follow.count },
     });
   } catch (error) {
-    console.error('Unfollow error:', error);
+    logServerError('Unfollow error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -151,7 +152,7 @@ export async function GET(request: NextRequest) {
       data: followers.filter(f => f.followerProfile !== null),
     });
   } catch (error) {
-    console.error('Fetch followers error:', error);
+    logServerError('Fetch followers error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

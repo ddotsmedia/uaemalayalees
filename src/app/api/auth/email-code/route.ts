@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { issueEmailCode, normalizeEmail } from '@/lib/email-code';
 import { sendEmail } from '@/lib/email';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { logServerError } from '@/lib/error-log';
 
 const GENERIC_RESPONSE = {
   success: true,
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(GENERIC_RESPONSE);
   } catch (error) {
-    console.error('Email code error:', error);
+    logServerError('Email code error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function PATCH(
   request: NextRequest,
@@ -63,7 +64,7 @@ export async function PATCH(
       data: updatedReview,
     });
   } catch (error) {
-    console.error('Review approval error:', error);
+    logServerError('Review approval error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

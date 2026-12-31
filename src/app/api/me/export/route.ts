@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Everything the platform holds about you, as one JSON file. Other people's private data is not included.
 export async function GET() {
@@ -77,7 +78,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Export error:', error);
+    logServerError('Export error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

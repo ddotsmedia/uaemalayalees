@@ -4,6 +4,8 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { accountAllows } from '@/lib/account-limits';
+import { logServerError } from '@/lib/error-log';
+import { blockedWordAction, BLOCKED_TEXT_MESSAGE } from '@/lib/blocked';
 
 const MAX_COMMENT_LENGTH = 300;
 
@@ -68,6 +70,10 @@ export async function POST(
       }
     }
 
+    const blockedAction = await blockedWordAction(content ?? '');
+
+    if (blockedAction) return NextResponse.json({ success: false, error: BLOCKED_TEXT_MESSAGE }, { status: 400 });
+
     const comment = await prisma.comment.create({
       data: {
         postId,
@@ -98,7 +104,7 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
-    console.error('Comment creation error:', error);
+    logServerError('Comment creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -173,7 +179,7 @@ export async function GET(
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    console.error('Fetch comments error:', error);
+    logServerError('Fetch comments error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

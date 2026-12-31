@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { EMIRATE_SLUGS } from '@/lib/community';
+import { logServerError } from '@/lib/error-log';
 
 // Public list. Filters: emirate, kind (EVENT | FESTIVAL), from (ISO date, default now).
 export async function GET(request: NextRequest) {
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: events });
   } catch (error) {
-    console.error('List events error:', error);
+    logServerError('List events error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: event }, { status: 201 });
   } catch (error) {
-    console.error('Create event error:', error);
+    logServerError('Create event error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

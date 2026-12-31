@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { LOCALES } from '@/lib/i18n';
 import { getViewerId } from '@/lib/session';
+import { logServerError } from '@/lib/error-log';
 
 const bodySchema = z.object({ locale: z.enum(LOCALES) });
 
@@ -20,7 +21,7 @@ export async function PUT(request: NextRequest) {
     await prisma.user.update({ where: { id: viewerId }, data: { locale: parsed.data.locale } });
     return NextResponse.json({ success: true, data: { locale: parsed.data.locale } });
   } catch (error) {
-    console.error('Locale save error:', error);
+    logServerError('Locale save error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

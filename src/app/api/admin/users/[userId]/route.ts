@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/api-auth';
 import { wouldRemoveLastAdmin } from '@/lib/admin-guards';
 import { audit } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 const patchSchema = z.object({
   active: z.boolean().optional(),
@@ -45,7 +46,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     await audit(auth.userId, 'update', 'user', userId, { ...data });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Admin update member error:', error);
+    logServerError('Admin update member error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -66,7 +67,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     await prisma.user.delete({ where: { id: userId } });
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
-    console.error('Admin delete member error:', error);
+    logServerError('Admin delete member error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { canManageGroup } from '@/lib/community-access';
 import { EMIRATE_SLUGS } from '@/lib/community';
+import { logServerError } from '@/lib/error-log';
 
 const updateSchema = z.object({
   name: z.string().trim().min(3).max(80).optional(),
@@ -35,7 +36,7 @@ export async function PATCH(
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Update group error:', error);
+    logServerError('Update group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -57,7 +58,7 @@ export async function DELETE(
     await prisma.group.delete({ where: { id: groupId } });
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
-    console.error('Delete group error:', error);
+    logServerError('Delete group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

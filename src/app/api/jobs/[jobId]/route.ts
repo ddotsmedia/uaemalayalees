@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { getViewerId } from '@/lib/session';
 import { jobUpdateSchema } from '@/lib/jobs';
+import { logServerError } from '@/lib/error-log';
 
 // Drafts are visible to their poster only. Open and closed jobs are visible to everyone.
 export async function GET(
@@ -36,7 +37,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Get job error:', error);
+    logServerError('Get job error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -65,7 +66,7 @@ export async function PATCH(
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Update job error:', error);
+    logServerError('Update job error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -85,7 +86,7 @@ export async function DELETE(
     await prisma.job.delete({ where: { id: jobId } });
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
-    console.error('Delete job error:', error);
+    logServerError('Delete job error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

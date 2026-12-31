@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminUser, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const MAX_POST_LENGTH = 500;
 const EDIT_WINDOW_MINUTES = 15;
@@ -84,7 +85,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, data: updatedPost });
   } catch (error) {
-    console.error('Post update error:', error);
+    logServerError('Post update error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -135,7 +136,7 @@ export async function DELETE(
       data: deletedPost,
     });
   } catch (error) {
-    console.error('Post delete error:', error);
+    logServerError('Post delete error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -193,7 +194,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: post });
   } catch (error) {
-    console.error('Fetch post error:', error);
+    logServerError('Fetch post error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

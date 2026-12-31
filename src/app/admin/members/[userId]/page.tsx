@@ -17,7 +17,8 @@ export default async function MemberDetail({ params }: { params: Promise<{ userI
     },
   });
   if (!user) notFound();
-  const [posts, reportsAgainst, reportsBy, notes, sanctions] = await Promise.all([
+  const [logins, posts, reportsAgainst, reportsBy, notes, sanctions] = await Promise.all([
+    prisma.loginEvent.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 30, select: { method: true, createdAt: true } }),
     prisma.post.findMany({ where: { authorId: userId }, orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, content: true, createdAt: true, deletedAt: true } }),
     prisma.report.findMany({ where: { targetPersonalProfileId: userId }, orderBy: { createdAt: 'desc' }, take: 20, select: { id: true, reason: true, status: true, createdAt: true } }),
     prisma.report.findMany({ where: { reporterId: userId }, orderBy: { createdAt: 'desc' }, take: 20, select: { id: true, reason: true, status: true, createdAt: true } }),
@@ -26,6 +27,7 @@ export default async function MemberDetail({ params }: { params: Promise<{ userI
   ]);
   const role = auth.role;
   const timeline = [
+    ...logins.map(l => ({ at: l.createdAt, text: `Signed in (${l.method === 'owner-link' ? 'owner link' : 'email code'})` })),
     ...posts.map(p => ({ at: p.createdAt, text: `Post${p.deletedAt ? ' (removed)' : ''}: ${p.content.slice(0, 80)}` })),
     ...reportsAgainst.map(r => ({ at: r.createdAt, text: `Reported for ${r.reason.replace(/_/g, ' ')} (${r.status})` })),
     ...sanctions.map(s => ({ at: s.createdAt, text: `${s.kind === 'WARN' ? 'Warning' : 'Suspension'}: ${s.reason.slice(0, 80)}` })),

@@ -28,6 +28,7 @@ const providers: NextAuthOptions['providers'] = [
         select: { id: true, email: true, active: true },
       });
       await liftExpiredSuspensions(user.id);
+      await prisma.loginEvent.create({ data: { userId: user.id, method: 'email-code' } }).catch(() => undefined);
       const current = await prisma.user.findUnique({ where: { id: user.id }, select: { active: true } });
       if (!current?.active) return null;
       return { id: user.id, email: user.email };

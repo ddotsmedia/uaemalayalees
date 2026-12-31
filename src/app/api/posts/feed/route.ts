@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { connectionIds } from '@/lib/network';
+import { logServerError } from '@/lib/error-log';
 
 // Feed of posts from me, people I follow and my connections.
 // sort=ranked (default): connections first, then recency and engagement. sort=latest: newest first.
@@ -72,7 +73,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    console.error('Feed fetch error:', error);
+    logServerError('Feed fetch error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

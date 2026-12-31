@@ -7,6 +7,8 @@ import { MESSAGE_RATE, isParticipant, otherParticipant, validateBody } from '@/l
 import { notifyNewMessage } from '@/lib/push';
 import { publishToUser } from '@/lib/realtime';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
+import { blockedWordAction, BLOCKED_TEXT_MESSAGE } from '@/lib/blocked';
 
 // Send a message in an existing conversation. Blocked pairs cannot send.
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +29,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const checked = validateBody(input?.body);
     if (!checked.ok) return NextResponse.json({ success: false, error: checked.error }, { status: 400 });
 
+    const blockedAction = await blockedWordAction(checked.body);
+    if (blockedAction) return NextResponse.json({ success: false, error: BLOCKED_TEXT_MESSAGE }, { status: 400 });
     const message = await prisma.$transaction(async tx => {
       const m = await tx.message.create({ data: { conversationId: id, senderId: auth.userId, body: checked.body }, select: { id: true, body: true, createdAt: true } });
       await tx.conversation.update({ where: { id }, data: { lastMessageAt: m.createdAt } });
@@ -36,7 +40,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     publishToUser(otherId, { type: 'message', conversationId: id });
     return NextResponse.json({ success: true, data: { id: message.id, mine: true, body: message.body, createdAt: message.createdAt } }, { status: 201 });
   } catch (error) {
-    console.error('Send message error:', error);
+    logServerError('Send message error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function GET(request: NextRequest) {
   const auth = await requireUser();
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest) {
       data: filtered,
     });
   } catch (error) {
-    console.error('Suggestions error:', error);
+    logServerError('Suggestions error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

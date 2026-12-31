@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { logServerError } from '@/lib/error-log';
 
 // Endorse one skill on someone's profile. One endorsement per person per skill.
 export async function POST(request: NextRequest) {
@@ -25,7 +26,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: { endorsed: true } }, { status: 201 });
   } catch (error) {
-    console.error('Endorse error:', error);
+    logServerError('Endorse error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -40,7 +41,7 @@ export async function DELETE(request: NextRequest) {
     await prisma.endorsement.deleteMany({ where: { skillId, fromUserId: auth.userId } });
     return NextResponse.json({ success: true, data: { endorsed: false } });
   } catch (error) {
-    console.error('Remove endorsement error:', error);
+    logServerError('Remove endorsement error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

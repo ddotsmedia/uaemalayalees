@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { THREAD_LIMIT, isParticipant, otherParticipant } from '@/lib/messages';
+import { logServerError } from '@/lib/error-log';
 
 // Only the two people in a conversation can read it. Opening it marks the other person's messages as read.
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -34,7 +35,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       },
     });
   } catch (error) {
-    console.error('Get conversation error:', error);
+    logServerError('Get conversation error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

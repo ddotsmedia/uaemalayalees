@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { canManageEvent } from '@/lib/community-access';
 import { EMIRATE_SLUGS } from '@/lib/community';
+import { logServerError } from '@/lib/error-log';
 
 const updateSchema = z.object({
   title: z.string().trim().min(3).max(120).optional(),
@@ -48,7 +49,7 @@ export async function PATCH(
     });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Update event error:', error);
+    logServerError('Update event error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -68,7 +69,7 @@ export async function DELETE(
     await prisma.event.delete({ where: { id: eventId } });
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
-    console.error('Delete event error:', error);
+    logServerError('Delete event error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

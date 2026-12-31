@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { getCv } from '@/lib/cv-storage';
+import { logServerError } from '@/lib/error-log';
 
 // The CV sent with an application: the job's poster and admins only.
 export async function GET(
@@ -34,7 +35,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Application CV error:', error);
+    logServerError('Application CV error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

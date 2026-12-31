@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const rsvpSchema = z.object({ status: z.enum(['GOING', 'INTERESTED']) });
 
@@ -31,7 +32,7 @@ export async function POST(
     });
     return NextResponse.json({ success: true, data: rsvp });
   } catch (error) {
-    console.error('RSVP error:', error);
+    logServerError('RSVP error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -48,7 +49,7 @@ export async function DELETE(
     await prisma.rsvp.deleteMany({ where: { eventId, userId: auth.userId } });
     return NextResponse.json({ success: true, data: { status: null } });
   } catch (error) {
-    console.error('Remove RSVP error:', error);
+    logServerError('Remove RSVP error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

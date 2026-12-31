@@ -7,6 +7,8 @@ import { MESSAGE_RATE, otherParticipant, pairIds, validateBody } from '@/lib/mes
 import { notifyNewMessage } from '@/lib/push';
 import { publishToUser } from '@/lib/realtime';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
+import { blockedWordAction, BLOCKED_TEXT_MESSAGE } from '@/lib/blocked';
 
 // Your conversations, newest first. Only people you are talking to appear here.
 export async function GET() {
@@ -38,7 +40,7 @@ export async function GET() {
     }));
     return NextResponse.json({ success: true, data });
   } catch (error) {
-    console.error('List conversations error:', error);
+    logServerError('List conversations error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -63,6 +65,8 @@ export async function POST(request: NextRequest) {
     if (!target?.personalProfile) return NextResponse.json({ success: false, error: 'Member not found' }, { status: 404 });
     if (await isBlockedEitherWay(auth.userId, userId)) return NextResponse.json({ success: false, error: 'You cannot message this member' }, { status: 403 });
 
+    const blockedAction = await blockedWordAction(checked.body);
+    if (blockedAction) return NextResponse.json({ success: false, error: BLOCKED_TEXT_MESSAGE }, { status: 400 });
     const pair = pairIds(auth.userId, userId);
     const conv = await prisma.$transaction(async tx => {
       const existing = await tx.conversation.findUnique({ where: { userAId_userBId: pair }, select: { id: true } });
@@ -75,7 +79,7 @@ export async function POST(request: NextRequest) {
     publishToUser(userId, { type: 'message', conversationId: conv.id });
     return NextResponse.json({ success: true, data: { id: conv.id } }, { status: 201 });
   } catch (error) {
-    console.error('Start conversation error:', error);
+    logServerError('Start conversation error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

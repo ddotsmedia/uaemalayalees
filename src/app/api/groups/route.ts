@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { generateSlug } from '@/lib/utils';
 import { EMIRATE_SLUGS } from '@/lib/community';
+import { logServerError } from '@/lib/error-log';
 
 // Public list of groups, optionally filtered by emirate.
 export async function GET(request: NextRequest) {
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: groups });
   } catch (error) {
-    console.error('List groups error:', error);
+    logServerError('List groups error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -60,7 +61,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: group }, { status: 201 });
   } catch (error) {
-    console.error('Create group error:', error);
+    logServerError('Create group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

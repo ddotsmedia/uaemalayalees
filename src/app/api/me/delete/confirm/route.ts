@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { checkDeleteCode } from '@/lib/delete-code';
 import { deleteCv } from '@/lib/cv-storage';
+import { logServerError } from '@/lib/error-log';
 
 const bodySchema = z.object({ code: z.string().regex(/^\d{6}$/) });
 
@@ -42,7 +43,7 @@ export async function POST(request: NextRequest) {
     await prisma.user.delete({ where: { id: auth.userId } });
     return NextResponse.json({ success: true, data: { deleted: true } });
   } catch (error) {
-    console.error('Account delete error:', error);
+    logServerError('Account delete error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

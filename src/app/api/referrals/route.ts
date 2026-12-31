@@ -6,6 +6,7 @@ import { isBlockedEitherWay } from '@/lib/blocks';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { connectionIds } from '@/lib/network';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 const referralSchema = z.object({
   jobId: z.string().min(1),
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
     if (!row) return NextResponse.json({ success: false, error: 'You have already asked this person about this job' }, { status: 409 });
     return NextResponse.json({ success: true, data: row }, { status: 201 });
   } catch (error) {
-    console.error('Referral error:', error);
+    logServerError('Referral error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

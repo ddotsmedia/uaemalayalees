@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Admins set the date (YYYY-MM-DD) or clear it. Nothing is ever filled in automatically.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
@@ -22,7 +23,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     await prisma.auditLog.create({ data: { userId: auth.userId, action: 'update', resource: 'festival', resourceId: slug, changes: { date: date?.toISOString() ?? null } } });
     return NextResponse.json({ success: true, data: festival });
   } catch (error) {
-    console.error('Set festival date error:', error);
+    logServerError('Set festival date error:', error);
     return NextResponse.json({ success: false, error: 'Festival not found' }, { status: 404 });
   }
 }

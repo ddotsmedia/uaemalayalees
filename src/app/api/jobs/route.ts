@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { accountAllows } from '@/lib/account-limits';
 import { jobInputSchema, JOB_POST_NEW_ACCOUNT_PER_DAY, JOB_POST_PER_DAY } from '@/lib/jobs';
+import { logServerError } from '@/lib/error-log';
 
 const PUBLIC_JOB = {
   id: true,
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
       data: jobs.map(j => ({ ...j, posterVerified: !!j.poster.personalProfile?.verified, poster: undefined })),
     });
   } catch (error) {
-    console.error('List jobs error:', error);
+    logServerError('List jobs error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -58,7 +59,7 @@ export async function POST(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: job }, { status: 201 });
   } catch (error) {
-    console.error('Create job error:', error);
+    logServerError('Create job error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

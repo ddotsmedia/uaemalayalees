@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const MAX_REVIEW_LENGTH = 1000;
 const MIN_RATING = 1;
@@ -132,7 +133,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Review creation error:', error);
+    logServerError('Review creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -198,7 +199,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    console.error('Fetch reviews error:', error);
+    logServerError('Fetch reviews error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

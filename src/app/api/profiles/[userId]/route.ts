@@ -6,6 +6,7 @@ import { relationshipFor } from '@/lib/relationship';
 import { redactProfile } from '@/lib/profile-view';
 import { profileStrength } from '@/lib/profile-strength';
 import { VISIBILITY_LEVELS } from '@/lib/visibility';
+import { logServerError } from '@/lib/error-log';
 
 const visibility = z.enum(VISIBILITY_LEVELS);
 
@@ -93,7 +94,7 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: { ...view, strength } });
   } catch (error) {
-    console.error('Profile fetch error:', error);
+    logServerError('Profile fetch error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -170,7 +171,7 @@ export async function PATCH(
     }
     return NextResponse.json({ success: true, data: redactProfile(profile, 'self') });
   } catch (error) {
-    console.error('Profile update error:', error);
+    logServerError('Profile update error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Who viewed my profile in the last 30 days. Only members who have not opted out are ever recorded.
 export async function GET() {
@@ -19,7 +20,7 @@ export async function GET() {
       data: views.map(v => ({ day: v.day, name: v.viewer.personalProfile?.name ?? null, username: v.viewer.personalProfile?.username ?? null, headline: v.viewer.personalProfile?.headline ?? null })),
     });
   } catch (error) {
-    console.error('Profile views error:', error);
+    logServerError('Profile views error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

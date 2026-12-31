@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // The person recommended shows or hides it. The author can withdraw it while it is still PENDING.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -18,7 +19,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const updated = await prisma.recommendation.update({ where: { id }, data: { status: input.status }, select: { id: true, status: true } });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Decide recommendation error:', error);
+    logServerError('Decide recommendation error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -35,7 +36,7 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
     await prisma.recommendation.delete({ where: { id } });
     return NextResponse.json({ success: true, data: { withdrawn: true } });
   } catch (error) {
-    console.error('Withdraw recommendation error:', error);
+    logServerError('Withdraw recommendation error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

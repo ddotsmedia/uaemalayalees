@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminUser, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const MAX_COMMENT_LENGTH = 300;
 const EDIT_WINDOW_MINUTES = 15;
@@ -80,7 +81,7 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, data: updatedComment });
   } catch (error) {
-    console.error('Comment update error:', error);
+    logServerError('Comment update error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -128,7 +129,7 @@ export async function DELETE(
       data: deletedComment,
     });
   } catch (error) {
-    console.error('Comment delete error:', error);
+    logServerError('Comment delete error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

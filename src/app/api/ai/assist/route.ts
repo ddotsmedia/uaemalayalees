@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireUser } from '@/lib/api-auth';
 import { AI_DAILY_LIMIT, aiEnabled, draft, withinDailyLimit } from '@/lib/ai';
+import { logServerError } from '@/lib/error-log';
 
 const schema = z.object({
   kind: z.enum(['profile', 'translate', 'intro']),
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     const text = await draft(parsed.data.kind, parsed.data.text);
     return NextResponse.json({ success: true, data: { text } });
   } catch (error) {
-    console.error('AI assist error:', error);
+    logServerError('AI assist error:', error);
     return NextResponse.json({ success: false, error: 'The writing helper is unavailable right now' }, { status: 503 });
   }
 }

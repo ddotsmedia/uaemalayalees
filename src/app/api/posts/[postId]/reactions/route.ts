@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { notifyPostLike } from '@/lib/notifications';
 import { rateLimitRequest } from '@/lib/rate-limit';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 'fire', 'rocket'];
 
@@ -91,7 +92,7 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
-    console.error('Reaction creation error:', error);
+    logServerError('Reaction creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -151,7 +152,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Fetch reactions error:', error);
+    logServerError('Fetch reactions error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

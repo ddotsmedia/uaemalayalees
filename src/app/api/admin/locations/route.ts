@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 
 export async function GET() {
@@ -17,7 +18,7 @@ export async function GET() {
       data: locations,
     });
   } catch (error) {
-    console.error('Fetch locations error:', error);
+    logServerError('Fetch locations error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Create location error:', error);
+    logServerError('Create location error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // The person asked accepts or declines the referral request.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const updated = await prisma.referralRequest.update({ where: { id }, data: { status: input.status }, select: { id: true, status: true } });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Referral decision error:', error);
+    logServerError('Referral decision error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

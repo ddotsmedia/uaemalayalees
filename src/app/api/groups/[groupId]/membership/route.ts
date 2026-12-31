@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function POST(
   _request: NextRequest,
@@ -25,7 +26,7 @@ export async function POST(
     await prisma.membership.create({ data: { groupId, userId: auth.userId, role: 'MEMBER', status: group.joinApproval ? 'PENDING' : 'ACTIVE' } });
     return NextResponse.json({ success: true, data: { joined: !group.joinApproval, pending: group.joinApproval } }, { status: 201 });
   } catch (error) {
-    console.error('Join group error:', error);
+    logServerError('Join group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -62,7 +63,7 @@ export async function DELETE(
     await prisma.membership.delete({ where: { id: mine.id } });
     return NextResponse.json({ success: true, data: { joined: false } });
   } catch (error) {
-    console.error('Leave group error:', error);
+    logServerError('Leave group error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

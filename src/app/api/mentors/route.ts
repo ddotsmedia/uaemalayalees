@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Active mentors, optionally filtered by topic. Members only.
 export async function GET(request: NextRequest) {
@@ -40,7 +41,7 @@ export async function PUT(request: NextRequest) {
     });
     return NextResponse.json({ success: true, data: row });
   } catch (error) {
-    console.error('Mentor profile error:', error);
+    logServerError('Mentor profile error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

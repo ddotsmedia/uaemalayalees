@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { canManageBusiness } from '@/lib/business-access';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function GET(request: NextRequest) {
   const auth = await requireUser();
@@ -21,7 +22,7 @@ export async function GET(request: NextRequest) {
     }
     return getUserAnalytics(userId, days);
   } catch (error) {
-    console.error('Analytics fetch error:', error);
+    logServerError('Analytics fetch error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -218,7 +219,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Analytics creation error:', error);
+    logServerError('Analytics creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

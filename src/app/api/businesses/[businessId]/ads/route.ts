@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { canManageBusiness } from '@/lib/business-access';
+import { logServerError } from '@/lib/error-log';
 
 const AD_TYPES = ['sponsored_post', 'featured_placement'];
 
@@ -96,7 +97,7 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
-    console.error('Ad creation error:', error);
+    logServerError('Ad creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -141,7 +142,7 @@ export async function GET(
       })),
     });
   } catch (error) {
-    console.error('Fetch ads error:', error);
+    logServerError('Fetch ads error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

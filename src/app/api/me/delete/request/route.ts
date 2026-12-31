@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { forbidden, isAdminUser, requireUser } from '@/lib/api-auth';
 import { issueDeleteCode } from '@/lib/delete-code';
 import { sendEmail } from '@/lib/email';
+import { logServerError } from '@/lib/error-log';
 
 // Emails a confirmation code. The response is the same whether or not the code was sent (rate limit).
 export async function POST() {
@@ -28,7 +29,7 @@ export async function POST() {
     }
     return NextResponse.json({ success: true, message: 'If we can send the code, it is on its way to your email.' });
   } catch (error) {
-    console.error('Delete request error:', error);
+    logServerError('Delete request error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

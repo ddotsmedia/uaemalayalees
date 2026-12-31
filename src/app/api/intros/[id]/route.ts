@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Only the mutual connection (via) can forward or decline an introduction.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +18,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     const updated = await prisma.introRequest.update({ where: { id }, data: { status: input.action === 'forward' ? 'FORWARDED' : 'DECLINED' }, select: { id: true, status: true } });
     return NextResponse.json({ success: true, data: updated });
   } catch (error) {
-    console.error('Intro decision error:', error);
+    logServerError('Intro decision error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

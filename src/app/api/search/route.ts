@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { logServerError } from '@/lib/error-log';
 
 interface SearchQuery {
   q?: string;
@@ -131,7 +132,7 @@ export async function GET(request: NextRequest) {
       data: results,
     });
   } catch (error) {
-    console.error('Search error:', error);
+    logServerError('Search error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

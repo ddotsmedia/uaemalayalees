@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 // Checks that the notification exists and belongs to the signed-in user.
 async function ownedNotification(notificationId: string, userId: string) {
@@ -37,7 +38,7 @@ export async function PATCH(
     });
     return NextResponse.json({ success: true, data: notification });
   } catch (error) {
-    console.error('Notification update error:', error);
+    logServerError('Notification update error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -57,7 +58,7 @@ export async function DELETE(
     await prisma.notification.delete({ where: { id: notificationId } });
     return NextResponse.json({ success: true, message: 'Notification deleted' });
   } catch (error) {
-    console.error('Notification delete error:', error);
+    logServerError('Notification delete error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

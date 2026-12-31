@@ -6,6 +6,7 @@ import { relationshipFor } from '@/lib/relationship';
 import { canView } from '@/lib/visibility';
 import { CV_MAX_BYTES, deleteCv, getCv, looksLikePdf, putCv, storageBackend } from '@/lib/cv-storage';
 import { rateLimitRequest } from '@/lib/rate-limit';
+import { logServerError } from '@/lib/error-log';
 
 // Keep letters, digits, dot, dash, underscore and space only. Max 120 characters.
 function cleanFileName(name: string): string {
@@ -59,7 +60,7 @@ export async function POST(
     });
     return NextResponse.json({ success: true, data: { fileName } }, { status: 201 });
   } catch (error) {
-    console.error('CV upload error:', error);
+    logServerError('CV upload error:', error);
     return NextResponse.json({ success: false, error: 'Could not save the CV' }, { status: 500 });
   }
 }
@@ -95,7 +96,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('CV download error:', error);
+    logServerError('CV download error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -116,7 +117,7 @@ export async function DELETE(
     await prisma.personalProfile.update({ where: { userId }, data: { cvKey: null, cvFileName: null } });
     return NextResponse.json({ success: true, data: { removed: true } });
   } catch (error) {
-    console.error('CV delete error:', error);
+    logServerError('CV delete error:', error);
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }

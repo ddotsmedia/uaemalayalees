@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 const VALID_REACTION_TYPES = ['like', 'heart', 'laugh', 'thinking', 'clapping', 'fire', 'rocket'];
 
@@ -80,7 +81,7 @@ export async function POST(
       { status: 201 }
     );
   } catch (error) {
-    console.error('Comment reaction error:', error);
+    logServerError('Comment reaction error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -135,7 +136,7 @@ export async function GET(
       },
     });
   } catch (error) {
-    console.error('Fetch comment reactions error:', error);
+    logServerError('Fetch comment reactions error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

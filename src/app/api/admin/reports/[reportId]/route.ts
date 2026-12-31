@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireModerator } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 
 export async function PATCH(
@@ -77,7 +78,7 @@ export async function PATCH(
       data: updatedReport,
     });
   } catch (error) {
-    console.error('Update report error:', error);
+    logServerError('Update report error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

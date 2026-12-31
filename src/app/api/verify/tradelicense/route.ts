@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin, requireUser } from '@/lib/api-auth';
+import { logServerError } from '@/lib/error-log';
 
 export async function POST(request: NextRequest) {
   const auth = await requireUser();
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Trade license submission error:', error);
+    logServerError('Trade license submission error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -99,7 +100,7 @@ export async function PATCH(request: NextRequest) {
       data: verification,
     });
   } catch (error) {
-    console.error('Verification approval error:', error);
+    logServerError('Verification approval error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }

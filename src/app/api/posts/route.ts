@@ -4,6 +4,7 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { requireUser } from '@/lib/api-auth';
 import { accountAllows } from '@/lib/account-limits';
 import { featureOn } from '@/lib/admin';
+import { logServerError } from '@/lib/error-log';
 
 const MAX_POST_LENGTH = 500;
 
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Post creation error:', error);
+    logServerError('Post creation error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
@@ -169,7 +170,7 @@ export async function GET(request: NextRequest) {
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   } catch (error) {
-    console.error('Fetch posts error:', error);
+    logServerError('Fetch posts error:', error);
     return NextResponse.json(
       { success: false, error: 'Internal server error' },
       { status: 500 }
