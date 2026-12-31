@@ -61,11 +61,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Blocked words: REJECT refuses the post; HOLD sends it to the review queue instead of publishing it.
+    const blocked = await prisma.blockedTerm.findMany({ select: { term: true, action: true }, take: 500 });
+    const lowered = content.toLowerCase();
+    const hit = blocked.find(b => lowered.includes(b.term));
+    if (hit?.action === 'REJECT') return NextResponse.json({ success: false, error: 'This post contains a word that is not allowed' }, { status: 400 });
+    const held = !!hit;
+
     const post = await prisma.post.create({
       data: {
         authorId: auth.userId,
         content,
         media: media || null,
+        held,
         ...(groupId ? { groupId } : {}),
         ...(pollOptions.length ? { poll: { create: { closesAt: new Date(Date.now() + pollDays * 86400000), options: { create: pollOptions.map((text, i) => ({ text, position: i })) } } } } : {}),
       },

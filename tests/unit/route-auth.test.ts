@@ -44,16 +44,19 @@ const PUBLIC_GET = new Set([
   'events', // public event and festival listing
   'jobs', // open job listing only (drafts and closed jobs are filtered)
   'jobs/[jobId]', // job detail: drafts are visible to the poster only, enforced in the route
+  'feedback', // public contact form; the message goes to the staff inbox
+  'invite/[code]', // invite link: validates the code and sends the visitor to sign in
   'events/[eventId]/ics', // calendar file for an event; public
 ]);
 
 // Writes that need no session because they are not tied to a person.
 const PUBLIC_WRITE = new Set([
+  'feedback', // public contact form
   'auth/email-code', // sends a code; identical response for all emails
   'posts/[postId]/views', // anonymous views are counted; viewer comes from the session only
 ]);
 
-const SESSION_CHECK = /requireUser\(|requireAdmin\(|requireModerator\(|getViewerId\(/;
+const SESSION_CHECK = /requireUser\(|requireAdmin\(|requireModerator\(|requirePermission\(|getViewerId\(/;
 
 describe('API route authorisation', () => {
   const files = routeFiles(API_DIR);
@@ -83,7 +86,7 @@ describe('API route authorisation', () => {
   it('admin routes use the admin guard, never the user guard', () => {
     for (const file of files.filter(f => rel(f).startsWith('admin/'))) {
       for (const h of handlers(readFileSync(file, 'utf8'))) {
-        expect(h.body, `${rel(file)} ${h.method}`).toMatch(/requireAdmin\(|requireModerator\(/);
+        expect(h.body, `${rel(file)} ${h.method}`).toMatch(/requireAdmin\(|requireModerator\(|requirePermission\(/);
       }
     }
   });

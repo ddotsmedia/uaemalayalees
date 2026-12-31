@@ -55,6 +55,7 @@ export default async function RootLayout({
             <span>{t(locale, 'footer.tagline')}</span>
             <nav aria-label="Legal" className="flex flex-wrap gap-4">
               <a href="/privacy" className="hover:text-primary">Privacy</a>
+              <a href="/contact" className="hover:text-primary">Contact</a>
               <a href="/terms" className="hover:text-primary">Terms</a>
               <a href="/guidelines" className="hover:text-primary">Guidelines</a>
               <a href="/settings/account" className="hover:text-primary">{t(locale, 'account.title')}</a>

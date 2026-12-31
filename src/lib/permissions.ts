@@ -14,6 +14,11 @@ const ADMIN: Permission[] = [
   'content:remove', 'content:official', 'content:pages', 'content:rules', 'feedback', 'export', 'settings', 'audit', 'system',
 ];
 
+// The permissions a role holds, for display on the settings page.
+export function permissionsOf(role: 'ADMIN' | 'MODERATOR'): Permission[] {
+  return role === 'ADMIN' ? [...ADMIN] : [...MODERATOR];
+}
+
 export function roleAllows(role: string | null | undefined, permission: Permission): boolean {
   if (role === 'ADMIN') return ADMIN.includes(permission);
   if (role === 'MODERATOR') return MODERATOR.includes(permission);

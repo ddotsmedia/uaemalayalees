@@ -7,6 +7,7 @@ import { formatWhen } from '@/lib/format-date';
 import { Card, EmptyState } from '@/components/ui';
 
 export default async function Home() {
+  const heroRow = await prisma.pageContent.findUnique({ where: { key: 'home-hero' }, select: { titleEn: true, titleMl: true, bodyEn: true, bodyMl: true } }).catch(() => null);
   const locale = await getRequestLocale();
   const [jobs, events] = await Promise.all([
     prisma.job.findMany({
@@ -34,8 +35,8 @@ export default async function Home() {
     <main className="space-y-10 pb-10">
       <section className="bg-deep text-white">
         <div className="container-content py-14 md:py-20">
-          <h1 className="max-w-2xl text-3xl font-bold leading-tight md:text-5xl">{t(locale, 'home.heroTitle')}</h1>
-          <p className="mt-4 max-w-xl text-lg opacity-90">{t(locale, 'home.heroLead')}</p>
+          <h1 className="max-w-2xl text-3xl font-bold leading-tight md:text-5xl">{locale === 'ml' && heroRow?.titleMl ? heroRow.titleMl : heroRow?.titleEn ?? t(locale, 'home.heroTitle')}</h1>
+          <p className="mt-4 max-w-xl text-lg opacity-90">{locale === 'ml' && heroRow?.bodyMl ? heroRow.bodyMl : heroRow?.bodyEn ?? t(locale, 'home.heroLead')}</p>
           <div className="mt-8">
             <Link href="/auth/signin" className="btn-accent min-h-[44px] px-6 py-3 text-base">{t(locale, 'home.join')}</Link>
           </div>
