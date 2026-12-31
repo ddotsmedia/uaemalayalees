@@ -60,6 +60,7 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  loginEvents          LoginEvent[]
   sessionsRevokedAt    DateTime?
   adminNotesAbout      AdminNote[]   @relation("NoteSubject")
   adminNotesWritten    AdminNote[]   @relation("NoteAuthor")
@@ -171,6 +172,13 @@ model Session {
 // ============================================================================
 
 model PersonalProfile {
+  yearsExperience      Int?
+  hiring               Boolean          @default(false)
+  helpTypes            String[]         @default([])   // CV_REVIEW | MENTORING | CAREER_ADVICE
+  listed               Boolean          @default(false)
+  approvalStatus       ProfileApproval  @default(NONE)
+  approvalNote         String?
+  approvalUpdatedAt    DateTime?
   id              String   @id @default(cuid())
   userId          String   @unique
   username        String   @unique
@@ -1388,4 +1396,22 @@ model Feedback {
   updatedAt       DateTime @updatedAt
 
   @@index([status, createdAt])
+}
+
+enum ProfileApproval {
+  NONE
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// One row per successful sign-in. Method only; no IP address is stored.
+model LoginEvent {
+  id              String   @id @default(cuid())
+  userId          String
+  method          String   // email-code | owner-link
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
