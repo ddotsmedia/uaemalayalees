@@ -1,7 +1,8 @@
 import { prisma } from '@/lib/db';
 import { EMIRATES } from '@/lib/constants';
 
-export type SearchParams = { q?: string; emirate?: string; district?: string; skill?: string; college?: string; industry?: string };
+export type SearchParams = { q?: string; emirate?: string; district?: string; skill?: string; college?: string; industry?: string; area?: string; helpType?: string };
+const HELP = ['CV_REVIEW', 'MENTORING', 'CAREER_ADVICE'];
 
 export function cleanParams(raw: Record<string, string | string[] | undefined>): SearchParams {
   const one = (k: string) => { const v = raw[k]; const s = Array.isArray(v) ? v[0] : v; return s?.trim().slice(0, 80) || undefined; };
@@ -9,7 +10,8 @@ export function cleanParams(raw: Record<string, string | string[] | undefined>):
   return {
     q: one('q'),
     emirate: emirate && EMIRATES.some(e => e.slug === emirate) ? emirate : undefined,
-    district: one('district'), skill: one('skill'), college: one('college'), industry: one('industry'),
+    district: one('district'), skill: one('skill'), college: one('college'), industry: one('industry'), area: one('area'),
+    helpType: one('helpType') && HELP.includes(one('helpType')!) ? one('helpType') : undefined,
   };
 }
 
@@ -32,6 +34,8 @@ export async function searchPeople(p: SearchParams) {
   if (p.emirate) where.emirate = p.emirate;
   if (p.district) where.nativePlace = { equals: p.district, mode: 'insensitive' };
   if (p.industry) where.industry = { contains: p.industry, mode: 'insensitive' };
+  if (p.area) where.area = { contains: p.area, mode: 'insensitive' };
+  if (p.helpType) where.helpTypes = { has: p.helpType };
   if (p.skill) where.skills = { some: { name: { contains: p.skill, mode: 'insensitive' } } };
   if (p.college) where.educations = { some: { school: { contains: p.college, mode: 'insensitive' } } };
   const rows = await prisma.personalProfile.findMany({

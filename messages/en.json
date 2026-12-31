@@ -106,7 +106,8 @@
     "signInToConnect": "Sign in to connect",
     "downloadCv": "Download CV",
     "strength": "Profile strength",
-    "cvPrivate": "CV is private"
+    "cvPrivate": "CV is private",
+    "professional": "Professional profile"
   },
   "community": {
     "emirate": "Emirate",
@@ -387,7 +388,9 @@
       "post_commented": "commented on your post",
       "reply_to_comment": "replied to your comment",
       "user_followed": "started following you",
-      "profile_viewed": "viewed your profile"
+      "profile_viewed": "viewed your profile",
+      "profile_approved": "approved your professional profile",
+      "profile_rejected": "did not approve your professional profile. Check the reason in your professional settings."
     },
     "other": "You have a new update",
     "festivalSoon": "is coming up on",
@@ -538,7 +541,27 @@
     "degree1": "1st degree",
     "degree2": "2nd degree",
     "degree3": "3rd degree",
-    "mutual": "{count} mutual"
+    "mutual": "{count} mutual",
+    "heroTitle": "Professional network",
+    "heroLead": "Find Malayalee professionals across the Emirates by skill or job title.",
+    "searchLabel": "Search by skill or job title",
+    "searchPlaceholder": "Search by skill or job title",
+    "search": "Search",
+    "allEmirates": "All emirates",
+    "area": "Area",
+    "helpFilter": "Can help with",
+    "helpCv": "CV review",
+    "helpMentoring": "Mentoring",
+    "helpCareer": "Career advice",
+    "anyHelp": "Any",
+    "applyFilters": "Apply filters",
+    "filters": "Filters",
+    "findPeople": "Find people",
+    "myConnections": "My connections",
+    "noResults": "No members match. Try another search.",
+    "createBannerTitle": "Share your skills",
+    "createBannerText": "Create or update your professional profile so members can find you once it is approved.",
+    "createProfile": "Create profile"
   },
   "search": {
     "title": "Search",
