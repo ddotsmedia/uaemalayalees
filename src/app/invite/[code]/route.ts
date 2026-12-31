@@ -14,4 +14,3 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 export const dynamic = 'force-dynamic';
-export const _unused = NextResponse;
