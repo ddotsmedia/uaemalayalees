@@ -12,7 +12,7 @@ const getSitemapRows = unstable_cache(
   async () =>
     Promise.all([
       prisma.personalProfile.findMany({
-        where: { active: true },
+        where: { active: true, listed: true, approvalStatus: 'APPROVED' },
         select: { username: true, updatedAt: true },
         take: 10000,
       }),
