@@ -27,7 +27,7 @@ export async function searchPeople(p: SearchParams) {
     ids = rows.map(r => r.userId);
     if (ids.length === 0) return [];
   }
-  const where: Record<string, unknown> = { active: true };
+  const where: Record<string, unknown> = { active: true, listed: true, approvalStatus: 'APPROVED' };
   if (ids) where.userId = { in: ids };
   if (p.emirate) where.emirate = p.emirate;
   if (p.district) where.nativePlace = { equals: p.district, mode: 'insensitive' };

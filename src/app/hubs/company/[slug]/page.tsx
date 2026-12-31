@@ -17,7 +17,7 @@ export default async function CompanyHub({ params }: { params: Promise<{ slug: s
   const company = companies.map(c => c.company).find(n => slugify(n) === slug);
   if (!company) notFound();
   const members = await prisma.personalProfile.findMany({
-    where: { active: true, experiences: { some: { company } } },
+    where: { active: true, listed: true, approvalStatus: 'APPROVED', experiences: { some: { company } } },
     orderBy: { name: 'asc' }, take: 200,
     select: { name: true, username: true, headline: true, emirate: true },
   });

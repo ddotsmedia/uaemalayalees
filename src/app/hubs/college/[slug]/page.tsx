@@ -16,7 +16,7 @@ export default async function CollegeHub({ params }: { params: Promise<{ slug: s
   const school = schools.map(s => s.school).find(n => slugify(n) === slug);
   if (!school) notFound();
   const members = await prisma.personalProfile.findMany({
-    where: { active: true, educations: { some: { school } } },
+    where: { active: true, listed: true, approvalStatus: 'APPROVED', educations: { some: { school } } },
     orderBy: { name: 'asc' }, take: 200,
     select: { name: true, username: true, headline: true, emirate: true },
   });

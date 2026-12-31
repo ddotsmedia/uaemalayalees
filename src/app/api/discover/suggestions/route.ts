@@ -66,6 +66,8 @@ export async function GET(request: NextRequest) {
     const suggestions = await prisma.personalProfile.findMany({
       where: {
         active: true,
+        listed: true,
+        approvalStatus: 'APPROVED',
         verified: true,
         userId: { not: userId },
         OR: [

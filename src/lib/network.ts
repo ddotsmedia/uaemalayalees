@@ -87,7 +87,7 @@ export async function suggestPeople(viewerId: string, limit = 12) {
 
   const [rows, mine, blocks] = await Promise.all([
     prisma.personalProfile.findMany({
-      where: { active: true, userId: { not: viewerId }, OR: or },
+      where: { active: true, listed: true, approvalStatus: 'APPROVED', userId: { not: viewerId }, OR: or },
       take: 200,
       select: {
         userId: true, name: true, username: true, headline: true, emirate: true, nativePlace: true,

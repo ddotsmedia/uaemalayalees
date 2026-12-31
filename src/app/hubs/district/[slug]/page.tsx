@@ -16,7 +16,7 @@ export default async function DistrictHub({ params }: { params: Promise<{ slug: 
   const district = names.map(n => n.nativePlace!).find(n => slugify(n) === slug);
   if (!district) notFound();
   const members = await prisma.personalProfile.findMany({
-    where: { active: true, nativePlace: district, homeDistrictVisibility: { not: 'ONLY_ME' } },
+    where: { active: true, listed: true, approvalStatus: 'APPROVED', nativePlace: district, homeDistrictVisibility: { not: 'ONLY_ME' } },
     orderBy: { name: 'asc' }, take: 200,
     select: { name: true, username: true, headline: true, emirate: true },
   });
