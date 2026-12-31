@@ -60,6 +60,11 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  sessionsRevokedAt    DateTime?
+  adminNotesAbout      AdminNote[]   @relation("NoteSubject")
+  adminNotesWritten    AdminNote[]   @relation("NoteAuthor")
+  sanctions            UserSanction[] @relation("SanctionSubject")
+  inviteUses           InviteUse[]
   companyFollows       CompanyFollow[] @relation("CompanyFollows")
   companyUpdates       CompanyUpdate[] @relation("CompanyUpdates")
   id            String    @id @default(cuid())
@@ -471,6 +476,8 @@ model AuditLog {
 // ============================================================================
 
 model Post {
+  official        Boolean  @default(false)
+  held            Boolean  @default(false)
   id              String   @id @default(cuid())
   authorId        String
   content         String   @db.Text
@@ -799,6 +806,7 @@ enum EventKind {
 }
 
 model Group {
+  official        Boolean  @default(false)
   posts           Post[]
   id              String   @id @default(cuid())
   slug            String   @unique
@@ -834,6 +842,7 @@ model Membership {
 }
 
 model Event {
+  official        Boolean  @default(false)
   id              String    @id @default(cuid())
   title           String
   description     String?   @db.Text
@@ -881,6 +890,7 @@ enum JobStatus {
 }
 
 model Job {
+  official        Boolean  @default(false)
   referrals       ReferralRequest[]
   id              String    @id @default(cuid())
   title           String
@@ -1283,4 +1293,99 @@ model CompanyUpdate {
   author          User     @relation("CompanyUpdates", fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([company, createdAt])
+}
+
+// ============================================================================
+// ADMIN: member notes and sanctions, invite links, page content, moderation rules, feedback
+// ============================================================================
+
+model AdminNote {
+  id              String   @id @default(cuid())
+  userId          String
+  authorId        String
+  body            String   @db.Text
+  createdAt       DateTime @default(now())
+  subject         User     @relation("NoteSubject", fields: [userId], references: [id], onDelete: Cascade)
+  author          User     @relation("NoteAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model UserSanction {
+  id              String    @id @default(cuid())
+  userId          String
+  kind            String    // WARN | SUSPEND
+  reason          String    @db.Text
+  endsAt          DateTime? // null for a warning or an open-ended suspension
+  createdById     String
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+  subject         User      @relation("SanctionSubject", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model InviteLink {
+  id              String      @id @default(cuid())
+  code            String      @unique
+  createdById     String
+  maxUses         Int
+  uses            Int         @default(0)
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  createdAt       DateTime    @default(now())
+  joins           InviteUse[]
+}
+
+model InviteUse {
+  id              String     @id @default(cuid())
+  inviteId        String
+  userId          String
+  createdAt       DateTime   @default(now())
+  invite          InviteLink @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+  user            User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([inviteId, userId])
+}
+
+model PageContent {
+  key             String   @id // home-hero | privacy | terms | guidelines
+  titleEn         String
+  bodyEn          String   @db.Text
+  titleMl         String?
+  bodyMl          String?  @db.Text
+  updatedBy       String?
+  updatedAt       DateTime @updatedAt
+}
+
+model PageRevision {
+  id              String   @id @default(cuid())
+  pageKey         String
+  titleEn         String
+  bodyEn          String   @db.Text
+  createdBy       String
+  createdAt       DateTime @default(now())
+
+  @@index([pageKey, createdAt])
+}
+
+model BlockedTerm {
+  id              String   @id @default(cuid())
+  term            String   @unique
+  action          String   @default("HOLD") // HOLD (auto-hold for review) | REJECT
+  createdById     String
+  createdAt       DateTime @default(now())
+}
+
+model Feedback {
+  id              String   @id @default(cuid())
+  name            String?
+  email           String?
+  message         String   @db.Text
+  status          String   @default("NEW") // NEW | READ | DONE
+  internalNote    String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
