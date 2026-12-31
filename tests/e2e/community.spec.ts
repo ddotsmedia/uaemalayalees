@@ -162,15 +162,13 @@ test('events: admin adds a festival, members RSVP, members cannot add festivals'
 
 test('Malayalam: onboarding and events use the Malayalam labels', async ({ browser }, info) => {
   const c = await session(browser, info.project.use.viewport!);
-  await signIn(c.page, EMAIL.c);
+  // A new account: members who already have a profile are redirected away from onboarding
+  await signIn(c.page, `ml-${info.project.name}-${Date.now()}@example.com`);
   await c.page.context().addCookies([{ name: 'uam_locale', value: 'ml', url: 'http://localhost' }]);
   await c.page.goto('/events');
   await expect(c.page.locator('html')).toHaveAttribute('lang', 'ml');
   await expect(c.page.getByRole('heading', { name: 'പരിപാടികൾ' })).toBeVisible();
   await c.page.goto('/onboarding');
-  await expect(c.page.getByRole('heading', { name: 'നിങ്ങളുടെ പ്രൊഫൈൽ സജ്ജമാക്കുക' })).toBeVisible().catch(async () => {
-    // Already onboarded in an earlier run: the editor is shown instead
-    await expect(c.page.getByRole('heading', { name: 'പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യുക' })).toBeVisible();
-  });
+  await expect(c.page.getByRole('heading', { name: 'നിങ്ങളുടെ പ്രൊഫൈൽ സജ്ജമാക്കുക' })).toBeVisible();
   await c.context.close();
 });
