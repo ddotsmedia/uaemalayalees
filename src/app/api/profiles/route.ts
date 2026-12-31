@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { recordInviteJoin } from '@/lib/invites';
 import { prisma } from '@/lib/db';
 import { generateUsername } from '@/lib/utils';
 import { requireUser } from '@/lib/api-auth';
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    await recordInviteJoin(userId);
     return NextResponse.json(
       {
         success: true,

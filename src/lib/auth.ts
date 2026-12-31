@@ -4,6 +4,7 @@ import GoogleProvider from 'next-auth/providers/google';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, verifyEmailCode } from '@/lib/email-code';
 import { consumeOwnerToken, ownerAttemptAllowed } from '@/lib/owner-link';
+import { liftExpiredSuspensions } from '@/lib/sanctions';
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -26,7 +27,9 @@ const providers: NextAuthOptions['providers'] = [
         create: { email, emailVerified: true },
         select: { id: true, email: true, active: true },
       });
-      if (!user.active) return null;
+      await liftExpiredSuspensions(user.id);
+      const current = await prisma.user.findUnique({ where: { id: user.id }, select: { active: true } });
+      if (!current?.active) return null;
       return { id: user.id, email: user.email };
     },
   }),
@@ -69,6 +72,16 @@ export const authOptions: NextAuthOptions = {
       return (profile as { email_verified?: boolean } | undefined)?.email_verified === true;
     },
     async jwt({ token, user, account, profile }) {
+      // Every request: a suspended account, or sessions revoked after this token was issued, lose their sign-in.
+      if (typeof token.uid === 'string' && !user && !account) {
+        await liftExpiredSuspensions(token.uid);
+        const row = await prisma.user.findUnique({ where: { id: token.uid }, select: { active: true, sessionsRevokedAt: true } });
+        const issuedMs = typeof token.iat === 'number' ? token.iat * 1000 : 0;
+        if (!row || !row.active || (row.sessionsRevokedAt && issuedMs < row.sessionsRevokedAt.getTime())) {
+          delete token.uid;
+          return token;
+        }
+      }
       if (account?.provider === 'google' && profile?.email) {
         const email = normalizeEmail(profile.email);
         if (email) {

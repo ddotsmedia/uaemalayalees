@@ -66,7 +66,7 @@ export default function MemberTable({ rows, selfId }: { rows: MemberRow[]; selfI
                   <td className="p-2">
                     <input type="checkbox" aria-label={`Select ${r.email}`} disabled={isSelf || r.role === 'ADMIN'} checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
                   </td>
-                  <td className="p-2">{r.name ?? '—'}{r.username && <div className="text-xs text-text-secondary">{r.username}</div>}</td>
+                  <td className="p-2"><a href={`/admin/members/${r.id}`} className="text-primary underline">{r.name ?? '—'}</a>{r.username && <div className="text-xs text-text-secondary">{r.username}</div>}</td>
                   <td className="p-2 break-all">{r.email}</td>
                   <td className="p-2">
                     <label className="sr-only" htmlFor={`role-${r.id}`}>Role</label>
