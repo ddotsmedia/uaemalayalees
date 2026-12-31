@@ -26,6 +26,7 @@ URL=$(echo "$URL" | sed "s#@[^:/]*:#@127.0.0.1:#")
 psql "$URL" -At -c "select id from \"User\" where email = '$EMAIL' and role = 'ADMIN' and active = true"
 '@
 $findScript = $findScript -replace "`r", ''
+$findScript = $findScript -replace [char]0xFEFF, ''
 $found = $findScript | ssh -o BatchMode=yes $Vps "cat > /tmp/owner-find.sh && bash /tmp/owner-find.sh '$Email'; rm -f /tmp/owner-find.sh" 2>$null
 $uid = @($found) | Where-Object { $_ -match '^[A-Za-z0-9-]+$' } | Select-Object -First 1
 if (-not $uid) { throw 'No active ADMIN with that email. Nothing was created.' }
