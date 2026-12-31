@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, error: `You have reached today's limit of ${AI_DAILY_LIMIT} requests` }, { status: 429 });
   }
   try {
-    const text = await draft(parsed.data.kind, parsed.data.text);
+    const text = await draft(parsed.data.kind, parsed.data.text, auth.userId);
     return NextResponse.json({ success: true, data: { text } });
   } catch (error) {
     logServerError('AI assist error:', error);

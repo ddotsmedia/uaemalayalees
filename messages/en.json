@@ -680,5 +680,29 @@
     "errSuspended": "This account is suspended.",
     "errGeneric": "Sign-in did not complete. Please try again.",
     "skip": "Skip for now"
+  },
+  "careerCoach": {
+    "title": "Career coach",
+    "notice": "AI helper. Your text is sent to an AI service to produce a reply. It is not stored by us, and no personal details are added. Replies can be wrong, so check them.",
+    "consent": "I understand and agree to send my text to the AI helper.",
+    "modeCoach": "Career advice",
+    "modeInterview": "Interview practice",
+    "send": "Get a reply",
+    "result": "Reply",
+    "placeholder": "Describe your situation or your answer…",
+    "searchTitle": "Find people in plain words",
+    "searchPlaceholder": "For example: nurses in Dubai who can mentor",
+    "searchButton": "Search with AI",
+    "searchOpen": "Open search with these filters",
+    "noFilters": "No filters found. Try different words.",
+    "paused": "This feature is paused for the month.",
+    "unavailable": "The helper is unavailable right now.",
+    "limit": "Daily limit reached. Try again tomorrow.",
+    "capTitle": "AI usage this month",
+    "capSpent": "Spent so far (USD)",
+    "capLabel": "Monthly cap (USD)",
+    "capSave": "Save cap",
+    "capSaved": "Cap saved.",
+    "capOff": "AI is off: no ANTHROPIC_API_KEY is set."
   }
 }

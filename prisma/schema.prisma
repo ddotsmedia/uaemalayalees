@@ -61,6 +61,7 @@ enum ReportReason {
 
 model User {
   loginEvents          LoginEvent[]
+  aiUsage              AiUsage[]
   sessionsRevokedAt    DateTime?
   adminNotesAbout      AdminNote[]   @relation("NoteSubject")
   adminNotesWritten    AdminNote[]   @relation("NoteAuthor")
@@ -1413,5 +1414,20 @@ model LoginEvent {
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId, createdAt])
+}
+
+// AI usage per request, for the monthly cap and the admin usage view. Stores counts and cost, never the text.
+model AiUsage {
+  id           String   @id @default(cuid())
+  userId       String?
+  feature      String
+  inputTokens  Int
+  outputTokens Int
+  costUsd      Float
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
   @@index([userId, createdAt])
 }

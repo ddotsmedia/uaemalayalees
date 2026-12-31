@@ -4,10 +4,17 @@ import { prisma } from '@/lib/db';
 import redis from '@/lib/redis';
 import { assertAdminPage } from '@/lib/admin';
 import { recentErrors } from '@/lib/error-log';
+import { aiEnabled, getMonthlyCapUsd, monthSpendUsd } from '@/lib/ai';
+import AiCapForm from '@/components/admin/AiCapForm';
+import { getRequestLocale } from '@/lib/locale-server';
+import { t } from '@/lib/i18n';
 
 // Health, version and backup time. Error logs stay in the container logs; nothing personal is shown here.
 export default async function SystemPage() {
   await assertAdminPage();
+  const aiLocale = await getRequestLocale();
+  const aiOn = aiEnabled();
+  const [aiCap, aiSpent] = aiOn ? await Promise.all([getMonthlyCapUsd(), monthSpendUsd()]) : [0, 0];
   const started = Date.now();
   const db = await prisma.$queryRaw`SELECT 1`.then(() => 'ok').catch(() => 'down');
   const cache = await redis.ping().then(() => 'ok').catch(() => 'down');
@@ -29,6 +36,16 @@ export default async function SystemPage() {
         <p>Admin actions in the last 24 hours: {counts[1]}</p>
         <p>Members: {counts[0]}</p>
       </section>
+      <section className="card space-y-2 text-sm">
+        <h3 className="font-semibold">{t(aiLocale, 'careerCoach.capTitle')}</h3>
+        {aiOn ? (
+          <>
+            <p>{t(aiLocale, 'careerCoach.capSpent')}: {aiSpent.toFixed(2)}</p>
+            <AiCapForm locale={aiLocale} initialCap={aiCap} />
+          </>
+        ) : <p className="text-text-secondary">{t(aiLocale, 'careerCoach.capOff')}</p>}
+      </section>
+
       <section className="card space-y-2 text-sm">
         <h3 className="font-semibold">Recent errors (personal data masked)</h3>
         {errors.length === 0 && <p className="text-text-secondary">No errors recorded.</p>}
