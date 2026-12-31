@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { KERALA_DISTRICTS } from '@/lib/constants';
@@ -173,7 +175,7 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
             <button type="button" className="btn-secondary" onClick={() => setStep(step - 1)} disabled={busy}>
               {t(locale, 'onboarding.back')}
             </button>
-          ) : <span />}
+          ) : <Link href="/" className="text-sm text-primary underline min-h-[44px] inline-flex items-center">{t(locale, 'signin.skip')}</Link>}
           <button type="submit" className="btn-primary" disabled={busy}>
             {busy ? t(locale, 'onboarding.saving') : step < STEPS ? t(locale, 'onboarding.next') : t(locale, 'onboarding.finish')}
           </button>

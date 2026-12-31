@@ -661,5 +661,24 @@
     "input": "Your text",
     "run": "Get a draft",
     "output": "Draft (edit before you use it)"
+  },
+  "signin": {
+    "joinTitle": "Join or sign in",
+    "joinLead": "Continue with a social account, or get a 6-digit code by email. No password needed.",
+    "google": "Continue with Google",
+    "linkedin": "Continue with LinkedIn",
+    "facebook": "Continue with Facebook",
+    "or": "or",
+    "emailLabel": "Email",
+    "sendCode": "Email me a code",
+    "codeLabel": "6-digit code",
+    "signIn": "Sign in",
+    "differentEmail": "Use a different email",
+    "errCode": "That code is invalid or has expired.",
+    "errNoEmail": "This account did not share an email address, so we cannot sign you in.",
+    "errOriginal": "This email already has an account. Sign in with the method you used first.",
+    "errSuspended": "This account is suspended.",
+    "errGeneric": "Sign-in did not complete. Please try again.",
+    "skip": "Skip for now"
   }
 }

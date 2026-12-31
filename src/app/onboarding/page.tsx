@@ -9,7 +9,7 @@ export default async function OnboardingPage() {
   if (!viewerId) redirect('/auth/signin');
 
   const existing = await prisma.personalProfile.findUnique({ where: { userId: viewerId }, select: { id: true } });
-  if (existing) redirect('/settings/profile');
+  if (existing) redirect('/');
 
   const locale = await getRequestLocale();
   return <OnboardingWizard locale={locale} />;

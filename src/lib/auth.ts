@@ -1,10 +1,34 @@
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
+import FacebookProvider from 'next-auth/providers/facebook';
+import type { OAuthConfig } from 'next-auth/providers/oauth';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, verifyEmailCode } from '@/lib/email-code';
 import { consumeOwnerToken, ownerAttemptAllowed } from '@/lib/owner-link';
 import { liftExpiredSuspensions } from '@/lib/sanctions';
+import { isSocialProvider, linkSocialLogin, socialCredentials, type SocialIdentity, type SocialProvider } from '@/lib/social-login';
+
+type LinkedInClaims = { sub: string; name?: string; email?: string; email_verified?: boolean; picture?: string };
+
+// LinkedIn through OpenID Connect (the current LinkedIn sign-in), not the retired v2 API.
+function linkedInProvider(clientId: string, clientSecret: string): OAuthConfig<LinkedInClaims> {
+  return {
+    id: 'linkedin',
+    name: 'LinkedIn',
+    type: 'oauth',
+    wellKnown: 'https://www.linkedin.com/oauth/.well-known/openid-configuration',
+    authorization: { params: { scope: 'openid profile email' } },
+    idToken: true,
+    checks: ['state'],
+    client: { token_endpoint_auth_method: 'client_secret_post' },
+    clientId,
+    clientSecret,
+    profile(p) {
+      return { id: p.sub, name: p.name ?? null, email: p.email ?? null, image: p.picture ?? null };
+    },
+  };
+}
 
 const providers: NextAuthOptions['providers'] = [
   CredentialsProvider({
@@ -52,14 +76,23 @@ const providers: NextAuthOptions['providers'] = [
   }),
 ];
 
-// Google sign-in is offered only when its credentials are configured.
-if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
-  providers.push(
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    })
-  );
+// Social providers are added only when their client keys exist.
+const google = socialCredentials('google');
+if (google) providers.push(GoogleProvider({ clientId: google.clientId, clientSecret: google.clientSecret }));
+const linkedin = socialCredentials('linkedin');
+if (linkedin) providers.push(linkedInProvider(linkedin.clientId, linkedin.clientSecret));
+const facebook = socialCredentials('facebook');
+if (facebook) providers.push(FacebookProvider({ clientId: facebook.clientId, clientSecret: facebook.clientSecret }));
+
+// Builds the linking input from the provider's answer. Only Google and LinkedIn say whether an email is verified.
+function identityFrom(provider: SocialProvider, providerAccountId: string, profile: unknown): SocialIdentity {
+  const claims = (profile ?? {}) as { email?: unknown; email_verified?: unknown };
+  return {
+    provider,
+    providerAccountId,
+    email: typeof claims.email === 'string' ? claims.email : null,
+    emailVerified: (provider === 'google' || provider === 'linkedin') && claims.email_verified === true,
+  };
 }
 
 export const authOptions: NextAuthOptions = {
@@ -68,9 +101,9 @@ export const authOptions: NextAuthOptions = {
   pages: { signIn: '/auth/signin' },
   callbacks: {
     async signIn({ account, profile }) {
-      if (account?.provider !== 'google') return true;
-      // Only accept Google accounts whose email Google has verified.
-      return (profile as { email_verified?: boolean } | undefined)?.email_verified === true;
+      if (!account || !isSocialProvider(account.provider)) return true;
+      const outcome = await linkSocialLogin(identityFrom(account.provider, account.providerAccountId, profile));
+      return outcome.ok ? true : `/auth/signin?error=${outcome.reason}`;
     },
     async jwt({ token, user, account, profile }) {
       // Every request: a suspended account, or sessions revoked after this token was issued, lose their sign-in.
@@ -83,17 +116,10 @@ export const authOptions: NextAuthOptions = {
           return token;
         }
       }
-      if (account?.provider === 'google' && profile?.email) {
-        const email = normalizeEmail(profile.email);
-        if (email) {
-          const dbUser = await prisma.user.upsert({
-            where: { email },
-            update: { emailVerified: true },
-            create: { email, emailVerified: true },
-            select: { id: true },
-          });
-          token.uid = dbUser.id;
-        }
+      if (account && isSocialProvider(account.provider)) {
+        const outcome = await linkSocialLogin(identityFrom(account.provider, account.providerAccountId, profile));
+        if (outcome.ok) token.uid = outcome.userId;
+        else delete token.uid;
       } else if (user?.id) {
         token.uid = user.id;
       }
