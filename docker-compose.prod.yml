@@ -3,8 +3,6 @@ services:
     image: ${APP_IMAGE:?set by the deploy workflow}
     restart: unless-stopped
     env_file: .env
-    security_opt:
-      - no-new-privileges:true
     ports:
       - "127.0.0.1:3150:3000"
     extra_hosts:
