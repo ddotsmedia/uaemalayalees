@@ -789,5 +789,23 @@
     "miss_education": "education",
     "miss_three skills": "3 skills",
     "miss_a language": "a language"
+  },
+  "faq": {
+    "title": "Common questions",
+    "aboutTitle": "About UAE Malayalees",
+    "inEmirate": "Malayalees in {name}",
+    "emirateLead": "Meet Malayalee professionals in {name}, join local groups and find upcoming events.",
+    "q1": "What is UAE Malayalees?",
+    "a1": "UAE Malayalees is a professional and community network for Malayalees living and working in the United Arab Emirates.",
+    "q2": "Who can join?",
+    "a2": "Any Malayalee in the UAE, including job seekers, professionals, business owners and newcomers.",
+    "q3": "Is it free?",
+    "a3": "Yes. Creating a profile and connecting with members is free.",
+    "q4": "How can I find Malayalee professionals in Dubai or Abu Dhabi?",
+    "a4": "Sign in, open the Network page and filter by emirate, industry, area, experience or the kind of help offered.",
+    "q5": "Can I get help finding a job?",
+    "a5": "You can browse jobs and ask members who offer CV review, mentoring or job referrals.",
+    "q6": "Which languages does the site support?",
+    "a6": "English and Malayalam."
   }
 }

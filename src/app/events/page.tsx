@@ -1,3 +1,5 @@
+import { JsonLd, SITE_URL } from '@/lib/seo';
+import { pageMeta } from '@/lib/seo';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
 import { isAdminUser } from '@/lib/api-auth';
@@ -12,6 +14,8 @@ import { EMIRATES } from '@/lib/constants';
 import ManageEvent from '@/components/community/ManageEvent';
 import ReportButton from '@/components/safety/ReportButton';
 
+export const metadata = pageMeta('Malayalee events in the UAE', 'Upcoming Malayalee community and professional events and festivals across the UAE.', '/events');
+
 export default async function EventsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
   const { emirate } = await searchParams;
   const validEmirate = EMIRATES.some(e => e.slug === emirate) ? emirate : undefined;
@@ -19,7 +23,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const viewerId = await getViewerId();
   const events = await prisma.event.findMany({
     where: { startsAt: { gte: new Date() }, ...(validEmirate ? { emirate: validEmirate } : {}) },
-    select: { id: true, title: true, kind: true, emirate: true, location: true, startsAt: true, organizerId: true, groupId: true },
+    select: { id: true, endsAt: true, title: true, kind: true, emirate: true, location: true, startsAt: true, organizerId: true, groupId: true },
     orderBy: { startsAt: 'asc' },
     take: 100,
   });
@@ -74,6 +78,9 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           <a href="/auth/signin" className="btn-primary">{t(locale, 'community.signInFirst')}</a>
         )}
       </aside>
+      {events.map(e => (
+        <JsonLd key={e.id} data={{ '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.startsAt.toISOString(), ...(e.endsAt ? { endDate: e.endsAt.toISOString() } : {}), url: `${SITE_URL}/events#${e.id}`, location: { '@type': 'Place', name: e.location, address: { '@type': 'PostalAddress', addressRegion: emirateName(e.emirate), addressCountry: 'AE' } } }} />
+      ))}
     </main>
   );
 }

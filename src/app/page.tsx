@@ -1,3 +1,5 @@
+import Faq from '@/components/Faq';
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { getRequestLocale } from '@/lib/locale-server';
@@ -7,6 +9,10 @@ import { emirateName } from '@/lib/community';
 import { EMIRATES } from '@/lib/constants';
 import { formatWhen } from '@/lib/format-date';
 import { Card } from '@/components/ui';
+
+export const metadata = {
+  ...pageMeta('Professional network for Malayalees in the UAE', 'Build your profile, connect with Malayalee professionals across the UAE, find mentors and referrals, and discover jobs.', '/'),
+};
 
 const FEATURES = [
   { key: 'profile', href: '/settings/profile', icon: '🪪' },
@@ -76,6 +82,8 @@ export default async function Home() {
           {EMIRATES.map(e => <li key={e.slug}><Link href={`/emirates/${e.slug}`} className="card inline-block px-5 py-3 font-medium hover:border-primary">{e.name}</Link></li>)}
         </ul>
       </section>
+
+      {!viewerId && <div className="container-content"><Faq locale={locale} /></div>}
 
       {/* Latest items appear only when there is something to show */}
       {(jobs.length > 0 || events.length > 0) && (

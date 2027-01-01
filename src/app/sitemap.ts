@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/db';
-import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
+import { EMIRATES } from '@/lib/constants';
 import { profilePath } from '@/lib/profile-path';
+import { SITE_URL } from '@/lib/seo';
 
 // Rendered per request so the build never queries the database; the
 // queries below are cached for 1 hour instead.
@@ -11,81 +12,21 @@ export const dynamic = 'force-dynamic';
 const getSitemapRows = unstable_cache(
   async () =>
     Promise.all([
-      prisma.personalProfile.findMany({
-        where: { active: true, listed: true, approvalStatus: 'APPROVED' },
-        select: { username: true, updatedAt: true },
-        take: 10000,
-      }),
-      prisma.businessPage.findMany({
-        where: { active: true },
-        select: { slug: true, updatedAt: true },
-        take: 10000,
-      }),
+      prisma.personalProfile.findMany({ where: { active: true, listed: true, approvalStatus: 'APPROVED' }, select: { username: true, updatedAt: true }, take: 10000 }),
+      prisma.job.findMany({ where: { status: 'OPEN' }, select: { id: true, updatedAt: true }, take: 5000 }),
+      prisma.group.findMany({ select: { id: true }, take: 5000 }),
     ]),
-  ['sitemap-rows'],
+  ['sitemap-rows-v2'],
   { revalidate: 3600 }
 );
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://uaemalayalees.com';
-
-  // Fetch dynamic URLs
-  const [profiles, businesses] = await getSitemapRows();
-
-  const profileUrls = profiles.map((p) => ({
-    url: `${baseUrl}${profilePath(p.username)}`,
-    lastModified: p.updatedAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
-
-  const businessUrls = businesses.map((b) => ({
-    url: `${baseUrl}/business/${b.slug}`,
-    lastModified: b.updatedAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
-
-  const categoryUrls = BUSINESS_CATEGORIES.map((c) => ({
-    url: `${baseUrl}/search?category=${c.slug}&type=business`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
-  }));
-
-  const emirateUrls = EMIRATES.map((e) => ({
-    url: `${baseUrl}/search?emirate=${e.name}`,
-    lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
-    priority: 0.6,
-  }));
-
-  const staticUrls = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/search`,
-      lastModified: new Date(),
-      changeFrequency: 'daily' as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/browse`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly' as const,
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/auth/signin`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly' as const,
-      priority: 0.5,
-    },
+  const [profiles, jobs, groups] = await getSitemapRows();
+  const pages = ['', '/about', '/jobs', '/events', '/groups', '/search', '/contact', '/privacy', '/terms', '/guidelines', ...EMIRATES.map(e => `/emirates/${e.slug}`)];
+  return [
+    ...pages.map(p => ({ url: `${SITE_URL}${p}` })),
+    ...profiles.map(p => ({ url: `${SITE_URL}${profilePath(p.username)}`, lastModified: p.updatedAt })),
+    ...jobs.map(j => ({ url: `${SITE_URL}/jobs/${j.id}`, lastModified: j.updatedAt })),
+    ...groups.map(g => ({ url: `${SITE_URL}/groups/${g.id}` })),
   ];
-
-  return [...staticUrls, ...profileUrls, ...businessUrls, ...categoryUrls, ...emirateUrls];
 }

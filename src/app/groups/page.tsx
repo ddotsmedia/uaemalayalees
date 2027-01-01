@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
@@ -7,6 +8,8 @@ import { emirateName } from '@/lib/community';
 import CreateGroupForm from '@/components/community/CreateGroupForm';
 import { FilterChips } from '@/components/ui';
 import { EMIRATES } from '@/lib/constants';
+
+export const metadata = pageMeta('Malayalee groups in the UAE', 'Professional and community groups for Malayalees in Dubai, Abu Dhabi, Sharjah and across the UAE.', '/groups');
 
 export default async function GroupsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
   const { emirate } = await searchParams;

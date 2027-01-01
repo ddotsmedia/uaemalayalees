@@ -1,3 +1,4 @@
+import { JsonLd, SITE_URL } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
@@ -36,22 +37,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const pub = redactProfile(profile, 'guest');
+  const index = profile.active && profile.listed && profile.approvalStatus === 'APPROVED';
+  const description = pub.headline || pub.bio || `Connect with ${profile.name} on UAE Malayalees`;
+  const images = pub.photoUrl ? [pub.photoUrl] : [];
   return {
     title: `${profile.name} - UAE Malayalees`,
-    description: profile.headline || profile.bio || `Connect with ${profile.name}`,
-    openGraph: {
-      title: profile.name,
-      description: profile.headline || profile.bio || undefined,
-      images: profile.photoUrl ? [profile.photoUrl] : [],
-      url: `https://uaemalayalees.com${profilePath(profile.username)}`,
-      type: 'profile',
-    },
-    twitter: {
-      card: 'summary',
-      title: profile.name,
-      description: profile.headline || profile.bio || undefined,
-      images: profile.photoUrl ? [profile.photoUrl] : [],
-    },
+    description,
+    alternates: { canonical: profilePath(profile.username) },
+    robots: index ? undefined : { index: false, follow: false },
+    openGraph: { title: profile.name, description, images, url: `${SITE_URL}${profilePath(profile.username)}`, type: 'profile' },
+    twitter: { card: 'summary', title: profile.name, description, images },
   };
 }
 
@@ -79,8 +75,10 @@ async function getProfileData(username: string) {
   });
   if (!raw) return null;
   const relationship = await relationshipFor(await getViewerId(), raw.user.id);
+  const guest = redactProfile(raw, 'guest');
   return {
     ...redactProfile(raw, relationship),
+    publicData: raw.active && raw.listed && raw.approvalStatus === 'APPROVED' ? { headline: guest.headline, photoUrl: guest.photoUrl } : null,
     followers: raw.followers,
     following: raw.following,
     joinedAt: raw.user.createdAt,
@@ -131,6 +129,9 @@ export default async function ProfilePage({ params }: Props) {
 
   return (
     <main className="container-content">
+      {profile.publicData && (
+        <JsonLd data={{ '@context': 'https://schema.org', '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: profile.name, url: `${SITE_URL}${profilePath(profile.username)}`, ...(profile.publicData.headline ? { jobTitle: profile.publicData.headline } : {}), ...(profile.publicData.photoUrl ? { image: profile.publicData.photoUrl } : {}) } }} />
+      )}
       <div className="grid gap-8 md:grid-cols-3">
         {/* Main Profile */}
         <div className="md:col-span-2 space-y-6">

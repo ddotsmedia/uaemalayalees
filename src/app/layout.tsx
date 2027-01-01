@@ -1,3 +1,4 @@
+import { JsonLd, ORGANIZATION } from '@/lib/seo';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 
@@ -34,8 +35,9 @@ export const metadata: Metadata = {
   description: 'Build your profile, connect with Malayalee professionals across the UAE, find mentors and referrals, and discover jobs.',
   openGraph: { siteName: 'UAE Malayalees', type: 'website' },
   manifest: '/manifest.webmanifest',
+  other: { 'geo.region': 'AE', 'geo.placename': 'United Arab Emirates' },
   icons: {
-    icon: '/favicon.ico',
+    icon: '/icon.svg',
   },
 };
 
@@ -49,6 +51,7 @@ export default async function RootLayout({
   return (
     <html lang={locale} className={`${manrope.variable} ${malayalamFont.variable}`} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
+        <JsonLd data={ORGANIZATION} />
         <AnnouncementBanner />
         <SiteHeader locale={locale} />
         <ServiceWorker />
@@ -57,6 +60,7 @@ export default async function RootLayout({
           <div className="container-content flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-text-secondary">
             <span>{t(locale, 'footer.tagline')}</span>
             <nav aria-label="Legal" className="flex flex-wrap gap-4">
+              <a href="/about" className="hover:text-primary">About</a>
               <a href="/privacy" className="hover:text-primary">Privacy</a>
               <a href="/contact" className="hover:text-primary">Contact</a>
               <a href="/terms" className="hover:text-primary">Terms</a>

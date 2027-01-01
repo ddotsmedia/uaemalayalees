@@ -1,3 +1,4 @@
+import { breadcrumbs, JsonLd, pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
@@ -13,6 +14,13 @@ import JobManage from '@/components/jobs/JobManage';
 import ReportButton from '@/components/safety/ReportButton';
 import MessageButton from '@/components/messages/MessageButton';
 import ReferralPanel from '@/components/career/ReferralPanel';
+
+export async function generateMetadata({ params }: { params: Promise<{ jobId: string }> }) {
+  const { jobId } = await params;
+  const job = await prisma.job.findFirst({ where: { id: jobId, status: { not: 'DRAFT' } }, select: { title: true, company: true, emirate: true, status: true, description: true } });
+  if (!job) return { robots: { index: false } };
+  return pageMeta(`${job.title} at ${job.company}, ${emirateName(job.emirate)}`, job.description.replace(/\s+/g, ' ').slice(0, 155), `/jobs/${jobId}`, job.status === 'OPEN');
+}
 
 export default async function JobPage({ params }: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await params;
@@ -55,6 +63,12 @@ export default async function JobPage({ params }: { params: Promise<{ jobId: str
         </div>
       )}
 
+      {job.status === 'OPEN' && (
+        <>
+          <JsonLd data={{ '@context': 'https://schema.org', '@type': 'JobPosting', title: job.title, description: job.description, datePosted: job.createdAt.toISOString(), hiringOrganization: { '@type': 'Organization', name: job.company }, jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: job.area ?? emirateName(job.emirate), addressRegion: emirateName(job.emirate), addressCountry: 'AE' } } }} />
+          <JsonLd data={breadcrumbs([['Home', '/'], ['Jobs', '/jobs'], [job.title, `/jobs/${job.id}`]])} />
+        </>
+      )}
       <header className="space-y-1">
         <h1 className="text-3xl font-bold text-primary">{job.title}</h1>
         <p className="text-text-secondary">{job.company} · {emirateName(job.emirate)}{job.area ? ` · ${job.area}` : ''} · {t(locale, 'jobs.posted')} {formatWhen(job.createdAt, locale)}</p>

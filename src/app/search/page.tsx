@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t } from '@/lib/i18n';
@@ -7,6 +8,12 @@ import { EMIRATES } from '@/lib/constants';
 import { PageHeader, Card, EmptyState } from '@/components/ui';
 import { inputClass } from '@/components/profile/ProfileFields';
 import { slugify } from '@/lib/network';
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // Result pages are not indexed; only the search page itself is.
+  const filtered = Object.keys(await searchParams).length > 0;
+  return pageMeta('Find Malayalee professionals in the UAE', 'Search members, groups, events and jobs by emirate, skill, college or industry.', '/search', !filtered);
+}
 
 // Search across people, groups, events, jobs and companies. Filters combine with the query.
 export default async function SearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -62,7 +69,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </section>
           <section aria-labelledby="sr-events" className="space-y-3">
             <h2 id="sr-events" className="text-lg font-semibold text-deep">{t(locale, 'search.events')}</h2>
-            <ul className="flex flex-wrap gap-2 text-sm">{others.events.map(e => <li key={e.id}><Link href={`/events/${e.id}`} className="badge">{e.title}</Link></li>)}</ul>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.events.map(e => <li key={e.id}><Link href={`/events#${e.id}`} className="badge">{e.title}</Link></li>)}</ul>
           </section>
           <section aria-labelledby="sr-jobs" className="space-y-3">
             <h2 id="sr-jobs" className="text-lg font-semibold text-deep">{t(locale, 'search.jobs')}</h2>

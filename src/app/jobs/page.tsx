@@ -1,3 +1,4 @@
+import { pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
@@ -8,6 +9,8 @@ import { emirateName } from '@/lib/community';
 import { FilterChips } from '@/components/ui';
 import { formatWhen } from '@/lib/format-date';
 import JobSuggestions from '@/components/jobs/JobSuggestions';
+
+export const metadata = pageMeta('Jobs in the UAE for Malayalees', 'Open jobs in Dubai, Abu Dhabi, Sharjah and the other emirates, shared on the UAE Malayalees network.', '/jobs');
 
 export default async function JobsPage({ searchParams }: { searchParams: Promise<{ emirate?: string }> }) {
   const { emirate } = await searchParams;

@@ -1,3 +1,4 @@
+import { breadcrumbs, JsonLd, pageMeta } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
@@ -5,6 +6,13 @@ import { emirateName, isEmirateSlug } from '@/lib/community';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t, tf } from '@/lib/i18n';
 import { formatWhen } from '@/lib/format-date';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!isEmirateSlug(slug)) return {};
+  const name = emirateName(slug) ?? slug;
+  return pageMeta(`Malayalees in ${name}`, `Connect with Malayalee professionals in ${name}: groups, events and members on the UAE Malayalees network.`, `/emirates/${slug}`);
+}
 
 export default async function EmiratePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -31,7 +39,8 @@ export default async function EmiratePage({ params }: { params: Promise<{ slug: 
   return (
     <main className="container-content py-8 space-y-8">
       <header>
-        <h1 className="text-3xl font-bold text-primary">{name}</h1>
+        <h1 className="text-3xl font-bold text-primary">{tf(locale, 'faq.inEmirate', { name })}</h1>
+        <p>{tf(locale, 'faq.emirateLead', { name })}</p>
         <p className="text-text-secondary">{tf(locale, 'community.membersInEmirate')}: {members}</p>
       </header>
 
@@ -60,6 +69,7 @@ export default async function EmiratePage({ params }: { params: Promise<{ slug: 
           ))}
         </ul>
       </section>
+      <JsonLd data={breadcrumbs([['Home', '/'], [name, `/emirates/${slug}`]])} />
     </main>
   );
 }

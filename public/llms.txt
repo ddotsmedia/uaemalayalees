@@ -1,0 +1,16 @@
+# UAE Malayalees
+
+> Professional and community network for Malayalees living and working in the United Arab Emirates, in English and Malayalam.
+
+Members create a profile, connect with other Malayalee professionals, ask for mentoring and job referrals, find jobs, join groups and attend events. It covers Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Fujairah and Ras Al Khaimah.
+
+## Public pages
+
+- [About and common questions](https://uaemalayalees.com/about)
+- [Jobs](https://uaemalayalees.com/jobs)
+- [Events](https://uaemalayalees.com/events)
+- [Groups](https://uaemalayalees.com/groups)
+- [Dubai](https://uaemalayalees.com/emirates/dubai)
+- [Abu Dhabi](https://uaemalayalees.com/emirates/abu-dhabi)
+- [Sharjah](https://uaemalayalees.com/emirates/sharjah)
+- [Sitemap](https://uaemalayalees.com/sitemap.xml)
