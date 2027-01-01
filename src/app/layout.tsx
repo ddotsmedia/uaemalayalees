@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Manrope, Noto_Sans_Malayalam } from 'next/font/google';
+import localFont from 'next/font/local';
 
 import SiteHeader from '@/components/SiteHeader';
 import ServiceWorker from '@/components/ServiceWorker';
@@ -9,17 +9,18 @@ import { t } from '@/lib/i18n';
 import './globals.css';
 import AnnouncementBanner from '@/components/AnnouncementBanner';
 
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Fonts are bundled from npm so the build never depends on downloading them from Google.
+const manrope = localFont({
+  src: '../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2',
+  weight: '200 800',
   display: 'swap',
   variable: '--font-manrope',
 });
 
-// Malayalam script font. Loaded for every page; applied only when the page language is Malayalam.
-const malayalamFont = Noto_Sans_Malayalam({
-  subsets: ['malayalam'],
-  weight: ['400', '500', '700'],
+// Malayalam script font. Applied only when the page language is Malayalam.
+const malayalamFont = localFont({
+  src: '../../node_modules/@fontsource-variable/noto-sans-malayalam/files/noto-sans-malayalam-malayalam-wght-normal.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-malayalam',
 });
