@@ -64,7 +64,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   // My connections: requests, connections, followers, profile views, extras
   const since = new Date(Date.now() - 30 * 86400000);
   const [requests, connections, followers, views, sent] = await Promise.all([
-    prisma.connection.findMany({ where: { receiverId: viewerId, status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, initiator: { select: { name: true } } } }),
+    prisma.connection.findMany({ where: { receiverId: viewerId, status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, note: true, initiator: { select: { name: true } } } }),
     prisma.connection.findMany({
       where: { status: 'ACCEPTED', OR: [{ initiatorId: viewerId }, { receiverId: viewerId }] },
       orderBy: { updatedAt: 'desc' }, take: 100,
@@ -86,7 +86,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
       <section aria-labelledby="net-requests" className="space-y-3">
         <h2 id="net-requests" className="text-lg font-semibold text-deep">{t(locale, 'network.requests')} ({requests.length})</h2>
         {requests.length === 0 && <p className="text-sm text-text-secondary">{t(locale, 'network.noRequests')}</p>}
-        <ul className="space-y-2">{requests.map(r => <li key={r.id}><Card><RequestRow locale={locale} connectionId={r.id} name={r.initiator.name} /></Card></li>)}</ul>
+        <ul className="space-y-2">{requests.map(r => <li key={r.id}><Card><RequestRow locale={locale} connectionId={r.id} name={r.initiator.name} note={r.note} /></Card></li>)}</ul>
       </section>
       {sent.length > 0 && (
         <section aria-labelledby="net-sent" className="space-y-3">

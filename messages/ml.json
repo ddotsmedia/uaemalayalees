@@ -771,6 +771,24 @@
     "help_JOB_REFERRAL": "ജോലി റഫറൽ",
     "help_BUSINESS_ADVICE": "ബിസിനസ് ഉപദേശം",
     "help_NEWCOMER_GUIDANCE": "പുതുതായി എത്തുന്നവർക്ക് സഹായം",
-    "help_VISA_GUIDANCE": "വിസ നടപടി സഹായം"
+    "help_VISA_GUIDANCE": "വിസ നടപടി സഹായം",
+    "respond": "മറുപടി നൽകുക",
+    "note": "ഒരു ചെറു കുറിപ്പ് ചേർക്കുക (ആവശ്യമെങ്കിൽ)",
+    "send": "അഭ്യർത്ഥന അയയ്ക്കുക",
+    "mutual": "പൊതുവായ കണക്ഷനുകൾ: {count}",
+    "mayKnow": "നിങ്ങൾക്ക് അറിയാവുന്നവരാകാം",
+    "strength": "നിങ്ങളുടെ പ്രൊഫൈൽ {percent}% പൂർത്തിയായി",
+    "addNext": "ഇനി ചേർക്കുക:",
+    "editProfile": "പ്രൊഫൈൽ തിരുത്തുക",
+    "editWork": "ജോലി വിവരങ്ങൾ തിരുത്തുക",
+    "miss_photo": "ഫോട്ടോ",
+    "miss_headline": "ജോലിപ്പേര്",
+    "miss_industry": "വ്യവസായ മേഖല",
+    "miss_place": "എമിറേറ്റും സ്ഥലവും",
+    "miss_about": "നിങ്ങളെക്കുറിച്ച്",
+    "miss_skills": "3 കഴിവുകൾ",
+    "miss_work": "ജോലി ചരിത്രം",
+    "miss_education": "വിദ്യാഭ്യാസം",
+    "miss_help": "എങ്ങനെ സഹായിക്കാം"
   }
 }

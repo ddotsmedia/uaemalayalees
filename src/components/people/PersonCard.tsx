@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
-import { t, type Locale } from '@/lib/i18n';
+import { t, tf, type Locale } from '@/lib/i18n';
 import { profilePath } from '@/lib/profile-path';
 import { bandOf } from '@/lib/people';
 import SaveButton from './SaveButton';
+import ConnectButton, { type ConnectionState } from './ConnectButton';
 
 export type Person = {
   userId: string; name: string; username: string; headline: string | null; photoUrl: string | null; area: string | null;
@@ -25,7 +26,7 @@ export function Avatar({ person, className }: { person: { name: string; photoUrl
     : <span aria-hidden="true" className={`flex items-center justify-center rounded-full bg-soft text-2xl font-bold text-primary ${className}`}>{person.name.charAt(0).toUpperCase()}</span>;
 }
 
-export default function PersonCard({ locale, person: p, saved, isSelf }: { locale: Locale; person: Person; saved: boolean; isSelf: boolean }) {
+export default function PersonCard({ locale, person: p, saved, isSelf, connection, mutual, reasons }: { locale: Locale; person: Person; saved: boolean; isSelf: boolean; connection: ConnectionState; mutual: number; reasons?: string[] }) {
   const meta = [p.industry, p.yearsExperience !== null ? t(locale, `people.exp_${bandOf(p.yearsExperience)}`) : null].filter(Boolean).join(' · ');
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-center shadow-sm">
@@ -38,11 +39,14 @@ export default function PersonCard({ locale, person: p, saved, isSelf }: { local
         <h3 className="text-lg font-bold">{p.name}</h3>
         {p.headline && <p>{p.headline}</p>}
         {p.area && <p className="inline-flex items-center gap-1 text-sm text-text-secondary"><MapPin size={14} aria-hidden="true" />{p.area}</p>}
+        {mutual > 0 && <p className="text-sm font-semibold text-primary">{tf(locale, 'people.mutual', { count: mutual })}</p>}
+        {reasons && reasons.length > 0 && <p className="text-xs text-text-secondary">{reasons.slice(0, 2).join(' · ')}</p>}
         {meta && <p className="text-sm text-text-secondary">{meta}</p>}
         {p.skills.length > 0 && <ul className="flex flex-wrap justify-center gap-1.5">{p.skills.slice(0, 4).map(s => <li key={s.name} className="rounded-full bg-bg px-3 py-1 text-xs font-medium">{s.name}</li>)}</ul>}
         {p.helpTypes.length > 0 && <ul className="flex flex-wrap justify-center gap-1.5">{p.helpTypes.map(h => <li key={h} className={`rounded-full px-3 py-1 text-xs font-semibold ${HELP_COLOURS[h] ?? 'bg-soft'}`}>{t(locale, `people.help_${h}`)}</li>)}</ul>}
         <div className="mt-auto flex flex-wrap justify-center gap-2 pt-3">
           <Link href={profilePath(p.username)} className="btn-primary inline-flex min-h-[44px] items-center px-4 text-sm">{t(locale, 'people.view')}</Link>
+          {!isSelf && <ConnectButton locale={locale} targetUserId={p.userId} initial={connection} />}
           {!isSelf && <SaveButton locale={locale} targetId={p.userId} initial={saved} />}
         </div>
       </div>

@@ -66,3 +66,23 @@ test('people directory: industry tiles, filters and saving', async ({ browser },
   await a.context.close();
   await b.context.close();
 });
+
+test('connect with a note and see profile strength', async ({ browser }, info) => {
+  test.setTimeout(150_000);
+  const size = info.project.use.viewport!;
+  const a = await member(browser, size, `n1-${info.project.name}`, 'Nisha Test');
+  const b = await member(browser, size, `n2-${info.project.name}`, 'Nithin Test');
+
+  await a.page.goto(b.page.url());
+  await a.page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await a.page.getByLabel('Add a short note (optional)').fill('We met at the Onam event');
+  await a.page.getByRole('button', { name: 'Send request' }).click();
+  await expect(a.page.getByText('Requested', { exact: false }).first()).toBeVisible();
+
+  await b.page.goto('/network?tab=mine');
+  await expect(b.page.getByText('We met at the Onam event')).toBeVisible();
+  await b.page.goto('/network');
+  await expect(b.page.getByRole('heading', { name: /Your profile is \d+% complete/ })).toBeVisible();
+  await a.context.close();
+  await b.context.close();
+});

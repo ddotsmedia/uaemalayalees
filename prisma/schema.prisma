@@ -357,6 +357,7 @@ model Connection {
   initiatorId     String
   receiverId      String
   status          ConnectionStatus @default(PENDING)
+  note            String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 

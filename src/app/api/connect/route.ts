@@ -4,6 +4,7 @@ import { rateLimitRequest } from '@/lib/rate-limit';
 import { forbidden, requireUser } from '@/lib/api-auth';
 import { isBlockedEitherWay } from '@/lib/blocks';
 import { logServerError } from '@/lib/error-log';
+import { blockedWordAction, BLOCKED_TEXT_MESSAGE } from '@/lib/blocked';
 
 const PUBLIC_PROFILE = {
   username: true,
@@ -47,6 +48,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Profile not found' }, { status: 404 });
     }
 
+    const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 200) : '';
+    if (note && (await blockedWordAction(note))) {
+      return NextResponse.json({ success: false, error: BLOCKED_TEXT_MESSAGE }, { status: 400 });
+    }
+
     const existing = await prisma.connection.findFirst({
       where: {
         OR: [
@@ -61,7 +67,7 @@ export async function POST(request: NextRequest) {
     }
 
     const connection = await prisma.connection.create({
-      data: { initiatorId, receiverId, status: 'PENDING' },
+      data: { initiatorId, receiverId, status: 'PENDING', note: note || null },
       select: {
         id: true,
         status: true,

@@ -157,3 +157,34 @@ export async function recordProfileView(viewerId: string | null, ownerUserId: st
     update: {},
   }).catch(() => undefined);
 }
+
+// For a list of people: where the viewer stands with each, and how many connections they share.
+export async function relationsFor(viewerId: string, targetIds: string[]) {
+  const states = new Map<string, 'requested' | 'incoming' | 'connected'>();
+  const mutual = new Map<string, number>();
+  const [rows, mine] = await Promise.all([
+    prisma.connection.findMany({
+      where: { OR: [{ initiatorId: viewerId, receiverId: { in: targetIds } }, { receiverId: viewerId, initiatorId: { in: targetIds } }] },
+      select: { initiatorId: true, receiverId: true, status: true },
+    }),
+    connectionIds(viewerId),
+  ]);
+  for (const r of rows) {
+    const sent = r.initiatorId === viewerId;
+    states.set(sent ? r.receiverId : r.initiatorId, r.status === 'ACCEPTED' ? 'connected' : sent ? 'requested' : 'incoming');
+  }
+  if (mine.length && targetIds.length) {
+    const edges = await prisma.connection.findMany({
+      where: { status: 'ACCEPTED', OR: [{ initiatorId: { in: mine }, receiverId: { in: targetIds } }, { receiverId: { in: mine }, initiatorId: { in: targetIds } }] },
+      select: { initiatorId: true, receiverId: true },
+    });
+    const mineSet = new Set(mine);
+    const targets = new Set(targetIds);
+    for (const e of edges) {
+      for (const [friend, other] of [[e.initiatorId, e.receiverId], [e.receiverId, e.initiatorId]] as const) {
+        if (mineSet.has(friend) && targets.has(other)) mutual.set(other, (mutual.get(other) ?? 0) + 1);
+      }
+    }
+  }
+  return { states, mutual };
+}

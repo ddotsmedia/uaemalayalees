@@ -11,7 +11,7 @@ async function call(url: string, method: string, body?: unknown): Promise<{ ok: 
   return res.ok ? { ok: true } : { ok: false, error: data.error };
 }
 
-export function RequestRow({ locale, connectionId, name }: { locale: Locale; connectionId: string; name: string }) {
+export function RequestRow({ locale, connectionId, name, note }: { locale: Locale; connectionId: string; name: string; note: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   async function act(action: 'accept' | 'reject') {
@@ -22,27 +22,13 @@ export function RequestRow({ locale, connectionId, name }: { locale: Locale; con
   }
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="font-medium">{name}</span>
+      <div><span className="font-medium">{name}</span>{note && <p className="text-sm text-text-secondary">“{note}”</p>}</div>
       <div className="flex gap-2">
         <button type="button" disabled={busy} className="btn-primary px-3 py-1.5 text-sm" onClick={() => void act('accept')}>{t(locale, 'network.accept')}</button>
         <button type="button" disabled={busy} className="btn-secondary px-3 py-1.5 text-sm" onClick={() => void act('reject')}>{t(locale, 'network.decline')}</button>
       </div>
     </div>
   );
-}
-
-export function ConnectSuggestion({ locale, userId }: { locale: Locale; userId: string }) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
-  async function connect() {
-    setBusy(true);
-    const r = await call('/api/connect', 'POST', { receiverId: userId });
-    setBusy(false);
-    if (r.ok) { setSent(true); router.refresh(); }
-  }
-  if (sent) return <span className="text-sm text-primary">{t(locale, 'network.requested')}</span>;
-  return <button type="button" disabled={busy} className="btn-secondary px-3 py-1.5 text-sm" onClick={() => void connect()}>{t(locale, 'network.connect')}</button>;
 }
 
 export function ProfileExtrasForm({ locale, industry, portfolioLinks, optOut }: { locale: Locale; industry: string; portfolioLinks: string[]; optOut: boolean }) {
