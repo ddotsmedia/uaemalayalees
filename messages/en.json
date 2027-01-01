@@ -65,6 +65,11 @@
     "ONLY_ME": "Only me"
   },
   "editor": {
+    "choosePhoto": "Choose photo",
+    "linkedin": "LinkedIn",
+    "website": "Website",
+    "startYear": "From (year)",
+    "endYear": "To (year)",
     "title": "Edit profile",
     "save": "Save changes",
     "saved": "Saved",

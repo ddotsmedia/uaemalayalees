@@ -14,7 +14,7 @@ export async function GET() {
       prisma.personalProfile.findUnique({
         where: { userId: me },
         select: {
-          username: true, name: true, headline: true, bio: true, photoUrl: true, nativePlace: true, emirate: true, area: true,
+          username: true, name: true, headline: true, bio: true, photoUrl: true, links: true, nativePlace: true, emirate: true, area: true,
           languages: true, openToWork: true, phoneVisibility: true, homeDistrictVisibility: true, cvVisibility: true, cvFileName: true,
           createdAt: true,
           experiences: { select: { title: true, company: true, startYear: true, endYear: true, current: true } },

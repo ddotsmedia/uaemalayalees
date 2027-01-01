@@ -5,6 +5,7 @@ import { t, tf, type Locale } from '@/lib/i18n';
 import { profileStrength } from '@/lib/profile-strength';
 import type { VisibilityLevel } from '@/lib/visibility';
 import { EmirateSelect, VisibilitySelect, inputClass, splitList } from './ProfileFields';
+import { Chips, cleanLinks, LANGUAGE_IDEAS, LinkFields, PhotoPicker, SKILL_IDEAS, uploadPhoto, type Links } from './ProfileExtras';
 import { KERALA_DISTRICTS } from '@/lib/constants';
 
 export type EditorInitial = {
@@ -27,6 +28,7 @@ export type EditorInitial = {
   experiences: Array<{ title: string; company: string; startYear: number | null; endYear: number | null; current: boolean }>;
   educations: Array<{ school: string; degree: string; startYear: number | null; endYear: number | null }>;
   skills: string[];
+  links: Links;
 };
 
 type Row = Record<string, string | number | boolean | null>;
@@ -40,6 +42,15 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
   const [status, setStatus] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [links, setLinks] = useState(initial.links);
+
+  // The photo saves at once, without pressing Save.
+  async function changePhoto(blob: Blob | null) {
+    setError('');
+    const url = blob ? await uploadPhoto(blob) : (await fetch('/api/me/photo', { method: 'DELETE' })).ok ? '' : null;
+    if (url === null) return setError(t(locale, 'onboarding.errorSave'));
+    setField('photoUrl', url);
+  }
 
   const skills = splitList(skillsText);
   const languages = splitList(languagesText);
@@ -75,7 +86,7 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
           name: form.name,
           headline: form.headline || null,
           bio: form.bio || null,
-          photoUrl: form.photoUrl || null,
+          links: cleanLinks(links),
           nativePlace: form.nativePlace || null,
           emirate: form.emirate || null,
           area: form.area || null,
@@ -115,6 +126,7 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
       {status && <p role="status" className="text-sm text-text-secondary">{status}</p>}
 
       <section className="space-y-4" aria-label={t(locale, 'editor.basicsSection')}>
+        <PhotoPicker locale={locale} preview={form.photoUrl} onPick={b => void changePhoto(b)} onRemove={() => void changePhoto(null)} />
         <label htmlFor="pe-name" className="block text-sm font-medium">
           {t(locale, 'onboarding.name')}
           <input id="pe-name" required minLength={2} value={form.name} onChange={e => setField('name', e.target.value)} className={inputClass} />
@@ -126,10 +138,6 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
         <label htmlFor="pe-bio" className="block text-sm font-medium">
           {t(locale, 'editor.bio')}
           <textarea id="pe-bio" rows={3} value={form.bio} onChange={e => setField('bio', e.target.value)} className={inputClass} />
-        </label>
-        <label htmlFor="pe-photo" className="block text-sm font-medium">
-          {t(locale, 'editor.photo')}
-          <input id="pe-photo" type="url" value={form.photoUrl} onChange={e => setField('photoUrl', e.target.value)} className={inputClass} />
         </label>
         <EmirateSelect id="pe-emirate" label={t(locale, 'onboarding.emirate')} value={form.emirate} onChange={v => setField('emirate', v)} locale={locale} />
         <label htmlFor="pe-area" className="block text-sm font-medium">
@@ -147,6 +155,8 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
           {t(locale, 'onboarding.languages')}
           <input id="pe-languages" value={languagesText} onChange={e => setLanguagesText(e.target.value)} className={inputClass} />
         </label>
+        <Chips ideas={LANGUAGE_IDEAS} value={languagesText} onChange={setLanguagesText} />
+        <LinkFields locale={locale} value={links} onChange={setLinks} />
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={form.openToWork} onChange={e => setField('openToWork', e.target.checked)} />
           {t(locale, 'onboarding.openToWork')}
@@ -172,6 +182,13 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
             <label className="block text-sm">{t(locale, 'onboarding.company')}
               <input aria-label={`${t(locale, 'onboarding.company')} ${i + 1}`} value={exp.company} onChange={e => updateRow(experiences, setExperiences, i, 'company', e.target.value)} className={inputClass} />
             </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(['startYear', 'endYear'] as const).map(k => (
+                <label key={k} className="block text-sm">{t(locale, `editor.${k}`)}
+                  <input type="number" min={1950} max={2100} value={exp[k] ?? ''} onChange={e => updateRow(experiences, setExperiences, i, k, e.target.value ? Number(e.target.value) : null)} className={inputClass} />
+                </label>
+              ))}
+            </div>
             <button type="button" className="text-sm text-red-600" onClick={() => setExperiences(experiences.filter((_, j) => j !== i))}>{t(locale, 'editor.remove')}</button>
           </div>
         ))}
@@ -190,6 +207,13 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
             <label className="block text-sm">{t(locale, 'editor.degree')}
               <input value={edu.degree} onChange={e => updateRow(educations, setEducations, i, 'degree', e.target.value)} className={inputClass} />
             </label>
+            <div className="grid grid-cols-2 gap-2">
+              {(['startYear', 'endYear'] as const).map(k => (
+                <label key={k} className="block text-sm">{t(locale, `editor.${k}`)}
+                  <input type="number" min={1950} max={2100} value={edu[k] ?? ''} onChange={e => updateRow(educations, setEducations, i, k, e.target.value ? Number(e.target.value) : null)} className={inputClass} />
+                </label>
+              ))}
+            </div>
             <button type="button" className="text-sm text-red-600" onClick={() => setEducations(educations.filter((_, j) => j !== i))}>{t(locale, 'editor.remove')}</button>
           </div>
         ))}
@@ -203,6 +227,7 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
           {t(locale, 'editor.skills')}
           <textarea id="pe-skills" rows={2} value={skillsText} onChange={e => setSkillsText(e.target.value)} placeholder={t(locale, 'onboarding.skillsHint')} className={inputClass} />
         </label>
+        <Chips ideas={SKILL_IDEAS} value={skillsText} onChange={setSkillsText} />
       </section>
 
 

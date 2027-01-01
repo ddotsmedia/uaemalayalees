@@ -41,6 +41,10 @@ export default async function ProfileSettingsPage() {
     experiences: profile.experiences.map(e => ({ title: e.title, company: e.company, startYear: e.startYear, endYear: e.endYear, current: e.current })),
     educations: profile.educations.map(e => ({ school: e.school, degree: e.degree ?? '', startYear: e.startYear, endYear: e.endYear })),
     skills: profile.skills.map(s => s.name),
+    links: {
+      linkedin: (profile.links as Record<string, string> | null)?.linkedin ?? '',
+      website: (profile.links as Record<string, string> | null)?.website ?? '',
+    },
   };
 
   return <ProfileEditor locale={locale} initial={initial} />;

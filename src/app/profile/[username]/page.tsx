@@ -8,6 +8,7 @@ import { redactProfile } from '@/lib/profile-view';
 import { getRequestLocale } from '@/lib/locale-server';
 import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
 import BlockButton from '@/components/safety/BlockButton';
+import ProfileHistory from '@/components/profile/ProfileHistory';
 import ProfileTrust from '@/components/trust/ProfileTrust';
 import { mutualPeople, networkDegree, recordProfileView } from '@/lib/network';
 import ShareCard from '@/components/trust/ShareCard';
@@ -245,6 +246,8 @@ export default async function ProfilePage({ params }: Props) {
               </div>
             </div>
           </div>
+
+          <ProfileHistory locale={locale} profileId={profile.id} />
 
           {/* Skills, endorsements and recommendations */}
           <ProfileTrust locale={locale} profileId={profile.id} userId={profile.userId} viewerId={viewerId} />

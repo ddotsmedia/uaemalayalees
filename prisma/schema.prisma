@@ -60,6 +60,7 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  profilePhoto         ProfilePhoto?
   loginEvents          LoginEvent[]
   aiUsage              AiUsage[]
   sessionsRevokedAt    DateTime?
@@ -1430,4 +1431,11 @@ model AiUsage {
 
   @@index([createdAt])
   @@index([userId, createdAt])
+}
+
+model ProfilePhoto {
+  userId    String   @id
+  data      Bytes
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
