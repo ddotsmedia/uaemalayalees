@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recordInviteJoin } from '@/lib/invites';
+import { joinGroupFromCookie } from '@/lib/group-join';
 import { prisma } from '@/lib/db';
 import { generateUsername } from '@/lib/utils';
 import { requireUser } from '@/lib/api-auth';
@@ -57,6 +58,7 @@ export async function POST(request: NextRequest) {
     });
 
     await recordInviteJoin(userId);
+    await joinGroupFromCookie(userId);
     return NextResponse.json(
       {
         success: true,

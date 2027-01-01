@@ -49,3 +49,28 @@ test('withdraw, remove and invite', async ({ browser }, info) => {
   await a.context.close();
   await b.context.close();
 });
+
+test('a group link registers a new person and adds them to the group', async ({ browser }, info) => {
+  test.setTimeout(150_000);
+  const size = info.project.use.viewport!;
+  const owner = await member(browser, size, `g-${info.project.name}`, 'Gopal Test');
+  const res = await owner.page.request.post('/api/groups', { data: { name: `Join Test ${info.project.name} ${RUN}`, emirate: 'abu-dhabi' } });
+  const group = (await res.json()).data as { id: string; slug: string };
+
+  const context = await browser.newContext({ viewport: size });
+  const page = await context.newPage();
+  await page.goto(`/join/${group.slug}`);
+  await expect(page).toHaveURL(/\/auth\/signin/);
+  await signIn(page, `net-j-${info.project.name}-${RUN}@example.test`);
+  await page.goto('/onboarding');
+  await page.getByLabel('Full name').fill('Jaya Test');
+  await page.locator('#ob-emirate').selectOption('abu-dhabi');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page).toHaveURL(/\/profile\//);
+  // Already a member, so joining again through the API reports joined
+  const again = await (await page.request.post(`/api/groups/${group.id}/membership`)).json();
+  expect(again.data).toEqual({ joined: true });
+  await context.close();
+  await owner.context.close();
+});
