@@ -18,14 +18,15 @@ export function redactProfile<T extends ProfileWithUser>(profile: T, relationshi
   const homeVisible = !!nativePlace && canView(profile.homeDistrictVisibility, relationship);
   const cvVisible = !!cvKey && canView(profile.cvVisibility, relationship);
 
-  return {
+  const view = {
     ...rest,
     userId: user.id,
     phone: phoneVisible ? user.phone : null,
     homeDistrict: homeVisible ? nativePlace : null,
     cv: cvVisible ? { fileName: cvFileName } : null,
     viewerRelationship: relationship,
-    // Review notes and privacy choices are for the owner only.
-    ...(relationship === 'self' ? {} : { approvalNote: undefined, approvalStatus: undefined, profileViewsOptOut: undefined }),
   };
+  // Review notes and privacy choices are for the owner only.
+  if (relationship !== 'self') for (const key of ['approvalNote', 'approvalStatus', 'profileViewsOptOut']) delete (view as Record<string, unknown>)[key];
+  return view;
 }

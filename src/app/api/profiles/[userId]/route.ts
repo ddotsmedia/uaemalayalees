@@ -55,7 +55,7 @@ const profileUpdateSchema = z.object({
   categoryId: z.string().min(1).optional(),
   locationId: z.string().min(1).optional(),
   offersServices: z.boolean().optional(),
-  links: z.record(z.string().max(300)).optional(),
+  links: z.record(z.string().max(30), z.string().max(300)).optional(),
 });
 
 const profileInclude = {
