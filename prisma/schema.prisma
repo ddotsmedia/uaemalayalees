@@ -60,6 +60,7 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  savedJobs            SavedJob[]
   savedByMe            SavedProfile[] @relation("SavedBy")
   savedBy              SavedProfile[] @relation("SavedTarget")
   profilePhoto         ProfilePhoto?
@@ -903,6 +904,11 @@ enum JobStatus {
 }
 
 model Job {
+  jobType         String?
+  experience      String?
+  salary          String?
+  closesAt        DateTime?
+  savedBy         SavedJob[]
   official        Boolean  @default(false)
   referrals       ReferralRequest[]
   id              String    @id @default(cuid())
@@ -925,6 +931,7 @@ model Job {
 }
 
 model Application {
+  status          String   @default("SENT")
   id              String   @id @default(cuid())
   jobId           String
   applicantId     String
@@ -1451,4 +1458,14 @@ model SavedProfile {
   target    User     @relation("SavedTarget", fields: [targetId], references: [id], onDelete: Cascade)
 
   @@id([userId, targetId])
+}
+
+model SavedJob {
+  userId    String
+  jobId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@id([userId, jobId])
 }

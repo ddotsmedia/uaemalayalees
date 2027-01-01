@@ -14,7 +14,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ jobId:
   const locale = await getRequestLocale();
   return (
     <main className="container-content py-8">
-      <JobForm locale={locale} initial={{ id: job.id, title: job.title, company: job.company, description: job.description, emirate: job.emirate, area: job.area, status: job.status }} />
+      <JobForm locale={locale} initial={{ id: job.id, title: job.title, company: job.company, description: job.description, emirate: job.emirate, area: job.area, status: job.status, jobType: job.jobType, experience: job.experience, salary: job.salary, closesAt: job.closesAt ? job.closesAt.toISOString().slice(0, 10) : null }} />
     </main>
   );
 }

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
 import { t, type Locale } from '@/lib/i18n';
+import { openJobWhere } from '@/lib/jobs';
 import { Card } from '@/components/ui';
 
 // Open jobs in the member's emirate or with a title that matches one of their skills. Plain database query, no AI.
@@ -20,7 +21,7 @@ export default async function JobSuggestions({ locale }: { locale: Locale }) {
   ];
   if (or.length === 0) return null;
   const jobs = await prisma.job.findMany({
-    where: { status: 'OPEN', posterId: { not: viewerId }, OR: or },
+    where: { ...openJobWhere(), posterId: { not: viewerId }, OR: or },
     orderBy: { createdAt: 'desc' },
     take: 5,
     select: { id: true, title: true, company: true },

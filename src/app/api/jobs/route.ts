@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { accountAllows } from '@/lib/account-limits';
-import { jobInputSchema, JOB_POST_NEW_ACCOUNT_PER_DAY, JOB_POST_PER_DAY } from '@/lib/jobs';
+import { jobInputSchema, openJobWhere, JOB_POST_NEW_ACCOUNT_PER_DAY, JOB_POST_PER_DAY } from '@/lib/jobs';
 import { logServerError } from '@/lib/error-log';
 
 const PUBLIC_JOB = {
@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
   try {
     const emirate = request.nextUrl.searchParams.get('emirate');
     const jobs = await prisma.job.findMany({
-      where: { status: 'OPEN', ...(emirate ? { emirate } : {}) },
+      where: { ...openJobWhere(), ...(emirate ? { emirate } : {}) },
       select: PUBLIC_JOB,
       orderBy: { createdAt: 'desc' },
       take: 100,

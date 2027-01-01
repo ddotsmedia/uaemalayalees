@@ -3,6 +3,7 @@ import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/db';
 import { EMIRATES } from '@/lib/constants';
 import { profilePath } from '@/lib/profile-path';
+import { openJobWhere } from '@/lib/jobs';
 import { SITE_URL } from '@/lib/seo';
 
 // Rendered per request so the build never queries the database; the
@@ -13,7 +14,7 @@ const getSitemapRows = unstable_cache(
   async () =>
     Promise.all([
       prisma.personalProfile.findMany({ where: { active: true, listed: true, approvalStatus: 'APPROVED' }, select: { username: true, updatedAt: true }, take: 10000 }),
-      prisma.job.findMany({ where: { status: 'OPEN' }, select: { id: true, updatedAt: true }, take: 5000 }),
+      prisma.job.findMany({ where: openJobWhere(), select: { id: true, updatedAt: true }, take: 5000 }),
       prisma.group.findMany({ select: { id: true }, take: 5000 }),
     ]),
   ['sitemap-rows-v2'],

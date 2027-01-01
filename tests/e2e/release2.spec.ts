@@ -124,6 +124,13 @@ test('jobs: post, list with filter, apply, applicants visible only to the poster
   await ySession.page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(ySession.page.getByText('You have applied to this job')).toBeVisible();
 
+  // Save, find it again under Saved and My applications, and search by title
+  expect((await ySession.page.request.put('/api/me/saved-jobs', { data: { jobId, saved: true } })).status()).toBe(200);
+  for (const path of ['/jobs?view=saved', '/jobs?view=applied', `/jobs?q=${encodeURIComponent(JOB_TITLE)}`]) {
+    await ySession.page.goto(path);
+    await expect(ySession.page.getByRole('link', { name: JOB_TITLE })).toBeVisible();
+  }
+
   // Poster sees the applicant; the applicant cannot see the applicant list
   await page.goto(`/jobs/${jobId}`);
   await expect(page.getByRole('heading', { name: /Applicants \(1\)/ })).toBeVisible();

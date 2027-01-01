@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { emirateName } from '@/lib/community';
 import { EMIRATES } from '@/lib/constants';
 import { formatWhen } from '@/lib/format-date';
+import { openJobWhere } from '@/lib/jobs';
 import { Card } from '@/components/ui';
 
 export const metadata = {
@@ -28,7 +29,7 @@ export default async function Home() {
     prisma.pageContent.findUnique({ where: { key: 'home-hero' }, select: { titleEn: true, titleMl: true, bodyEn: true, bodyMl: true } }).catch(() => null),
     getRequestLocale(),
     getViewerId(),
-    prisma.job.findMany({ where: { status: 'OPEN' }, select: { id: true, title: true, company: true, emirate: true }, orderBy: { createdAt: 'desc' }, take: 3 }),
+    prisma.job.findMany({ where: openJobWhere(), select: { id: true, title: true, company: true, emirate: true }, orderBy: { createdAt: 'desc' }, take: 3 }),
     prisma.event.findMany({ where: { startsAt: { gte: new Date() } }, select: { id: true, title: true, emirate: true, startsAt: true }, orderBy: { startsAt: 'asc' }, take: 3 }),
   ]);
   const title = locale === 'ml' && heroRow?.titleMl ? heroRow.titleMl : heroRow?.titleEn ?? t(locale, 'home.heroTitle');
