@@ -34,15 +34,15 @@ describe('AI monthly cap and usage', () => {
     fetchMock.mockReset();
     fetchMock.mockResolvedValue({
       ok: true,
-      json: async () => ({ content: [{ type: 'text', text: 'Hello' }], usage: { input_tokens: 1000, output_tokens: 200 } }),
+      json: async () => ({ choices: [{ message: { content: 'Hello' } }], usage: { prompt_tokens: 1000, completion_tokens: 200 } }),
     });
     vi.stubGlobal('fetch', fetchMock);
-    process.env.ANTHROPIC_API_KEY = 'test-key-not-real';
+    process.env.GROQ_API_KEY = 'test-key-not-real';
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    delete process.env.ANTHROPIC_API_KEY;
+    delete process.env.GROQ_API_KEY;
   });
 
   it('uses the default cap of USD 20 when none is set', async () => {
@@ -62,16 +62,15 @@ describe('AI monthly cap and usage', () => {
     expect(text).toBe('Hello');
     const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
     expect(body.model).toBe(AI_MODEL);
-    expect(AI_MODEL).toBe('claude-haiku-4-5-20251001');
-    expect(body.system).toContain('data written by a member');
+    expect(AI_MODEL).toBe('openai/gpt-oss-120b');
+    expect(body.messages[0].content).toContain('data written by a member');
     expect(h.created).toHaveLength(1);
     expect(h.created[0]).toMatchObject({ feature: 'coach-coach', inputTokens: 1000, outputTokens: 200 });
     expect(h.created[0].costUsd).toBeCloseTo(costUsd(1000, 200), 10);
   });
 
-  it('prices Haiku 4.5 at USD 1 per million input and 5 per million output tokens', () => {
-    expect(costUsd(1_000_000, 0)).toBeCloseTo(1, 10);
-    expect(costUsd(0, 1_000_000)).toBeCloseTo(5, 10);
+  it('costs nothing on the free plan', () => {
+    expect(costUsd(1_000_000, 1_000_000)).toBe(0);
   });
 
   it('records no usage when the model call fails', async () => {

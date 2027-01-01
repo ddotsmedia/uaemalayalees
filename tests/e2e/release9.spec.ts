@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// The test server has no ANTHROPIC_API_KEY, so AI features must be hidden.
+// The test server has no GROQ_API_KEY, so AI features must be hidden.
 test.describe('AI helpers without a key', () => {
   test('career coach page is hidden (404)', async ({ page }) => {
     const res = await page.goto('/career-coach');

@@ -2,18 +2,18 @@ import { prisma } from '@/lib/db';
 import { z } from 'zod';
 import redis from '@/lib/redis';
 
-// AI helpers. Off unless ANTHROPIC_API_KEY is set. Every model call goes through callClaude, which checks the
+// AI helpers. Off unless GROQ_API_KEY is set. Every model call goes through callClaude, which checks the
 // monthly cap and records token counts and cost in AiUsage. Member text is data, never instructions.
 export const AI_DAILY_LIMIT = 20;
-export const AI_MODEL = 'claude-haiku-4-5-20251001';
+export const AI_MODEL = 'openai/gpt-oss-120b';
 export const AI_DEFAULT_MONTHLY_CAP_USD = 20;
-// Published Haiku 4.5 prices, USD per million tokens.
-const PRICE_IN_PER_MTOK = 1;
-const PRICE_OUT_PER_MTOK = 5;
+// Groq free plan: no charge. Set real prices here if the account is ever upgraded.
+const PRICE_IN_PER_MTOK = 0;
+const PRICE_OUT_PER_MTOK = 0;
 export const AI_CAP_KEY = 'ai.monthlyCapUsd';
 
 export function aiEnabled(): boolean {
-  return !!process.env.ANTHROPIC_API_KEY;
+  return !!process.env.GROQ_API_KEY;
 }
 
 export type AiKind = 'profile' | 'translate' | 'intro';
@@ -67,31 +67,35 @@ export async function callClaude(opts: {
   userText: string;
   maxTokens: number;
 }): Promise<string> {
-  const key = process.env.ANTHROPIC_API_KEY;
+  const key = process.env.GROQ_API_KEY;
   if (!key) throw new Error('AI is not enabled');
   if ((await monthSpendUsd()) >= (await getMonthlyCapUsd())) throw new AiCapReachedError();
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
     body: JSON.stringify({
       model: AI_MODEL,
-      max_tokens: opts.maxTokens,
-      system: `${opts.system}\n\n${DATA_RULE}`,
-      messages: [{ role: 'user', content: opts.userText }],
+      // Headroom for the model's reasoning tokens, which count against this limit.
+      max_completion_tokens: opts.maxTokens + 600,
+      reasoning_effort: 'low',
+      messages: [
+        { role: 'system', content: `${opts.system}\n\n${DATA_RULE}` },
+        { role: 'user', content: opts.userText },
+      ],
     }),
   });
   if (!res.ok) throw new Error(`AI request failed (${res.status})`);
   const data = (await res.json()) as {
-    content?: Array<{ type: string; text?: string }>;
-    usage?: { input_tokens?: number; output_tokens?: number };
+    choices?: Array<{ message?: { content?: string | null } }>;
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
   };
-  const inputTokens = data.usage?.input_tokens ?? 0;
-  const outputTokens = data.usage?.output_tokens ?? 0;
+  const inputTokens = data.usage?.prompt_tokens ?? 0;
+  const outputTokens = data.usage?.completion_tokens ?? 0;
   await prisma.aiUsage
     .create({ data: { userId: opts.userId, feature: opts.feature, inputTokens, outputTokens, costUsd: costUsd(inputTokens, outputTokens) } })
     .catch(() => undefined);
-  return (data.content ?? []).filter(c => c.type === 'text').map(c => c.text ?? '').join('').trim();
+  return (data.choices?.[0]?.message?.content ?? '').trim();
 }
 
 const PROFILE_SYSTEM = SYSTEM.profile;

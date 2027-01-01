@@ -703,6 +703,6 @@
     "capLabel": "മാസ പരിധി (USD)",
     "capSave": "പരിധി സേവ് ചെയ്യുക",
     "capSaved": "പരിധി സേവ് ചെയ്തു.",
-    "capOff": "AI ഓഫാണ്: ANTHROPIC_API_KEY സജ്ജമാക്കിയിട്ടില്ല."
+    "capOff": "AI ഓഫാണ്: GROQ_API_KEY സജ്ജമാക്കിയിട്ടില്ല."
   }
 }

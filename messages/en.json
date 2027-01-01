@@ -703,6 +703,6 @@
     "capLabel": "Monthly cap (USD)",
     "capSave": "Save cap",
     "capSaved": "Cap saved.",
-    "capOff": "AI is off: no ANTHROPIC_API_KEY is set."
+    "capOff": "AI is off: no GROQ_API_KEY is set."
   }
 }

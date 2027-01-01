@@ -56,6 +56,7 @@ jobs:
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GHCR_ACTOR: ${{ github.actor }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -72,6 +73,11 @@ jobs:
           # Back up and apply new migrations before the new code starts
           tar -C docs -cf - migrations | "${SSH[@]}" "tar -C ${APP_DIR} -xf -"
           "${SSH[@]}" "bash -s -- ${APP_DIR}" < scripts/server-migrate.sh
+
+          # Optional AI key from the repository secret; sent over stdin and never printed
+          if [ -n "${GROQ_API_KEY:-}" ]; then
+            printf '%s' "$GROQ_API_KEY" | "${SSH[@]}" "cd ${APP_DIR} && k=\$(cat) && cp -p .env .env.bak && { grep -v '^GROQ_API_KEY=' .env.bak; printf '\nGROQ_API_KEY=%s\n' \"\$k\"; } | sed '/^$/d' > .env"
+          fi
 
           # Registry login on the VPS; the token travels over stdin, not the command line
           printf '%s' "$GHCR_TOKEN" | "${SSH[@]}" "docker login ghcr.io -u '${GHCR_ACTOR}' --password-stdin"
