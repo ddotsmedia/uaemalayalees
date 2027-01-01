@@ -47,6 +47,7 @@ const PUBLIC_GET = new Set([
   'feedback', // public contact form; the message goes to the staff inbox
   'invite/[code]', // invite link: validates the code and sends the visitor to sign in
   'events/[eventId]/ics', // calendar file for an event; public
+  'photos/[userId]', // profile photo, as public as the profile page
 ]);
 
 // Writes that need no session because they are not tied to a person.
