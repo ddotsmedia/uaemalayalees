@@ -1,4 +1,4 @@
-CREATE TABLE "ProfilePhoto" (
+CREATE TABLE IF NOT EXISTS "ProfilePhoto" (
   "userId" TEXT NOT NULL,
   "data" BYTEA NOT NULL,
   "updatedAt" TIMESTAMP(3) NOT NULL,
