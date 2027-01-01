@@ -1,3 +1,5 @@
+import { visiblePostWhere } from '@/lib/post-access';
+import { getViewerId } from '@/lib/session';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
@@ -136,9 +138,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const visible = { authorId, ...(await visiblePostWhere(await getViewerId())) };
     const [posts, total] = await Promise.all([
       prisma.post.findMany({
-        where: { authorId, deletedAt: null },
+        where: visible,
         include: {
           author: {
             select: {
@@ -155,13 +158,13 @@ export async function GET(request: NextRequest) {
           },
           comments: { select: { id: true } },
           reactions: { select: { id: true } },
-          views: { select: { id: true } },
+          _count: { select: { views: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
       }),
-      prisma.post.count({ where: { authorId, deletedAt: null } }),
+      prisma.post.count({ where: visible }),
     ]);
 
     return NextResponse.json({

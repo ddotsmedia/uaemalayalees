@@ -3,7 +3,8 @@ import { checkRateLimit } from '@/lib/redis';
 
 export function clientIp(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
-  return forwarded?.split(',')[0]?.trim() || 'unknown';
+  // Only the last entry is added by our own proxy; the caller can write anything before it.
+  return forwarded?.split(',').pop()?.trim() || 'unknown';
 }
 
 // Returns a 429 response when the caller is over the limit, otherwise null.

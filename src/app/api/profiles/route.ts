@@ -17,6 +17,11 @@ export async function POST(request: NextRequest) {
     const userId = auth.userId;
     const { name, headline, bio, nativePlace, offersServices } = body;
 
+    const tooLong = (v: unknown, max: number) => v !== undefined && v !== null && (typeof v !== 'string' || v.length > max);
+    if (tooLong(name, 100) || tooLong(headline, 200) || tooLong(bio, 500) || tooLong(nativePlace, 60)) {
+      return NextResponse.json({ success: false, error: 'Invalid input' }, { status: 400 });
+    }
+
     if (!userId || !name) {
       return NextResponse.json(
         { success: false, error: 'Missing required fields' },
@@ -99,6 +104,7 @@ export async function GET(request: NextRequest) {
     }
 
     const relationship = await relationshipFor(await getViewerId(), profile.user.id);
+    if (!profile.active && relationship !== 'self') return NextResponse.json({ success: false, error: 'Profile not found' }, { status: 404 });
     return NextResponse.json({
       success: true,
       data: { ...redactProfile(profile, relationship), joinedAt: profile.user.createdAt },

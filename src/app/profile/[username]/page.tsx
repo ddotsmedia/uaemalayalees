@@ -75,6 +75,7 @@ async function getProfileData(username: string) {
   });
   if (!raw) return null;
   const relationship = await relationshipFor(await getViewerId(), raw.user.id);
+  if (!raw.active && relationship !== 'self') return null;
   const guest = redactProfile(raw, 'guest');
   return {
     ...redactProfile(raw, relationship),

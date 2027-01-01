@@ -15,7 +15,8 @@ const profileUpdateSchema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   headline: z.string().trim().max(200).nullable().optional(),
   bio: z.string().max(500).nullable().optional(),
-  photoUrl: z.string().url().max(500).nullable().optional(),
+  // https only (or this site itself), so a photo cannot be a script or an insecure address.
+  photoUrl: z.string().url().max(500).refine(u => u.startsWith('https://') || u.startsWith(`${process.env.NEXTAUTH_URL}/`), 'Photo link must start with https://').nullable().optional(),
   nativePlace: z.string().trim().max(60).nullable().optional(), // home district
   emirate: z.string().trim().max(40).nullable().optional(),
   area: z.string().trim().max(80).nullable().optional(),
@@ -81,6 +82,7 @@ export async function GET(
     }
 
     const relationship = await relationshipFor(await getViewerId(), userId);
+    if (!profile.active && relationship !== 'self') return NextResponse.json({ success: false, error: 'Profile not found' }, { status: 404 });
     const view = redactProfile(profile, relationship);
     const strength = profileStrength({
       photoUrl: profile.photoUrl,

@@ -1,3 +1,4 @@
+import { canSeePost } from '@/lib/post-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { notifyPostLike } from '@/lib/notifications';
@@ -16,6 +17,7 @@ export async function POST(
 
   try {
     const { postId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
     const body = await request.json();
     const limited = await rateLimitRequest(request, 'reactions:create', 300, 3600);
     if (limited) return limited;
@@ -106,6 +108,7 @@ export async function GET(
 ) {
   try {
     const { postId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
 
     const reactions = await prisma.reaction.findMany({
       where: { postId },

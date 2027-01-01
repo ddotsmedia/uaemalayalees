@@ -1,3 +1,4 @@
+import { canSeePost } from '@/lib/post-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { rateLimitRequest } from '@/lib/rate-limit';
@@ -18,6 +19,7 @@ export async function POST(
 
   try {
     const { postId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
     const body = await request.json();
     const limited = await rateLimitRequest(request, 'comments:create', 60, 3600);
     if (limited) return limited;
@@ -118,6 +120,7 @@ export async function GET(
 ) {
   try {
     const { postId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
     const searchParams = request.nextUrl.searchParams;
     const page = parseInt(searchParams.get('page') || '1');
     const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 50);

@@ -1,3 +1,4 @@
+import { canSeePost } from '@/lib/post-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { forbidden, requireUser } from '@/lib/api-auth';
@@ -11,6 +12,7 @@ export async function POST(
 ) {
   try {
     const { postId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
     const viewerId = await getViewerId();
 
     const post = await prisma.post.findUnique({

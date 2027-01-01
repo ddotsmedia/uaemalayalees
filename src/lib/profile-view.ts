@@ -25,5 +25,7 @@ export function redactProfile<T extends ProfileWithUser>(profile: T, relationshi
     homeDistrict: homeVisible ? nativePlace : null,
     cv: cvVisible ? { fileName: cvFileName } : null,
     viewerRelationship: relationship,
+    // Review notes and privacy choices are for the owner only.
+    ...(relationship === 'self' ? {} : { approvalNote: undefined, approvalStatus: undefined, profileViewsOptOut: undefined }),
   };
 }

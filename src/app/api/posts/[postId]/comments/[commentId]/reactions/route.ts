@@ -1,3 +1,4 @@
+import { canSeePost } from '@/lib/post-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
@@ -13,7 +14,8 @@ export async function POST(
   if (!auth.ok) return auth.response;
 
   try {
-    const { commentId } = await params;
+    const { postId, commentId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
     const body = await request.json();
     const { type } = body;
 
@@ -33,7 +35,7 @@ export async function POST(
 
     // Verify comment exists
     const comment = await prisma.comment.findUnique({
-      where: { id: commentId, deletedAt: null },
+      where: { id: commentId, postId, deletedAt: null },
     });
 
     if (!comment) {
@@ -94,10 +96,11 @@ export async function GET(
   { params }: { params: Promise<{ postId: string; commentId: string }> }
 ) {
   try {
-    const { commentId } = await params;
+    const { postId, commentId } = await params;
+    if (!(await canSeePost(postId))) return NextResponse.json({ success: false, error: 'Post not found' }, { status: 404 });
 
     const reactions = await prisma.reaction.findMany({
-      where: { commentId },
+      where: { commentId, comment: { postId } },
       include: {
         author: {
           select: {

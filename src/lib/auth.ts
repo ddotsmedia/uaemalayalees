@@ -7,7 +7,7 @@ import { prisma } from '@/lib/db';
 import { normalizeEmail, verifyEmailCode } from '@/lib/email-code';
 import { consumeOwnerToken, ownerAttemptAllowed } from '@/lib/owner-link';
 import { liftExpiredSuspensions } from '@/lib/sanctions';
-import { isSocialProvider, linkSocialLogin, socialCredentials, type SocialIdentity, type SocialProvider } from '@/lib/social-login';
+import { claimUnverified, isSocialProvider, linkSocialLogin, socialCredentials, type SocialIdentity, type SocialProvider } from '@/lib/social-login';
 
 type LinkedInClaims = { sub: string; name?: string; email?: string; email_verified?: boolean; picture?: string };
 
@@ -44,6 +44,8 @@ const providers: NextAuthOptions['providers'] = [
       if (!email || !/^\d{6}$/.test(code.trim())) return null;
       if (!(await verifyEmailCode(email, code))) return null;
 
+      const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+      if (existing) await claimUnverified(existing.id);
       // First successful code creates the account (sign-up and sign-in are the same step).
       const user = await prisma.user.upsert({
         where: { email },

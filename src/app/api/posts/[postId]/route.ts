@@ -1,3 +1,4 @@
+import { canSeePost } from '@/lib/post-access';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { isAdminUser, requireUser } from '@/lib/api-auth';
@@ -181,11 +182,11 @@ export async function GET(
           },
         },
         reactions: true,
-        views: true,
+        _count: { select: { views: true } },
       },
     });
 
-    if (!post) {
+    if (!post || !(await canSeePost(postId))) {
       return NextResponse.json(
         { success: false, error: 'Post not found' },
         { status: 404 }

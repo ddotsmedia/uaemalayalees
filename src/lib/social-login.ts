@@ -39,6 +39,16 @@ export type LinkOutcome =
   | { ok: true; userId: string }
   | { ok: false; reason: 'no-email' | 'original-method' | 'suspended' };
 
+// Called when someone proves they own an email that was never verified before. Any social login or session
+// created without that proof is removed, so nobody else can keep access to the account.
+export async function claimUnverified(userId: string): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { emailVerified: true } });
+  if (user?.emailVerified !== false) return;
+  await prisma.account.deleteMany({ where: { userId } });
+  // A second back, so the sign-in happening now is not revoked with the old ones.
+  await prisma.user.update({ where: { id: userId }, data: { emailVerified: true, sessionsRevokedAt: new Date(Date.now() - 1000) } });
+}
+
 // Linking rules:
 // 1. No email from the provider: refuse.
 // 2. A provider account already linked to a member: sign that member in (suspended members are refused).
@@ -60,6 +70,7 @@ export async function linkSocialLogin(identity: SocialIdentity): Promise<LinkOut
   if (!linked && user && !identity.emailVerified) return { ok: false, reason: 'original-method' };
 
   if (user) {
+    if (!linked && identity.emailVerified) await claimUnverified(user.id);
     await liftExpiredSuspensions(user.id);
     const current = await prisma.user.findUnique({ where: { id: user.id }, select: { active: true } });
     if (!current?.active) return { ok: false, reason: 'suspended' };
