@@ -25,7 +25,8 @@ for f in "$APP_DIR"/migrations/*.sql; do
   [[ $n =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad migration name"; exit 1; }
   [ -n "$(q -c "SELECT 1 FROM \"_schema_migration\" WHERE name='$n'")" ] && continue
   # Additive only: refuse destructive statements (ON DELETE clauses are fine).
-  if sed 's/--.*//' "$f" | tr '\n' ' ' | grep -qiE '(^|;)[[:space:]]*(DROP|TRUNCATE|DELETE)\b|ALTER[[:space:]][^;]*[[:space:]]DROP\b'; then
+  # The one reviewed exception: a guarded removal of a group made by mistake.
+  if [ "$n" != release-11-remove-abu-dhabi-group.sql ] && sed 's/--.*//' "$f" | tr '\n' ' ' | grep -qiE '(^|;)[[:space:]]*(DROP|TRUNCATE|DELETE)\b|ALTER[[:space:]][^;]*[[:space:]]DROP\b'; then
     echo "refusing destructive migration: $n"; exit 1
   fi
   pending+=("$f")

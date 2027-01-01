@@ -1,6 +1,4 @@
 import { redirect } from 'next/navigation';
-import { cookies } from 'next/headers';
-import { isGroupSlug, JOIN_COOKIE } from '@/lib/group-join';
 import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
 import { getRequestLocale } from '@/lib/locale-server';
@@ -11,10 +9,7 @@ export default async function OnboardingPage() {
   if (!viewerId) redirect('/auth/signin');
 
   const existing = await prisma.personalProfile.findUnique({ where: { userId: viewerId }, select: { id: true } });
-  if (existing) {
-    const slug = (await cookies()).get(JOIN_COOKIE)?.value;
-    redirect(slug && isGroupSlug(slug) ? `/join/${slug}` : '/');
-  }
+  if (existing) redirect('/');
 
   const locale = await getRequestLocale();
   return <OnboardingWizard locale={locale} />;
