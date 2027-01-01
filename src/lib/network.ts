@@ -135,6 +135,15 @@ export async function suggestPeople(viewerId: string, limit = 12) {
     .slice(0, limit);
 }
 
+// Names of shared connections, listed and approved members only.
+export async function mutualPeople(viewerId: string, targetUserId: string, take = 12) {
+  const [mine, theirs] = await Promise.all([connectionIds(viewerId), connectionIds(targetUserId)]);
+  const set = new Set(mine);
+  const ids = theirs.filter(id => set.has(id));
+  if (!ids.length) return [];
+  return prisma.personalProfile.findMany({ where: { userId: { in: ids }, active: true, listed: true, approvalStatus: 'APPROVED' }, take, orderBy: { name: 'asc' }, select: { name: true, username: true } });
+}
+
 // Records one profile view per viewer per day. Members who opted out are not recorded.
 export async function recordProfileView(viewerId: string | null, ownerUserId: string): Promise<void> {
   if (!viewerId || viewerId === ownerUserId) return;

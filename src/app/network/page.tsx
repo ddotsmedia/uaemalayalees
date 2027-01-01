@@ -9,8 +9,10 @@ import { profilePath } from '@/lib/profile-path';
 import { suggestPeople } from '@/lib/network';
 import { aiEnabled } from '@/lib/ai';
 import { cleanParams, searchPeople } from '@/lib/search';
-import { EMIRATES } from '@/lib/constants';
+import { EMIRATES, KERALA_DISTRICTS } from '@/lib/constants';
 import { inputClass } from '@/components/profile/ProfileFields';
+import { EndConnectionButton, InviteFriends } from '@/components/network/ConnectionTools';
+import MessageButton from '@/components/messages/MessageButton';
 import AiAssist from '@/components/network/AiAssist';
 import { ConnectSuggestion, ProfileExtrasForm, RequestRow } from '@/components/network/NetworkClient';
 
@@ -32,6 +34,17 @@ function FilterFields({ locale, p }: { locale: Parameters<typeof t>[0]; p: Retur
       <label className="block font-medium">{t(locale, 'network.industry')}
         <input name="industry" defaultValue={p.industry ?? ''} maxLength={60} className={inputClass} />
       </label>
+      <label className="block font-medium">{t(locale, 'network.district')}
+        <select name="district" defaultValue={p.district ?? ''} className={inputClass}>
+          <option value="">{t(locale, 'network.allDistricts')}</option>
+          {KERALA_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
+        </select>
+      </label>
+      {(['company', 'college', 'skill'] as const).map(k => (
+        <label key={k} className="block font-medium">{t(locale, `network.${k}`)}
+          <input name={k} defaultValue={p[k] ?? ''} maxLength={80} className={inputClass} />
+        </label>
+      ))}
       <fieldset className="space-y-1">
         <legend className="font-medium">{t(locale, 'network.helpFilter')}</legend>
         {[['CV_REVIEW', t(locale, 'network.helpCv')], ['MENTORING', t(locale, 'network.helpMentoring')], ['CAREER_ADVICE', t(locale, 'network.helpCareer')]].map(([k, label]) => (
@@ -63,11 +76,12 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   );
 
   if (tab === 'find') {
+    const filtering = !!(p.q || p.emirate || p.area || p.industry || p.helpType || p.district || p.company || p.college || p.skill);
     const [people, suggestions] = await Promise.all([
       searchPeople(p),
-      p.q || p.emirate || p.area || p.industry || p.helpType ? Promise.resolve([]) : suggestPeople(viewerId, 12),
+      filtering ? Promise.resolve([]) : suggestPeople(viewerId, 12),
     ]);
-    const cards = (p.q || p.emirate || p.area || p.industry || p.helpType ? people.map(x => ({ userId: x.userId, name: x.name, username: x.username, headline: x.headline, reasons: [] as string[] })) : suggestions);
+    const cards = (filtering ? people.filter(x => x.userId !== viewerId).map(x => ({ userId: x.userId, name: x.name, username: x.username, headline: x.headline, reasons: [] as string[] })) : suggestions);
     return (
       <main className="space-y-0">
         <section className="bg-soft px-4 py-8 md:py-10">
@@ -134,15 +148,16 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
 
   // My connections: requests, connections, followers, profile views, extras
   const since = new Date(Date.now() - 30 * 86400000);
-  const [requests, connections, followers, views] = await Promise.all([
+  const [requests, connections, followers, views, sent] = await Promise.all([
     prisma.connection.findMany({ where: { receiverId: viewerId, status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, initiator: { select: { name: true } } } }),
     prisma.connection.findMany({
       where: { status: 'ACCEPTED', OR: [{ initiatorId: viewerId }, { receiverId: viewerId }] },
       orderBy: { updatedAt: 'desc' }, take: 100,
-      select: { initiatorId: true, receiverId: true, initiator: { select: { name: true, username: true, headline: true } }, receiver: { select: { name: true, username: true, headline: true } } },
+      select: { id: true, initiatorId: true, receiverId: true, initiator: { select: { name: true, username: true, headline: true } }, receiver: { select: { name: true, username: true, headline: true } } },
     }),
     me ? prisma.follow.findMany({ where: { targetPersonalProfileId: me.id }, orderBy: { createdAt: 'desc' }, take: 100, select: { followerProfile: { select: { name: true, username: true } } } }) : Promise.resolve([]),
     prisma.profileView.findMany({ where: { profileUserId: viewerId, day: { gte: since } }, orderBy: { day: 'desc' }, take: 50, select: { day: true, viewer: { select: { personalProfile: { select: { name: true, username: true } } } } } }),
+    prisma.connection.findMany({ where: { initiatorId: viewerId, status: 'PENDING' }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, receiver: { select: { name: true, username: true } } } }),
   ]);
   return (
     <main className="container-content space-y-8 py-8">
@@ -158,16 +173,23 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
         {requests.length === 0 && <p className="text-sm text-text-secondary">{t(locale, 'network.noRequests')}</p>}
         <ul className="space-y-2">{requests.map(r => <li key={r.id}><Card><RequestRow locale={locale} connectionId={r.id} name={r.initiator.name} /></Card></li>)}</ul>
       </section>
+      {sent.length > 0 && (
+        <section aria-labelledby="net-sent" className="space-y-3">
+          <h2 id="net-sent" className="text-lg font-semibold text-deep">{t(locale, 'network.sent')} ({sent.length})</h2>
+          <ul className="space-y-2">{sent.map(s => <li key={s.id}><Card><div className="flex flex-wrap items-center justify-between gap-2"><Link href={profilePath(s.receiver.username)} className="font-medium text-primary">{s.receiver.name}</Link><EndConnectionButton locale={locale} connectionId={s.id} sent /></div></Card></li>)}</ul>
+        </section>
+      )}
       <section aria-labelledby="net-connections" className="space-y-3">
         <h2 id="net-connections" className="text-lg font-semibold text-deep">{t(locale, 'network.connections')} ({connections.length})</h2>
         {connections.length === 0 && <p className="text-sm text-text-secondary">{t(locale, 'network.noConnections')}</p>}
         <ul className="grid gap-2 md:grid-cols-2">
           {connections.map(c => {
             const other = c.initiatorId === viewerId ? c.receiver : c.initiator;
-            return <li key={`${c.initiatorId}-${c.receiverId}`}><Card><Link href={profilePath(other.username)} className="font-medium text-primary">{other.name}</Link>{other.headline && <p className="text-sm text-text-secondary">{other.headline}</p>}</Card></li>;
+            return <li key={`${c.initiatorId}-${c.receiverId}`}><Card><Link href={profilePath(other.username)} className="font-medium text-primary">{other.name}</Link>{other.headline && <p className="text-sm text-text-secondary">{other.headline}</p>}<div className="mt-2 flex flex-wrap items-center gap-2"><MessageButton locale={locale} targetUserId={c.initiatorId === viewerId ? c.receiverId : c.initiatorId} signedIn /><EndConnectionButton locale={locale} connectionId={c.id} /></div></Card></li>;
           })}
         </ul>
       </section>
+      <InviteFriends locale={locale} />
       <section aria-labelledby="net-followers" className="space-y-3">
         <h2 id="net-followers" className="text-lg font-semibold text-deep">{t(locale, 'network.followers')} ({followers.length})</h2>
         {followers.length === 0 && <p className="text-sm text-text-secondary">{t(locale, 'network.noFollowers')}</p>}

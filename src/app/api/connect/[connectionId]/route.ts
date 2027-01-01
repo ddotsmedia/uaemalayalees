@@ -47,3 +47,26 @@ export async function PATCH(
     return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
   }
 }
+
+// The sender can withdraw a pending request; either side can remove an accepted connection.
+export async function DELETE(_request: NextRequest, { params }: { params: Promise<{ connectionId: string }> }) {
+  const auth = await requireUser();
+  if (!auth.ok) return auth.response;
+  try {
+    const { connectionId } = await params;
+    const { count } = await prisma.connection.deleteMany({
+      where: {
+        id: connectionId,
+        OR: [
+          { status: 'PENDING', initiatorId: auth.userId },
+          { status: 'ACCEPTED', OR: [{ initiatorId: auth.userId }, { receiverId: auth.userId }] },
+        ],
+      },
+    });
+    if (!count) return NextResponse.json({ success: false, error: 'Connection not found' }, { status: 404 });
+    return NextResponse.json({ success: true, data: { id: connectionId } });
+  } catch (error) {
+    logServerError('Delete connection error:', error);
+    return NextResponse.json({ success: false, error: 'Internal server error' }, { status: 500 });
+  }
+}

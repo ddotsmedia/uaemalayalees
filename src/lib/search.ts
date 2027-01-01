@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/db';
 import { EMIRATES } from '@/lib/constants';
 
-export type SearchParams = { q?: string; emirate?: string; district?: string; skill?: string; college?: string; industry?: string; area?: string; helpType?: string };
+export type SearchParams = { q?: string; emirate?: string; district?: string; skill?: string; college?: string; company?: string; industry?: string; area?: string; helpType?: string };
 const HELP = ['CV_REVIEW', 'MENTORING', 'CAREER_ADVICE'];
 
 export function cleanParams(raw: Record<string, string | string[] | undefined>): SearchParams {
@@ -10,7 +10,7 @@ export function cleanParams(raw: Record<string, string | string[] | undefined>):
   return {
     q: one('q'),
     emirate: emirate && EMIRATES.some(e => e.slug === emirate) ? emirate : undefined,
-    district: one('district'), skill: one('skill'), college: one('college'), industry: one('industry'), area: one('area'),
+    district: one('district'), skill: one('skill'), college: one('college'), company: one('company'), industry: one('industry'), area: one('area'),
     helpType: one('helpType') && HELP.includes(one('helpType')!) ? one('helpType') : undefined,
   };
 }
@@ -38,6 +38,7 @@ export async function searchPeople(p: SearchParams) {
   if (p.helpType) where.helpTypes = { has: p.helpType };
   if (p.skill) where.skills = { some: { name: { contains: p.skill, mode: 'insensitive' } } };
   if (p.college) where.educations = { some: { school: { contains: p.college, mode: 'insensitive' } } };
+  if (p.company) where.experiences = { some: { company: { contains: p.company, mode: 'insensitive' } } };
   const rows = await prisma.personalProfile.findMany({
     where, take: 50,
     select: { userId: true, name: true, username: true, headline: true, emirate: true },

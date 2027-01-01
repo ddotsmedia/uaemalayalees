@@ -9,7 +9,7 @@ import { getRequestLocale } from '@/lib/locale-server';
 import ProfileActions, { type ConnectionState } from '@/components/profile/ProfileActions';
 import BlockButton from '@/components/safety/BlockButton';
 import ProfileTrust from '@/components/trust/ProfileTrust';
-import { networkDegree, recordProfileView } from '@/lib/network';
+import { mutualPeople, networkDegree, recordProfileView } from '@/lib/network';
 import ShareCard from '@/components/trust/ShareCard';
 import MessageButton from '@/components/messages/MessageButton';
 import ReportButton from '@/components/safety/ReportButton';
@@ -101,6 +101,7 @@ export default async function ProfilePage({ params }: Props) {
   const isSelf = viewerId === profile.userId;
   if (viewerId && !isSelf) await recordProfileView(viewerId, profile.userId);
   const degree = viewerId && !isSelf ? await networkDegree(viewerId, profile.userId) : null;
+  const mutuals = degree && degree.mutual > 0 ? await mutualPeople(viewerId!, profile.userId) : [];
   const blockRow = viewerId && !isSelf
     ? await prisma.block.findUnique({ where: { blockerId_blockedId: { blockerId: viewerId, blockedId: profile.userId } }, select: { id: true } })
     : null;
@@ -177,6 +178,12 @@ export default async function ProfilePage({ params }: Props) {
                   )}
                 </div>
               </div>
+
+              {mutuals.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+                  {mutuals.map(m => <li key={m.username}><a href={profilePath(m.username)} className="badge">{m.name}</a></li>)}
+                </ul>
+              )}
 
               {/* About */}
               {profile.bio && (
