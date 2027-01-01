@@ -19,14 +19,16 @@
     "messages": "Messages",
     "alerts": "Alerts",
     "network": "Network",
-    "groups": "Groups"
+    "groups": "Groups",
+    "findPeople": "Find people",
+    "tagline": "Professional network"
   },
   "language": {
     "label": "Language",
     "switchTo": "മലയാളം"
   },
   "footer": {
-    "tagline": "Connecting Malayalees across the UAE"
+    "tagline": "The professional network for Malayalees in the UAE"
   },
   "onboarding": {
     "title": "Set up your profile",
@@ -231,21 +233,37 @@
     "lastUpdated": "Draft, not yet published"
   },
   "home": {
-    "heroTitle": "Your Malayalee community across the Emirates",
-    "heroLead": "Jobs, homes, events and trusted contacts in one place.",
-    "join": "Join the community",
-    "tilesTitle": "Explore",
-    "tileCommunity": "Community",
-    "tileCommunityText": "Groups, people and emirate pages",
-    "tileJobs": "Jobs",
-    "tileJobsText": "Open roles near you",
-    "tileEvents": "Events",
-    "tileEventsText": "Meetups and community events",
-    "tileCalendar": "Festival calendar",
-    "tileCalendarText": "Onam, Vishu, Eid, Diwali and more",
+    "heroTitle": "The professional network for Malayalees in the UAE",
+    "heroLead": "Build your profile, connect with Malayalee professionals across all seven Emirates, find mentors and referrals, and discover jobs.",
+    "join": "Create your free profile",
     "latestJobs": "Latest jobs",
     "latestEvents": "Upcoming events",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "eyebrow": "For Malayalees living and working in the UAE",
+    "findPeople": "Find professionals",
+    "openNetwork": "Open my network",
+    "openFeed": "Open my feed",
+    "featuresTitle": "What you can do here",
+    "profileTitle": "Your professional profile",
+    "profileText": "Show your work, education and skills.",
+    "peopleTitle": "Find Malayalee professionals",
+    "peopleText": "Search by emirate, job, company, college or home district.",
+    "connectTitle": "Connect and message",
+    "connectText": "Send connection requests and chat with your contacts.",
+    "mentorsTitle": "Mentors and referrals",
+    "mentorsText": "Get career advice, and referrals from people inside companies.",
+    "jobsTitle": "Jobs",
+    "jobsText": "See openings across the UAE and apply.",
+    "groupsTitle": "Groups and events",
+    "groupsText": "Join professional and community groups and meetups.",
+    "howTitle": "How it works",
+    "step1Title": "Create your profile",
+    "step1Text": "Sign in with email or a social account. It takes a few minutes.",
+    "step2Title": "Build your network",
+    "step2Text": "Find people you know and new contacts in your field.",
+    "step3Title": "Grow your career",
+    "step3Text": "Ask for advice, referrals and introductions.",
+    "emiratesTitle": "Professionals across the Emirates"
   },
   "hub": {
     "title": "Community",

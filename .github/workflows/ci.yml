@@ -79,3 +79,12 @@ jobs:
 
       - name: Build and end-to-end tests
         run: npx playwright test
+
+      - name: Keep page screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 7

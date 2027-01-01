@@ -16,6 +16,15 @@ const ITEMS = [
   { href: '/search', key: 'nav.search' },
 ] as const;
 
+// Visitors see only pages they can open without signing in.
+const GUEST_ITEMS = [
+  { href: '/', key: 'nav.home' },
+  { href: '/search', key: 'nav.findPeople' },
+  { href: '/jobs', key: 'nav.jobs' },
+  { href: '/groups', key: 'nav.groups' },
+  { href: '/events', key: 'nav.events' },
+] as const;
+
 function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -26,6 +35,7 @@ function Badge({ n }: { n: number }) {
 
 export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messageCount }: { locale: Locale; signedIn: boolean; isAdmin: boolean; alertCount: number; messageCount: number }) {
   const pathname = usePathname() || '/';
+  const items = signedIn ? ITEMS : GUEST_ITEMS;
   const [open, setOpenState] = useState(false);
   // Kept in session storage so the menu stays open when the language changes (the page refreshes).
   useEffect(() => {
@@ -54,10 +64,13 @@ export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messa
 
   return (
     <div className="container-content flex items-center justify-between gap-3 py-3">
-      <Link href="/" className="whitespace-nowrap text-lg font-bold text-deep">UAE Malayalees</Link>
+      <Link href="/" className="whitespace-nowrap leading-tight">
+        <span className="block text-lg font-bold text-deep">UAE Malayalees</span>
+        <span className="block text-xs text-text-secondary">{t(locale, 'nav.tagline')}</span>
+      </Link>
 
       <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
-        {ITEMS.map(i => (
+        {items.map(i => (
           <Link key={i.href} href={i.href} className={linkClass(i.href)} aria-current={isActive(pathname, i.href) ? 'page' : undefined}>
             {t(locale, i.key)}
           </Link>
@@ -80,7 +93,7 @@ export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messa
       {open && (
         <nav id="mobile-menu" aria-label="Main menu" className="absolute left-0 right-0 top-full z-20 border-b border-border bg-card p-4 shadow-md xl:hidden">
           <div className="flex flex-col gap-1">
-            {ITEMS.map(i => (
+            {items.map(i => (
               <Link key={i.href} href={i.href} className={linkClass(i.href)} onClick={() => setOpen(false)}>{t(locale, i.key)}</Link>
             ))}
             {account}

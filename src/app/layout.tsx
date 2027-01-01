@@ -29,8 +29,10 @@ const malayalamFont = localFont({
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'UAE Malayalees - Connect with Malayalees in UAE',
-  description: 'Discover and connect with Malayalee individuals and businesses across UAE',
+  metadataBase: new URL(process.env.NEXTAUTH_URL || 'https://uaemalayalees.com'),
+  title: 'UAE Malayalees | Professional network for Malayalees in the UAE',
+  description: 'Build your profile, connect with Malayalee professionals across the UAE, find mentors and referrals, and discover jobs.',
+  openGraph: { siteName: 'UAE Malayalees', type: 'website' },
   manifest: '/manifest.webmanifest',
   icons: {
     icon: '/favicon.ico',
