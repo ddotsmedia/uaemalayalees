@@ -4,7 +4,7 @@ import { signIn } from './helpers/auth';
 
 const RUN = Date.now().toString(36);
 // A small real PNG; the page converts it to JPEG before upload
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP4z8DAwMDAxMDAwMDAAAANHQEDK+mmmwAAAABJRU5ErkJggg==', 'base64');
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeUlEQVR4nO3PwQkAIBDAsNvATX06v0P4CEKhA6Szzv664YIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALGtCCBrSgAS1oQAsa0IIGtKABLWhACxrQgga0oAEtaEALHru5GzDiczfnBgAAAABJRU5ErkJggg==', 'base64');
 
 test('a guest cannot upload a photo', async ({ request }) => {
   expect((await request.put('/api/me/photo', { data: 'x' })).status()).toBe(401);
@@ -14,8 +14,11 @@ test('create a profile with photo, education, link and suggested skills', async 
   test.setTimeout(120_000);
   await signIn(page, `photo-${info.project.name}-${RUN}@example.test`);
   await page.goto('/onboarding');
-  await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
-  await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible();
+  // Retried: the file can be chosen before the page has finished loading its script
+  await expect(async () => {
+    await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
+    await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 2000 });
+  }).toPass();
   await page.getByLabel('Full name').fill('Photo Test');
   await page.locator('#ob-bio').fill('Accountant in Dubai.');
   await page.locator('#ob-emirate').selectOption('dubai');
