@@ -63,11 +63,11 @@ export default async function Directory({ locale, viewerId, raw }: { locale: Loc
   const filtered = Object.keys(raw).some(k => k !== 'tab' && one(raw, k));
   const [suggestions, me] = await Promise.all([
     filtered ? Promise.resolve([]) : suggestPeople(viewerId, 3),
-    prisma.personalProfile.findUnique({ where: { userId: viewerId }, select: { photoUrl: true, headline: true, industry: true, emirate: true, area: true, bio: true, helpTypes: true, _count: { select: { skills: true, experiences: true, educations: true } } } }),
+    prisma.personalProfile.findUnique({ where: { userId: viewerId }, select: { photoUrl: true, headline: true, emirate: true, area: true, languages: true, _count: { select: { skills: true, experiences: true, educations: true } } } }),
   ]);
   const suggested = suggestions.length ? ((await prisma.personalProfile.findMany({ where: { userId: { in: suggestions.map(s => s.userId) } }, select })) as Person[]) : [];
   const { states, mutual } = await relationsFor(viewerId, [...new Set([...people, ...suggested].map(p => p.userId))]);
-  const strength = me && profileStrength({ ...me, skills: me._count.skills, experiences: me._count.experiences, educations: me._count.educations });
+  const strength = me && profileStrength({ ...me, skillCount: me._count.skills, experienceCount: me._count.experiences, educationCount: me._count.educations, languageCount: me.languages.length });
   const card = (p: Person, reasons?: string[]) => <PersonCard locale={locale} person={p} saved={saved.has(p.userId)} isSelf={p.userId === viewerId} connection={states.get(p.userId) ?? 'none'} mutual={mutual.get(p.userId) ?? 0} reasons={reasons} />;
 
   const check = (name: string, value: string, label: string) => (
@@ -125,10 +125,10 @@ export default async function Directory({ locale, viewerId, raw }: { locale: Loc
 
   return (
     <div className="space-y-6">
-      {strength && strength.percent < 100 && (
+      {strength && strength.score < 100 && (
         <section aria-labelledby="strength" className="card space-y-2">
-          <h2 id="strength" className="font-semibold">{tf(locale, 'people.strength', { percent: strength.percent })}</h2>
-          <progress max={100} value={strength.percent} aria-labelledby="strength" className="h-2 w-full accent-primary" />
+          <h2 id="strength" className="font-semibold">{tf(locale, 'people.strength', { percent: strength.score })}</h2>
+          <progress max={100} value={strength.score} aria-labelledby="strength" className="h-2 w-full accent-primary" />
           <p className="text-sm text-text-secondary">{t(locale, 'people.addNext')} {strength.missing.slice(0, 4).map(m => t(locale, `people.miss_${m}`)).join(', ')}</p>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link href="/settings/profile" className="text-primary underline">{t(locale, 'people.editProfile')}</Link>

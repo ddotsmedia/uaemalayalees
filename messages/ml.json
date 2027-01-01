@@ -783,12 +783,11 @@
     "editWork": "ജോലി വിവരങ്ങൾ തിരുത്തുക",
     "miss_photo": "ഫോട്ടോ",
     "miss_headline": "ജോലിപ്പേര്",
-    "miss_industry": "വ്യവസായ മേഖല",
-    "miss_place": "എമിറേറ്റും സ്ഥലവും",
-    "miss_about": "നിങ്ങളെക്കുറിച്ച്",
-    "miss_skills": "3 കഴിവുകൾ",
-    "miss_work": "ജോലി ചരിത്രം",
+    "miss_emirate": "എമിറേറ്റ്",
+    "miss_area": "സ്ഥലം",
+    "miss_work experience": "ജോലി ചരിത്രം",
     "miss_education": "വിദ്യാഭ്യാസം",
-    "miss_help": "എങ്ങനെ സഹായിക്കാം"
+    "miss_three skills": "3 കഴിവുകൾ",
+    "miss_a language": "ഒരു ഭാഷ"
   }
 }

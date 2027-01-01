@@ -94,6 +94,7 @@ test('follow and connect buttons on a profile', async ({ browser }, info) => {
   await d.page.getByRole('button', { name: 'Follow', exact: true }).click();
   await expect(d.page.getByRole('button', { name: 'Following' })).toBeVisible();
   await d.page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await d.page.getByRole('button', { name: 'Send request' }).click();
   await expect(d.page.getByText('Request sent')).toBeVisible();
   await c.context.close();
   await d.context.close();

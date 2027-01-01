@@ -77,7 +77,7 @@ test('connect with a note and see profile strength', async ({ browser }, info) =
   await a.page.getByRole('button', { name: 'Connect', exact: true }).click();
   await a.page.getByLabel('Add a short note (optional)').fill('We met at the Onam event');
   await a.page.getByRole('button', { name: 'Send request' }).click();
-  await expect(a.page.getByText('Requested', { exact: false }).first()).toBeVisible();
+  await expect(a.page.getByText('Request sent')).toBeVisible();
 
   await b.page.goto('/network?tab=mine');
   await expect(b.page.getByText('We met at the Onam event')).toBeVisible();

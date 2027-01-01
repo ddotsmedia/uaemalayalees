@@ -783,12 +783,11 @@
     "editWork": "Edit work details",
     "miss_photo": "photo",
     "miss_headline": "job title",
-    "miss_industry": "industry",
-    "miss_place": "emirate and area",
-    "miss_about": "about you",
-    "miss_skills": "3 skills",
-    "miss_work": "work history",
+    "miss_emirate": "emirate",
+    "miss_area": "area",
+    "miss_work experience": "work experience",
     "miss_education": "education",
-    "miss_help": "how you can help"
+    "miss_three skills": "3 skills",
+    "miss_a language": "a language"
   }
 }
