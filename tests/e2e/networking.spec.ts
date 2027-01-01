@@ -49,3 +49,20 @@ test('withdraw, remove and invite', async ({ browser }, info) => {
   await a.context.close();
   await b.context.close();
 });
+
+test('people directory: industry tiles, filters and saving', async ({ browser }, info) => {
+  test.setTimeout(150_000);
+  const size = info.project.use.viewport!;
+  const a = await member(browser, size, `d1-${info.project.name}`, 'Deepa Test');
+  const b = await member(browser, size, `d2-${info.project.name}`, 'Dileep Test');
+  const targetId = await userId(b.page);
+  expect((await a.page.request.put('/api/me/saved', { data: { targetId, saved: true } })).status()).toBe(200);
+  expect((await a.page.request.put('/api/me/saved', { data: { targetId: 'nobody', saved: true } })).status()).toBe(404);
+
+  await a.page.goto('/network?industry=Healthcare&help=MENTORING&exp=mid&openToWork=1');
+  await expect(a.page.getByRole('link', { name: 'Healthcare' })).toBeVisible();
+  await expect(a.page.getByText(/\d+ members/)).toBeVisible();
+  expect(await a.page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await a.context.close();
+  await b.context.close();
+});

@@ -6,56 +6,16 @@ import { getRequestLocale } from '@/lib/locale-server';
 import { t, tf } from '@/lib/i18n';
 import { Card } from '@/components/ui';
 import { profilePath } from '@/lib/profile-path';
-import { suggestPeople } from '@/lib/network';
 import { aiEnabled } from '@/lib/ai';
-import { cleanParams, searchPeople } from '@/lib/search';
-import { EMIRATES, KERALA_DISTRICTS } from '@/lib/constants';
+import { cleanParams } from '@/lib/search';
+import Directory from '@/components/people/Directory';
 import { inputClass } from '@/components/profile/ProfileFields';
 import { EndConnectionButton, InviteFriends } from '@/components/network/ConnectionTools';
 import MessageButton from '@/components/messages/MessageButton';
 import AiAssist from '@/components/network/AiAssist';
-import { ConnectSuggestion, ProfileExtrasForm, RequestRow } from '@/components/network/NetworkClient';
+import { ProfileExtrasForm, RequestRow } from '@/components/network/NetworkClient';
 
 type Tab = 'find' | 'mine';
-
-// Filters are shown as a side column on desktop and as a drawer on phones. Same fields in both.
-function FilterFields({ locale, p }: { locale: Parameters<typeof t>[0]; p: ReturnType<typeof cleanParams> }) {
-  return (
-    <div className="space-y-3 text-sm">
-      <label className="block font-medium">{t(locale, 'community.emirate')}
-        <select name="emirate" defaultValue={p.emirate ?? ''} className={inputClass}>
-          <option value="">{t(locale, 'network.allEmirates')}</option>
-          {EMIRATES.map(e => <option key={e.slug} value={e.slug}>{e.name}</option>)}
-        </select>
-      </label>
-      <label className="block font-medium">{t(locale, 'network.area')}
-        <input name="area" defaultValue={p.area ?? ''} maxLength={80} className={inputClass} />
-      </label>
-      <label className="block font-medium">{t(locale, 'network.industry')}
-        <input name="industry" defaultValue={p.industry ?? ''} maxLength={60} className={inputClass} />
-      </label>
-      <label className="block font-medium">{t(locale, 'network.district')}
-        <select name="district" defaultValue={p.district ?? ''} className={inputClass}>
-          <option value="">{t(locale, 'network.allDistricts')}</option>
-          {KERALA_DISTRICTS.map(d => <option key={d} value={d}>{d}</option>)}
-        </select>
-      </label>
-      {(['company', 'college', 'skill'] as const).map(k => (
-        <label key={k} className="block font-medium">{t(locale, `network.${k}`)}
-          <input name={k} defaultValue={p[k] ?? ''} maxLength={80} className={inputClass} />
-        </label>
-      ))}
-      <fieldset className="space-y-1">
-        <legend className="font-medium">{t(locale, 'network.helpFilter')}</legend>
-        {[['CV_REVIEW', t(locale, 'network.helpCv')], ['MENTORING', t(locale, 'network.helpMentoring')], ['CAREER_ADVICE', t(locale, 'network.helpCareer')]].map(([k, label]) => (
-          <label key={k} className="flex items-center gap-2"><input type="radio" name="helpType" value={k} defaultChecked={p.helpType === k} />{label}</label>
-        ))}
-        <label className="flex items-center gap-2"><input type="radio" name="helpType" value="" defaultChecked={!p.helpType} />{t(locale, 'network.anyHelp')}</label>
-      </fieldset>
-      <button type="submit" className="btn-primary w-full px-4 py-2 text-sm">{t(locale, 'network.applyFilters')}</button>
-    </div>
-  );
-}
 
 export default async function NetworkPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const viewerId = await getViewerId();
@@ -76,72 +36,27 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
   );
 
   if (tab === 'find') {
-    const filtering = !!(p.q || p.emirate || p.area || p.industry || p.helpType || p.district || p.company || p.college || p.skill);
-    const [people, suggestions] = await Promise.all([
-      searchPeople(p),
-      filtering ? Promise.resolve([]) : suggestPeople(viewerId, 12),
-    ]);
-    const cards = (filtering ? people.filter(x => x.userId !== viewerId).map(x => ({ userId: x.userId, name: x.name, username: x.username, headline: x.headline, reasons: [] as string[] })) : suggestions);
     return (
-      <main className="space-y-0">
-        <section className="bg-soft px-4 py-8 md:py-10">
-          <div className="container-content space-y-4">
-            <h1 className="text-3xl font-bold text-deep md:text-4xl">{t(locale, 'network.heroTitle')}</h1>
-            <p className="text-text-secondary">{t(locale, 'network.heroLead')}</p>
-            <form method="get" className="flex max-w-2xl flex-col gap-2 sm:flex-row">
-              <input type="hidden" name="tab" value="find" />
-              <label htmlFor="net-q" className="sr-only">{t(locale, 'network.searchLabel')}</label>
-              <input id="net-q" name="q" defaultValue={p.q ?? ''} maxLength={80} placeholder={t(locale, 'network.searchPlaceholder')} className={inputClass} />
-              <button type="submit" className="btn-primary px-5 py-2.5 text-sm">{t(locale, 'network.search')}</button>
-            </form>
-          </div>
-        </section>
-
-        <div className="container-content py-6">
-          {showBanner && (
-            <section className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-soft p-4">
-              <div>
-                <p className="font-semibold">{t(locale, 'network.createBannerTitle')}</p>
-                <p className="text-sm text-text-secondary">{t(locale, 'network.createBannerText')}</p>
-              </div>
-              <Link href={me ? '/settings/professional' : '/onboarding'} className="btn-primary px-4 py-2 text-sm">{t(locale, 'network.createProfile')}</Link>
-            </section>
-          )}
-          <div className="grid gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
-            <aside className="hidden md:block">
-              <form method="get" className="card space-y-3">
-                <input type="hidden" name="tab" value="find" />
-                {p.q && <input type="hidden" name="q" value={p.q} />}
-                <h2 className="font-semibold">{t(locale, 'network.filters')}</h2>
-                <FilterFields locale={locale} p={p} />
-              </form>
-            </aside>
-            <section className="space-y-4">
-              <details className="card md:hidden">
-                <summary className="cursor-pointer font-semibold">{t(locale, 'network.filters')}</summary>
-                <form method="get" className="mt-3 space-y-3">
-                  <input type="hidden" name="tab" value="find" />
-                  {p.q && <input type="hidden" name="q" value={p.q} />}
-                  <FilterFields locale={locale} p={p} />
-                </form>
-              </details>
-              {tabBar}
-              {cards.length === 0 && <p className="text-sm text-text-secondary">{t(locale, 'network.noResults')}</p>}
-              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {cards.map(c => (
-                  <li key={c.userId}>
-                    <Card className="flex h-full flex-col gap-2">
-                      <Link href={profilePath(c.username)} className="font-semibold text-primary">{c.name}</Link>
-                      {c.headline && <p className="text-sm text-text-secondary">{c.headline}</p>}
-                      {c.reasons.length > 0 && <ul className="text-xs text-text-secondary">{c.reasons.slice(0, 3).map(r => <li key={r}>{r}</li>)}</ul>}
-                      <div className="mt-auto pt-2"><ConnectSuggestion locale={locale} userId={c.userId} /></div>
-                    </Card>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
+      <main className="container-content space-y-5 py-6">
+        <div className="space-y-3">
+          <h1 className="text-3xl font-bold text-deep">{t(locale, 'network.heroTitle')}</h1>
+          <form method="get" className="flex max-w-2xl flex-col gap-2 sm:flex-row">
+            <label htmlFor="net-q" className="sr-only">{t(locale, 'network.searchLabel')}</label>
+            <input id="net-q" name="q" defaultValue={p.q ?? ''} maxLength={80} placeholder={t(locale, 'network.searchPlaceholder')} className={inputClass} />
+            <button type="submit" className="btn-primary px-5 py-2.5 text-sm">{t(locale, 'network.search')}</button>
+          </form>
         </div>
+        {showBanner && (
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-soft p-4">
+            <div>
+              <p className="font-semibold">{t(locale, 'network.createBannerTitle')}</p>
+              <p className="text-sm text-text-secondary">{t(locale, 'network.createBannerText')}</p>
+            </div>
+            <Link href={me ? '/settings/professional' : '/onboarding'} className="btn-primary px-4 py-2 text-sm">{t(locale, 'network.createProfile')}</Link>
+          </section>
+        )}
+        {tabBar}
+        <Directory locale={locale} viewerId={viewerId} raw={raw} />
       </main>
     );
   }

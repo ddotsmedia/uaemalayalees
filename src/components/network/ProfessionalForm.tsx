@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { EMIRATES } from '@/lib/constants';
+import { HELP_OPTIONS, INDUSTRIES } from '@/lib/people';
+import { t } from '@/lib/i18n';
 import { inputClass } from '@/components/profile/ProfileFields';
 
 type Data = {
@@ -10,7 +12,7 @@ type Data = {
   approvalStatus: string; approvalNote: string | null;
 };
 
-const HELP = [['CV_REVIEW', 'CV review'], ['MENTORING', 'Mentoring'], ['CAREER_ADVICE', 'Career advice']] as const;
+const HELP = HELP_OPTIONS.map(k => [k, t('en', `people.help_${k}`)] as const);
 const STATUS: Record<string, string> = { NONE: 'Not sent for approval', PENDING: 'Waiting for approval', APPROVED: 'Approved and shown', REJECTED: 'Not approved' };
 
 // Professional details. Saving a change to a listed profile sends it back for approval.
@@ -49,7 +51,10 @@ export default function ProfessionalForm() {
       <p className="text-sm"><span className="badge">{STATUS[data.approvalStatus] ?? data.approvalStatus}</span></p>
       {data.approvalStatus === 'REJECTED' && data.approvalNote && <p className="rounded-lg bg-warning-bg p-3 text-sm text-warning-text">Reason: {data.approvalNote}</p>}
       <label className="block text-sm font-medium">Job title<input maxLength={120} value={data.headline ?? ''} onChange={e => set({ headline: e.target.value })} className={inputClass} /></label>
-      <label className="block text-sm font-medium">Industry<input maxLength={60} value={data.industry ?? ''} onChange={e => set({ industry: e.target.value })} className={inputClass} /></label>
+      <label className="block text-sm font-medium">Industry<select value={data.industry ?? ''} onChange={e => set({ industry: e.target.value || null })} className={inputClass}>
+        <option value="">Choose</option>
+        {[...new Set([...INDUSTRIES, ...(data.industry ? [data.industry] : [])])].map(i => <option key={i} value={i}>{i}</option>)}
+      </select></label>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-medium">Emirate<select value={data.emirate ?? ''} onChange={e => set({ emirate: e.target.value || null })} className={inputClass}>
           <option value="">Choose</option>{EMIRATES.map(em => <option key={em.slug} value={em.slug}>{em.name}</option>)}

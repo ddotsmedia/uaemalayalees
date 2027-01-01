@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS "SavedProfile" (
+  "userId" TEXT NOT NULL,
+  "targetId" TEXT NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "SavedProfile_pkey" PRIMARY KEY ("userId", "targetId"),
+  CONSTRAINT "SavedProfile_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT "SavedProfile_targetId_fkey" FOREIGN KEY ("targetId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE
+);

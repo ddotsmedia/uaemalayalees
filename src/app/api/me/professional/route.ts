@@ -3,9 +3,8 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/api-auth';
 import { EMIRATES } from '@/lib/constants';
+import { HELP_OPTIONS } from '@/lib/people';
 import { logServerError } from '@/lib/error-log';
-
-const HELP_TYPES = ['CV_REVIEW', 'MENTORING', 'CAREER_ADVICE'] as const;
 
 const schema = z.object({
   headline: z.string().trim().max(120).nullable().optional(),
@@ -16,7 +15,7 @@ const schema = z.object({
   yearsExperience: z.number().int().min(0).max(60).nullable().optional(),
   openToWork: z.boolean().optional(),
   hiring: z.boolean().optional(),
-  helpTypes: z.array(z.enum(HELP_TYPES)).max(3).optional(),
+  helpTypes: z.array(z.enum(HELP_OPTIONS)).max(HELP_OPTIONS.length).optional(),
   listed: z.boolean().optional(),
 });
 
