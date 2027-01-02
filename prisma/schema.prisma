@@ -60,6 +60,10 @@ enum ReportReason {
 // ============================================================================
 
 model User {
+  helpRequests         HelpRequest[]
+  notesWritten         PrivateNote[] @relation("NoteWriter")
+  notesAbout           PrivateNote[] @relation("NoteTarget")
+  memberAlerts         MemberAlert[]
   savedJobs            SavedJob[]
   savedByMe            SavedProfile[] @relation("SavedBy")
   savedBy              SavedProfile[] @relation("SavedTarget")
@@ -177,6 +181,7 @@ model Session {
 // ============================================================================
 
 model PersonalProfile {
+  workDomain      String?
   yearsExperience      Int?
   hiring               Boolean          @default(false)
   helpTypes            String[]         @default([])   // CV_REVIEW | MENTORING | CAREER_ADVICE
@@ -879,6 +884,7 @@ model Event {
 }
 
 model Rsvp {
+  checkedInAt     DateTime?
   id              String     @id @default(cuid())
   eventId         String
   userId          String
@@ -1468,4 +1474,40 @@ model SavedJob {
   job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
   @@id([userId, jobId])
+}
+
+model HelpRequest {
+  id        String   @id @default(cuid())
+  userId    String
+  kind      String
+  emirate   String?
+  text      String
+  open      Boolean  @default(true)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([open, createdAt])
+}
+
+model PrivateNote {
+  userId    String
+  targetId  String
+  text      String
+  updatedAt DateTime @default(now())
+  user      User     @relation("NoteWriter", fields: [userId], references: [id], onDelete: Cascade)
+  target    User     @relation("NoteTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@id([userId, targetId])
+}
+
+model MemberAlert {
+  id       String   @id @default(cuid())
+  userId   String
+  industry String   @default("")
+  emirate  String   @default("")
+  keyword  String   @default("")
+  seenAt   DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

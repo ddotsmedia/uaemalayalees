@@ -1,3 +1,4 @@
+import { AlertRow, SaveAlert } from './Extras';
 import Link from 'next/link';
 import { Banknote, Briefcase, Cpu, Fuel, GraduationCap, HardHat, HeartPulse, Landmark, LayoutGrid, Megaphone, PiggyBank, Truck, UtensilsCrossed } from 'lucide-react';
 import { prisma } from '@/lib/db';
@@ -14,7 +15,7 @@ const ICONS = [PiggyBank, Landmark, HardHat, Fuel, HeartPulse, Cpu, GraduationCa
 
 const select = {
   userId: true, name: true, username: true, headline: true, photoUrl: true, area: true, industry: true,
-  yearsExperience: true, openToWork: true, hiring: true, helpTypes: true, skills: { select: { name: true }, take: 4 },
+  yearsExperience: true, openToWork: true, hiring: true, helpTypes: true, workDomain: true, skills: { select: { name: true }, take: 4 },
 };
 
 type Raw = Record<string, string | string[] | undefined>;
@@ -69,6 +70,22 @@ export default async function Directory({ locale, viewerId, raw }: { locale: Loc
   const { states, mutual } = await relationsFor(viewerId, [...new Set([...people, ...suggested].map(p => p.userId))]);
   const strength = me && profileStrength({ ...me, skillCount: me._count.skills, experienceCount: me._count.experiences, educationCount: me._count.educations, languageCount: me.languages.length });
   const card = (p: Person, reasons?: string[]) => <PersonCard locale={locale} person={p} saved={saved.has(p.userId)} isSelf={p.userId === viewerId} connection={states.get(p.userId) ?? 'none'} mutual={mutual.get(p.userId) ?? 0} reasons={reasons} />;
+
+  // Shortcuts use the viewer's own district, college and area.
+  const own = await prisma.personalProfile.findUnique({ where: { userId: viewerId }, select: { nativePlace: true, area: true, educations: { select: { school: true }, take: 1 } } });
+  const shortcuts: Array<[string, Record<string, string>]> = [];
+  if (own?.nativePlace) shortcuts.push(['fromDistrict', { district: own.nativePlace }]);
+  if (own?.educations[0]) shortcuts.push(['fromCollege', { college: own.educations[0].school }]);
+  if (own?.area) shortcuts.push(['inArea', { area: own.area }]);
+  const alerts = await prisma.memberAlert.findMany({ where: { userId: viewerId }, take: 10 });
+  const fresh = await Promise.all(alerts.map(a => prisma.personalProfile.count({
+    where: {
+      active: true, listed: true, approvalStatus: 'APPROVED', userId: { notIn: [...hidden, viewerId] }, approvalUpdatedAt: { gt: a.seenAt },
+      ...(a.industry ? { industry: { contains: a.industry, mode: 'insensitive' } } : {}),
+      ...(a.emirate ? { emirate: a.emirate } : {}),
+      ...(a.keyword ? { OR: [{ headline: { contains: a.keyword, mode: 'insensitive' } }, { skills: { some: { name: { contains: a.keyword, mode: 'insensitive' } } } }] } : {}),
+    },
+  })));
 
   const check = (name: string, value: string, label: string) => (
     <label key={value} className="flex min-h-[32px] items-center gap-2"><input type="checkbox" name={name} value={value} defaultChecked={many(raw, name).includes(value)} className="h-4 w-4" />{label}</label>
@@ -125,6 +142,19 @@ export default async function Directory({ locale, viewerId, raw }: { locale: Loc
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <Link href="/help" className="btn-primary inline-flex min-h-[44px] items-center px-4 text-sm">{t(locale, 'more.helpBoard')}</Link>
+        {shortcuts.map(([key, params]) => <Link key={key} href={`/network?${new URLSearchParams(params)}`} className="inline-flex min-h-[44px] items-center rounded-full border border-border bg-card px-4 text-sm">{t(locale, `more.${key}`)}</Link>)}
+        {(industry || emirate || q) && <SaveAlert locale={locale} industry={industry ?? ''} emirate={emirate ?? ''} keyword={q ?? ''} />}
+      </div>
+      {alerts.length > 0 && (
+        <ul aria-label={t(locale, 'more.myAlerts')} className="flex flex-wrap gap-2">
+          {alerts.map((a, i) => {
+            const params = Object.fromEntries(Object.entries({ industry: a.industry, emirate: a.emirate, q: a.keyword }).filter(([, v]) => v));
+            return <AlertRow key={a.id} id={a.id} fresh={fresh[i]} removeLabel={t(locale, 'more.remove')} href={`/network?${new URLSearchParams(params)}`} label={Object.values(params).join(' · ')} />;
+          })}
+        </ul>
+      )}
       {strength && strength.score < 100 && (
         <section aria-labelledby="strength" className="card space-y-2">
           <h2 id="strength" className="font-semibold">{tf(locale, 'people.strength', { percent: strength.score })}</h2>

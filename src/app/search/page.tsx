@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           </section>
           <section aria-labelledby="sr-events" className="space-y-3">
             <h2 id="sr-events" className="text-lg font-semibold text-deep">{t(locale, 'search.events')}</h2>
-            <ul className="flex flex-wrap gap-2 text-sm">{others.events.map(e => <li key={e.id}><Link href={`/events#${e.id}`} className="badge">{e.title}</Link></li>)}</ul>
+            <ul className="flex flex-wrap gap-2 text-sm">{others.events.map(e => <li key={e.id}><Link href={`/events/${e.id}`} className="badge">{e.title}</Link></li>)}</ul>
           </section>
           <section aria-labelledby="sr-jobs" className="space-y-3">
             <h2 id="sr-jobs" className="text-lg font-semibold text-deep">{t(locale, 'search.jobs')}</h2>

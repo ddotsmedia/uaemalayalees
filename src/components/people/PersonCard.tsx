@@ -9,7 +9,7 @@ import ConnectButton, { type ConnectionState } from './ConnectButton';
 
 export type Person = {
   userId: string; name: string; username: string; headline: string | null; photoUrl: string | null; area: string | null;
-  industry: string | null; yearsExperience: number | null; openToWork: boolean; hiring: boolean; helpTypes: string[]; skills: { name: string }[];
+  industry: string | null; yearsExperience: number | null; openToWork: boolean; hiring: boolean; helpTypes: string[]; workDomain: string | null; skills: { name: string }[];
 };
 
 const BANNERS = ['bg-[#8a4b07]', 'bg-[#1b6b3a]', 'bg-[#1f6f7a]', 'bg-[#7a2e4d]', 'bg-[#34489a]'];
@@ -38,6 +38,7 @@ export default function PersonCard({ locale, person: p, saved, isSelf, connectio
         <Avatar person={p} className="-mt-12 h-24 w-24 border-4 border-card" />
         <h3 className="text-lg font-bold">{p.name}</h3>
         {p.headline && <p>{p.headline}</p>}
+        {p.workDomain && <p className="text-xs font-semibold text-primary">✓ {t(locale, 'more.verifiedAt')} {p.workDomain}</p>}
         {p.area && <p className="inline-flex items-center gap-1 text-sm text-text-secondary"><MapPin size={14} aria-hidden="true" />{p.area}</p>}
         {mutual > 0 && <p className="text-sm font-semibold text-primary">{tf(locale, 'people.mutual', { count: mutual })}</p>}
         {reasons && reasons.length > 0 && <p className="text-xs text-text-secondary">{reasons.slice(0, 2).join(' · ')}</p>}

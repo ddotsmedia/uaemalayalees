@@ -22,7 +22,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
   const locale = await getRequestLocale();
   const viewerId = await getViewerId();
   const events = await prisma.event.findMany({
-    where: { startsAt: { gte: new Date() }, ...(validEmirate ? { emirate: validEmirate } : {}) },
+    // Events stay listed for 12 hours after they start, while check-in is open.
+    where: { startsAt: { gte: new Date(Date.now() - 12 * 3600000) }, ...(validEmirate ? { emirate: validEmirate } : {}) },
     select: { id: true, endsAt: true, title: true, kind: true, emirate: true, location: true, startsAt: true, organizerId: true, groupId: true },
     orderBy: { startsAt: 'asc' },
     take: 100,
@@ -54,7 +55,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             <li key={e.id} id={e.id} className="card space-y-2">
               <h2 className="font-medium">
                 {e.kind === 'FESTIVAL' && <span className="mr-2"><Tag tone="accent">{t(locale, 'community.festival')}</Tag></span>}
-                {e.title}
+                <a href={`/events/${e.id}`} className="text-primary underline">{e.title}</a>
               </h2>
               <p className="text-sm text-text-secondary">
                 {formatWhen(e.startsAt, locale)} · {e.location} · {emirateName(e.emirate)}

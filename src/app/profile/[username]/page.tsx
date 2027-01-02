@@ -1,3 +1,5 @@
+import { NoteBox } from '@/components/people/Extras';
+import { WhatsAppShare } from '@/components/jobs/JobActions';
 import { JsonLd, SITE_URL } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -259,6 +261,9 @@ export default async function ProfilePage({ params }: Props) {
         <div className="space-y-6">
           {/* Share link and QR code */}
           <ShareCard locale={locale} username={profile.username} />
+          <WhatsAppShare locale={locale} text={`${profile.name} · ${SITE_URL}${profilePath(profile.username)}`} />
+          {profile.workDomain && <p className="card text-sm font-semibold">✓ {t(locale, 'more.verifiedAt')} {profile.workDomain}</p>}
+          {viewerId && !isSelf && <NoteBox locale={locale} targetId={profile.userId} initial={(await prisma.privateNote.findUnique({ where: { userId_targetId: { userId: viewerId, targetId: profile.userId } }, select: { text: true } }))?.text ?? ''} />}
         </div>
       </div>
     </main>
