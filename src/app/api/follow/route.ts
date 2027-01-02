@@ -133,8 +133,8 @@ export async function GET(request: NextRequest) {
       follows.map(async f => ({
         id: f.id,
         followerId: f.followerId,
-        followerProfile: await prisma.personalProfile.findUnique({
-          where: { userId: f.followerId },
+        followerProfile: await prisma.personalProfile.findFirst({
+          where: { userId: f.followerId, active: true },
           select: {
             userId: true,
             username: true,
