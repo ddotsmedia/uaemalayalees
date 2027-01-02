@@ -82,6 +82,7 @@ export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messa
         <span className="ml-2 flex items-center gap-1">{account}</span>
       </nav>
 
+      <Link href="/businesses" className="btn-primary ml-auto inline-flex min-h-[44px] items-center px-3 text-sm xl:hidden" onClick={() => setOpen(false)}>{t(locale, 'nav.businesses')}</Link>
       <button
         type="button"
         className="btn-secondary px-4 py-2 text-sm xl:hidden"
