@@ -21,7 +21,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const category = BUSINESS_CATEGORIES.find(c => c.slug === slug);
   if (!category) notFound();
-  const emirate = EMIRATES.find(e => e.slug === (await searchParams).emirate);
+  const { emirate: wanted } = await searchParams;
+  const emirate = EMIRATES.find(e => e.slug === wanted);
   const rows = await prisma.businessPage.findMany({
     where: { active: true, category: { slug }, ...(emirate ? { locations: { array_contains: [{ emirate: emirate.name }] } } : {}) },
     orderBy: [{ verified: 'desc' }, { createdAt: 'desc' }],
