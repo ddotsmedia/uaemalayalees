@@ -8,7 +8,8 @@ test('create a business page and find it', async ({ page, request }, info) => {
 
   await signIn(page, `biz-${info.project.name}-${Date.now().toString(36)}@example.test`);
   await page.goto('/onboarding');
-  await page.getByLabel('Full name').fill('Anil Test');
+  await page.getByLabel('First name').fill('Anil');
+  await page.getByLabel('Second name').fill('Test');
   await page.locator('#ob-emirate').selectOption('dubai');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();

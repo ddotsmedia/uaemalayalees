@@ -1,4 +1,4 @@
-// Profile strength: share of eight basic items that are filled in.
+// Profile strength: share of seven basic items that are filled in.
 export type StrengthInput = {
   photoUrl: string | null;
   headline: string | null;
@@ -13,7 +13,6 @@ export type StrengthInput = {
 export function profileStrength(input: StrengthInput): { score: number; missing: string[] } {
   const checks: Array<[string, boolean]> = [
     ['photo', !!input.photoUrl],
-    ['headline', !!input.headline?.trim()],
     ['emirate', !!input.emirate],
     ['area', !!input.area?.trim()],
     ['work experience', input.experienceCount >= 1],

@@ -26,7 +26,8 @@ test('onboarding creates the profile and privacy choices (EN)', async ({ browser
   const c = await session(browser, info.project.use.viewport!);
   await signIn(c.page, EMAIL.c);
   await c.page.goto('/onboarding');
-  await c.page.getByLabel('Full name').fill('Meera Test');
+  await c.page.getByLabel('First name').fill('Meera');
+  await c.page.getByLabel('Second name').fill('Test');
   await c.page.locator('#ob-emirate').selectOption('dubai');
   await c.page.getByRole('button', { name: 'Next' }).click();
   await c.page.getByLabel('Job title').fill('Nurse');
@@ -48,13 +49,13 @@ test('profile editor saves fields and enforces privacy on the server', async ({ 
   const c = await session(browser, info.project.use.viewport!);
   await signIn(c.page, EMAIL.c);
   await c.page.goto('/settings/profile');
-  await c.page.getByLabel('Headline').fill('Senior nurse');
+  await c.page.getByLabel('About').fill('Senior nurse');
   await c.page.getByRole('button', { name: 'Save changes' }).click();
   await expect(c.page.getByRole('status')).toHaveText('Saved');
   const user = await me(c.page);
   const guest = await browser.newContext({ viewport: info.project.use.viewport! });
   const view = await (await guest.request.get(`/api/profiles/${user.id}`)).json();
-  expect(view.data.headline).toBe('Senior nurse');
+  expect(view.data.bio).toBe('Senior nurse');
   expect(view.data.phone).toBeNull();
   expect(JSON.stringify(view)).not.toContain(EMAIL.c);
   await guest.close();

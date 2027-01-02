@@ -9,7 +9,8 @@ async function member(browser: Browser, viewport: { width: number; height: numbe
   const page = await context.newPage();
   await signIn(page, `net-${tag}-${RUN}@example.test`);
   await page.goto('/onboarding');
-  await page.getByLabel('Full name').fill(name);
+  await page.getByLabel('First name').fill(name.split(' ')[0]);
+  await page.getByLabel('Second name').fill(name.split(' ').slice(1).join(' ') || 'Test');
   await page.locator('#ob-emirate').selectOption('dubai');
   for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Finish' }).click();

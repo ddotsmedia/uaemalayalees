@@ -8,6 +8,7 @@ import { KERALA_DISTRICTS } from '@/lib/constants';
 import { t, tf, type Locale } from '@/lib/i18n';
 import type { VisibilityLevel } from '@/lib/visibility';
 import { EmirateSelect, VisibilitySelect, inputClass, splitList } from './ProfileFields';
+import NameFields from './NameFields';
 import { Chips, cleanLinks, LANGUAGE_IDEAS, LinkFields, PhotoPicker, SKILL_IDEAS, uploadPhoto } from './ProfileExtras';
 import { profilePath } from '@/lib/profile-path';
 
@@ -18,7 +19,7 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [basics, setBasics] = useState({ name: '', headline: '', emirate: '', area: '', nativePlace: '' });
+  const [basics, setBasics] = useState({ name: '', emirate: '', area: '', nativePlace: '' });
   const [work, setWork] = useState({ title: '', company: '' });
   const [skills, setSkills] = useState('');
   const [languages, setLanguages] = useState('');
@@ -34,7 +35,7 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
     cvVisibility: 'CONNECTIONS',
   });
 
-  const basicsOk = basics.name.trim().length >= 2 && basics.emirate !== '';
+  const basicsOk = basics.name.trim().split(/\s+/).length >= 2 && basics.emirate !== '';
 
   async function finish() {
     setBusy(true);
@@ -45,7 +46,7 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: basics.name.trim(),
-          headline: basics.headline.trim() || undefined,
+          headline: work.title.trim() && work.company.trim() ? `${work.title.trim()} at ${work.company.trim()}`.slice(0, 200) : undefined,
           nativePlace: basics.nativePlace || undefined,
         }),
       });
@@ -118,14 +119,7 @@ export default function OnboardingWizard({ locale }: { locale: Locale }) {
         {step === 1 && (
           <>
             <PhotoPicker locale={locale} preview={photo?.url ?? ''} onPick={blob => setPhoto({ blob, url: URL.createObjectURL(blob) })} onRemove={() => setPhoto(null)} />
-            <label htmlFor="ob-name" className="block text-sm font-medium">
-              {t(locale, 'onboarding.name')}
-              <input id="ob-name" required minLength={2} value={basics.name} onChange={e => setBasics({ ...basics, name: e.target.value })} className={inputClass} />
-            </label>
-            <label htmlFor="ob-headline" className="block text-sm font-medium">
-              {t(locale, 'onboarding.headline')}
-              <input id="ob-headline" value={basics.headline} onChange={e => setBasics({ ...basics, headline: e.target.value })} className={inputClass} />
-            </label>
+            <NameFields locale={locale} id="ob-name" value={basics.name} onChange={name => setBasics(b => ({ ...b, name }))} />
             <label htmlFor="ob-bio" className="block text-sm font-medium">
               {t(locale, 'editor.bio')}
               <textarea id="ob-bio" rows={3} maxLength={500} value={bio} onChange={e => setBio(e.target.value)} className={inputClass} />

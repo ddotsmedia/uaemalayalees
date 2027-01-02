@@ -19,7 +19,8 @@ test('create a profile with photo, education, link and suggested skills', async 
     await page.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.getByRole('button', { name: 'Remove' })).toBeVisible({ timeout: 2000 });
   }).toPass();
-  await page.getByLabel('Full name').fill('Photo Test');
+  await page.getByLabel('First name').fill('Photo');
+  await page.getByLabel('Second name').fill('Test');
   await page.locator('#ob-bio').fill('Accountant in Dubai.');
   await page.locator('#ob-emirate').selectOption('dubai');
   await page.getByRole('button', { name: 'Next' }).click();

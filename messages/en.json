@@ -59,7 +59,9 @@
     "selectEmirate": "Choose an emirate",
     "optional": "optional",
     "errorSave": "Could not save. Please try again.",
-    "needName": "Please enter your name and emirate."
+    "needName": "Please enter your first name, second name and emirate.",
+    "firstName": "First name",
+    "secondName": "Second name"
   },
   "visibility": {
     "EVERYONE": "Everyone",

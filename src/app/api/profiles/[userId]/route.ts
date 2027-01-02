@@ -119,7 +119,8 @@ export async function PATCH(
     const parsed = profileUpdateSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: parsed.error.issues[0]?.message ?? 'Invalid input' },
+        // Name the field, so the person knows what to correct.
+        { success: false, error: parsed.error.issues[0] ? `${parsed.error.issues[0].path.join(' ') || 'Input'}: ${parsed.error.issues[0].message}` : 'Invalid input' },
         { status: 400 }
       );
     }
@@ -128,7 +129,7 @@ export async function PATCH(
     if (phoneDigits) {
       const taken = await prisma.user.findFirst({ where: { phone: phoneDigits, NOT: { id: userId } }, select: { id: true } });
       if (taken) {
-        return NextResponse.json({ success: false, error: 'That phone number is already in use' }, { status: 409 });
+        return NextResponse.json({ success: false, error: 'That phone number is already used by another account. Clear the phone box or use another number.' }, { status: 409 });
       }
     }
 

@@ -6,6 +6,7 @@ import { profileStrength } from '@/lib/profile-strength';
 import type { VisibilityLevel } from '@/lib/visibility';
 import { EmirateSelect, VisibilitySelect, inputClass, splitList } from './ProfileFields';
 import { Chips, cleanLinks, LANGUAGE_IDEAS, LinkFields, PhotoPicker, SKILL_IDEAS, uploadPhoto, type Links } from './ProfileExtras';
+import NameFields from './NameFields';
 import { KERALA_DISTRICTS } from '@/lib/constants';
 
 export type EditorInitial = {
@@ -78,13 +79,19 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
     setBusy(true);
     setStatus('');
     setError('');
+    if (form.name.trim().split(/\s+/).length < 2) {
+      setBusy(false);
+      return setError(t(locale, 'onboarding.needName'));
+    }
+    const work = experiences.find(e => e.title && e.company);
     try {
       const res = await fetch(`/api/profiles/${form.userId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name,
-          headline: form.headline || null,
+          // No headline box: one is filled from current work when the profile has none.
+          ...(!form.headline && work ? { headline: `${work.title} at ${work.company}`.slice(0, 200) } : {}),
           bio: form.bio || null,
           links: cleanLinks(links),
           nativePlace: form.nativePlace || null,
@@ -122,19 +129,9 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
         </p>
       </header>
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      {status && <p role="status" className="text-sm text-text-secondary">{status}</p>}
-
       <section className="space-y-4" aria-label={t(locale, 'editor.basicsSection')}>
         <PhotoPicker locale={locale} preview={form.photoUrl} onPick={b => void changePhoto(b)} onRemove={() => void changePhoto(null)} />
-        <label htmlFor="pe-name" className="block text-sm font-medium">
-          {t(locale, 'onboarding.name')}
-          <input id="pe-name" required minLength={2} value={form.name} onChange={e => setField('name', e.target.value)} className={inputClass} />
-        </label>
-        <label htmlFor="pe-headline" className="block text-sm font-medium">
-          {t(locale, 'onboarding.headline')}
-          <input id="pe-headline" value={form.headline} onChange={e => setField('headline', e.target.value)} className={inputClass} />
-        </label>
+        <NameFields locale={locale} id="pe-name" value={form.name} onChange={name => setField('name', name)} />
         <label htmlFor="pe-bio" className="block text-sm font-medium">
           {t(locale, 'editor.bio')}
           <textarea id="pe-bio" rows={3} value={form.bio} onChange={e => setField('bio', e.target.value)} className={inputClass} />
@@ -231,7 +228,10 @@ export default function ProfileEditor({ locale, initial }: { locale: Locale; ini
       </section>
 
 
-      <div className="sticky bottom-0 bg-bg py-3">
+      <div className="sticky bottom-0 space-y-2 bg-bg py-3">
+        {/* Messages sit beside the button, where the person is looking when they press it. */}
+        {error && <p role="alert" className="rounded-lg bg-warning-bg p-3 text-sm font-medium text-warning-text">{error}</p>}
+        {status && <p role="status" className="rounded-lg bg-soft p-3 text-sm font-medium text-primary">{status}</p>}
         <button type="button" className="btn-primary w-full" disabled={busy} onClick={() => void save()}>
           {busy ? t(locale, 'onboarding.saving') : t(locale, 'editor.save')}
         </button>

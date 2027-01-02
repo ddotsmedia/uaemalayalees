@@ -71,7 +71,7 @@ describe('profileStrength', () => {
   });
   it('lists what is missing', () => {
     const r = profileStrength({ ...full, photoUrl: null, skillCount: 2 });
-    expect(r.score).toBe(75);
+    expect(r.score).toBe(71);
     expect(r.missing).toEqual(['photo', 'three skills']);
   });
 });
