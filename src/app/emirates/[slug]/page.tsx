@@ -71,7 +71,7 @@ export default async function EmiratePage({ params }: { params: Promise<{ slug: 
         </ul>
       </section>
       <section aria-labelledby="em-businesses" className="space-y-3">
-        <h2 id="em-businesses" className="text-xl font-semibold">Businesses in {name} by category</h2>
+        <h2 id="em-businesses" className="text-xl font-semibold">Businesses by category</h2>
         <CategoryDirectory emirate={slug} />
       </section>
       <JsonLd data={breadcrumbs([['Home', '/'], [name, `/emirates/${slug}`]])} />
