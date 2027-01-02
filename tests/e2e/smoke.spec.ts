@@ -51,7 +51,7 @@ test('email code endpoint rejects a malformed email', async ({ request }) => {
 test.describe('signed-out access', () => {
   test('admin pages send signed-out visitors to sign-in', async ({ page }) => {
     await page.goto('/admin/moderation');
-    await expect(page).toHaveURL(/\/auth\/signin/);
+    await expect(page).toHaveURL(/\/admin-login/);
   });
 
   test('admin API returns 401 when signed out', async ({ request }) => {

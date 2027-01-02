@@ -58,7 +58,7 @@ export default function HeaderNav({ locale, signedIn, isAdmin, alertCount, messa
       <Link href="/settings/profile" className={linkClass('/settings/profile')} onClick={() => setOpen(false)}>{t(locale, 'nav.profile')}</Link>
       <Link href="/messages" className={linkClass('/messages')} onClick={() => setOpen(false)}>{t(locale, 'nav.messages')}{messageCount > 0 && <Badge n={messageCount} />}</Link>
       <Link href="/alerts" className={linkClass('/alerts')} onClick={() => setOpen(false)}>{t(locale, 'nav.alerts')}{alertCount > 0 && <Badge n={alertCount} />}</Link>
-      {isAdmin && <Link href="/admin/moderation" className={linkClass('/admin')} onClick={() => setOpen(false)}>{t(locale, 'nav.admin')}</Link>}
+      {isAdmin && <Link href="/admin" className={linkClass('/admin')} onClick={() => setOpen(false)}>{t(locale, 'nav.admin')}</Link>}
     </>
   ) : (
     <Link href="/auth/signin" className="btn-primary px-4 py-2 text-sm" onClick={() => setOpen(false)}>{t(locale, 'nav.signIn')}</Link>

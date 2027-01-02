@@ -11,7 +11,7 @@ test.describe('professional network: signed out', () => {
   test('network and professional settings send visitors to sign-in', async ({ page }) => {
     for (const path of ['/network', '/network?tab=mine', '/settings/professional', '/admin/approvals']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/auth\/signin/);
+      await expect(page).toHaveURL(/\/(auth\/signin|admin-login)/);
     }
   });
 });

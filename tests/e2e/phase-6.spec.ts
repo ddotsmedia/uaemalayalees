@@ -15,7 +15,7 @@ test.describe('admin batch: signed out', () => {
   test('new admin pages send visitors to sign-in', async ({ page }) => {
     for (const path of ['/admin/pages', '/admin/rules', '/admin/feedback', '/admin/system', '/admin/invites', '/admin/official']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/auth\/signin/);
+      await expect(page).toHaveURL(/\/admin-login/);
     }
   });
 

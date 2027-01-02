@@ -2,6 +2,7 @@ import { JsonLd, ORGANIZATION } from '@/lib/seo';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 
+import PublicOnly from '@/components/PublicOnly';
 import SiteHeader from '@/components/SiteHeader';
 import ServiceWorker from '@/components/ServiceWorker';
 import { getRequestLocale } from '@/lib/locale-server';
@@ -52,11 +53,13 @@ export default async function RootLayout({
     <html lang={locale} className={`${manrope.variable} ${malayalamFont.variable}`} suppressHydrationWarning>
       <body className="bg-bg text-text transition-colors duration-300">
         <JsonLd data={ORGANIZATION} />
-        <AnnouncementBanner />
-        <SiteHeader locale={locale} />
+        <PublicOnly>
+          <AnnouncementBanner />
+          <SiteHeader locale={locale} />
+        </PublicOnly>
         <ServiceWorker />
         {children}
-        <footer className="mt-12 border-t border-border print:hidden">
+        <PublicOnly><footer className="mt-12 border-t border-border print:hidden">
           <div className="container-content flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-text-secondary">
             <span>{t(locale, 'footer.tagline')}</span>
             <nav aria-label="Legal" className="flex flex-wrap gap-4">
@@ -69,7 +72,7 @@ export default async function RootLayout({
               <a href="/settings/account" className="hover:text-primary">{t(locale, 'account.title')}</a>
             </nav>
           </div>
-        </footer>
+        </footer></PublicOnly>
       </body>
     </html>
   );

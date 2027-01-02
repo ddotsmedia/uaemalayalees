@@ -7,19 +7,19 @@ import { prisma } from '@/lib/db';
 // Every admin page is checked on the server. Moderators see the moderation queue only.
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const auth = await requireModerator();
-  if (!auth.ok) redirect(auth.response.status === 401 ? '/auth/signin' : '/');
+  if (!auth.ok) redirect(auth.response.status === 401 ? '/admin-login' : '/');
   const me = await prisma.user.findUnique({ where: { id: auth.userId }, select: { role: true } });
   const isAdmin = me?.role === 'ADMIN';
 
   const adminLinks = [
-    ['/admin', 'Dashboard'], ['/admin/members', 'Members'], ['/admin/moderation', 'Moderation'],
+    ['/admin', 'Dashboard'], ['/admin/members', 'Members'], ['/admin/approvals', 'Profile approvals'], ['/admin/businesses', 'Businesses'], ['/admin/moderation', 'Moderation'],
     ['/admin/content', 'Content'], ['/admin/announcements', 'Announcements'], ['/admin/settings', 'Feature switches'],
     ['/admin/analytics', 'Analytics'], ['/admin/festivals', 'Festivals'], 
     ['/admin/official', 'Official content'], ['/admin/categories', 'Categories'], ['/admin/locations', 'Locations'],
     ['/admin/invites', 'Invite links'], ['/admin/pages', 'Pages'], ['/admin/rules', 'Blocked words'], ['/admin/feedback', 'Feedback'],
-    ['/admin/system', 'System'], ['/admin/audit', 'Audit log'],
+    ['/admin/system', 'System'], ['/admin/audit', 'Audit log'], ['/admin/security', 'Admin password'],
   ] as const;
-  const moderatorLinks = [['/admin/moderation', 'Moderation']] as const;
+  const moderatorLinks = [['/admin/moderation', 'Moderation'], ['/admin/security', 'Admin password']] as const;
   const links = isAdmin ? adminLinks : moderatorLinks;
 
   return (

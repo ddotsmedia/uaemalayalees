@@ -14,13 +14,13 @@ export async function assertAdminPage(): Promise<void> {
   const auth = await requireAdmin();
   if (!auth.ok) {
     const mod = await requireModerator();
-    redirect(mod.ok ? '/admin/moderation' : '/auth/signin');
+    redirect(mod.ok ? '/admin/moderation' : '/admin-login');
   }
 }
 
 export async function assertModeratorPage(): Promise<void> {
   const auth = await requireModerator();
-  if (!auth.ok) redirect('/auth/signin');
+  if (!auth.ok) redirect('/admin-login');
 }
 
 // Feature switches. Stored in SiteSetting; a missing key means the feature is on.

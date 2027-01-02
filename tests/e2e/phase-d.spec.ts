@@ -14,9 +14,9 @@ test.describe('profile trust, help, services and admin: signed out', () => {
 
   test('admin pages send visitors to sign-in', async ({ page }) => {
     await page.goto('/admin/analytics');
-    await expect(page).toHaveURL(/\/auth\/signin/);
+    await expect(page).toHaveURL(/\/admin-login/);
     await page.goto('/admin/festivals');
-    await expect(page).toHaveURL(/\/auth\/signin/);
+    await expect(page).toHaveURL(/\/admin-login/);
   });
 
   test('public pages load for guests', async ({ page }) => {

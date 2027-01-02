@@ -8,7 +8,7 @@ test.describe('intelligence and admin: signed out', () => {
 
   test('admin analytics sends visitors to sign-in', async ({ page }) => {
     await page.goto('/admin/analytics');
-    await expect(page).toHaveURL(/\/auth\/signin/);
+    await expect(page).toHaveURL(/\/admin-login/);
   });
 
   test('privacy, terms and guidelines state that the drafts are pending legal review', async ({ page }) => {

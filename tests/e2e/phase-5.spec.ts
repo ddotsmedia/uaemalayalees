@@ -13,7 +13,7 @@ test.describe('admin and owner link: signed out', () => {
   test('admin pages send visitors to sign-in', async ({ page }) => {
     for (const path of ['/admin', '/admin/members', '/admin/audit', '/admin/settings']) {
       await page.goto(path);
-      await expect(page).toHaveURL(/\/auth\/signin/);
+      await expect(page).toHaveURL(/\/admin-login/);
     }
   });
 

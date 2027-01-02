@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import redis from '@/lib/redis';
 import { assertAdminPage } from '@/lib/admin';
 import { Card } from '@/components/ui';
+import AdminOverview from '@/components/admin/AdminOverview';
 
 const ADDON_VARS = ['RESEND_API_KEY', 'EMAIL_FROM', 'R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET_NAME', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'VAPID_SUBJECT', 'GROQ_API_KEY', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'];
 const RANGES = [7, 30, 90] as const;
@@ -67,6 +68,8 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <a href={`/api/admin/export/dashboard?days=${days}`} className="btn-secondary px-3 py-1.5">CSV</a>
         </nav>
       </div>
+      <AdminOverview />
+
       <ul className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
           ['Members', members], ['Active members', active], ['Open reports', reports], [`Sign-ups (${days} days)`, signups.length],

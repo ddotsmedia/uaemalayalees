@@ -5,6 +5,7 @@ import FacebookProvider from 'next-auth/providers/facebook';
 import type { OAuthConfig } from 'next-auth/providers/oauth';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, verifyEmailCode } from '@/lib/email-code';
+import { checkAdminPassword } from '@/lib/admin-password';
 import { consumeOwnerToken, ownerAttemptAllowed } from '@/lib/owner-link';
 import { liftExpiredSuspensions } from '@/lib/sanctions';
 import { claimUnverified, isSocialProvider, linkSocialLogin, socialCredentials, type SocialIdentity, type SocialProvider } from '@/lib/social-login';
@@ -57,6 +58,20 @@ const providers: NextAuthOptions['providers'] = [
       await prisma.loginEvent.create({ data: { userId: user.id, method: 'email-code' } }).catch(() => undefined);
       const current = await prisma.user.findUnique({ where: { id: user.id }, select: { active: true } });
       if (!current?.active) return null;
+      return { id: user.id, email: user.email };
+    },
+  }),
+  // Admin panel username and password. Only for active admins and moderators who set one.
+  CredentialsProvider({
+    id: 'admin-password',
+    name: 'Admin password',
+    credentials: { username: { label: 'Username', type: 'text' }, password: { label: 'Password', type: 'password' } },
+    async authorize(credentials, req) {
+      const userId = await checkAdminPassword(credentials?.username, credentials?.password, String(req?.headers?.['x-forwarded-for'] ?? ''));
+      if (!userId) return null;
+      const user = await prisma.user.findUnique({ where: { id: userId }, select: { id: true, email: true } });
+      if (!user) return null;
+      await prisma.auditLog.create({ data: { userId, action: 'admin_password_sign_in', resource: 'auth', resourceId: userId } }).catch(() => undefined);
       return { id: user.id, email: user.email };
     },
   }),
@@ -118,6 +133,7 @@ export const authOptions: NextAuthOptions = {
           return token;
         }
       }
+      if (account) token.via = account.provider;
       if (account && isSocialProvider(account.provider)) {
         const outcome = await linkSocialLogin(identityFrom(account.provider, account.providerAccountId, profile));
         if (outcome.ok) token.uid = outcome.userId;

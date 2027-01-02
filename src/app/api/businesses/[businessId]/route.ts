@@ -16,12 +16,12 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const admin = await isAdminUser(auth.userId);
   const body: unknown = await request.json().catch(() => null);
 
-  // Only admins set the verified badge.
-  const badge = z.strictObject({ verified: z.boolean() }).safeParse(body);
+  // Only admins set the verified badge, or hide and restore a page.
+  const badge = z.union([z.strictObject({ verified: z.boolean() }), z.strictObject({ active: z.boolean() })]).safeParse(body);
   if (badge.success) {
     if (!admin) return forbidden('Admin access required');
     await prisma.businessPage.update({ where: { id: businessId }, data: badge.data });
-    await audit(auth.userId, 'business.verify', 'BusinessPage', businessId, badge.data);
+    await audit(auth.userId, 'verified' in badge.data ? 'business.verify' : 'business.visibility', 'BusinessPage', businessId, badge.data);
     return NextResponse.json({ success: true, data: badge.data });
   }
 
