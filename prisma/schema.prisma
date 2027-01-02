@@ -253,6 +253,11 @@ model BusinessPage {
   contact         Json? // { email, phone, whatsapp, website }
   hours           Json? // { mon: { open, close }, ... }
   locations       Json? // [{ emirate, city, area, address, coordinates: { lat, lng } }]
+  tagline         String?
+  companySize     String?
+  foundedYear     Int?
+  specialties     String[]  @default([])
+  hiring          Boolean   @default(false)
   verified        Boolean  @default(false)
   active          Boolean  @default(true)
   createdAt       DateTime @default(now())

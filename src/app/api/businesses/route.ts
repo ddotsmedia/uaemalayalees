@@ -2,123 +2,42 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { generateSlug } from '@/lib/utils';
 import { requireUser } from '@/lib/api-auth';
+import { rateLimitRequest } from '@/lib/rate-limit';
 import { logServerError } from '@/lib/error-log';
+import { businessData, businessSchema, categoryIdFor, MAX_PAGES_PER_MEMBER } from '@/lib/business';
+
+const fail = (error: string, status: number) => NextResponse.json({ success: false, error }, { status });
 
 export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if (!auth.ok) return auth.response;
+  const limited = await rateLimitRequest(request, 'business:create', 10, 86400);
+  if (limited) return limited;
 
   try {
-    const body = await request.json();
+    const parsed = businessSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? 'Invalid input', 400);
     const ownerId = auth.userId;
-    const { name, categoryId, description } = body;
-
-    if (typeof name !== 'string' || !name.trim() || typeof categoryId !== 'string' || !categoryId) {
-      return NextResponse.json(
-        { success: false, error: 'Missing required fields' },
-        { status: 400 }
-      );
-    }
-
-    // Generate unique slug
-    let slug = generateSlug(name);
-    let attempts = 0;
-
-    while (attempts < 10) {
-      const existing = await prisma.businessPage.findUnique({
-        where: { slug },
-      });
-      if (!existing) break;
-      slug = generateSlug(name);
-      attempts++;
-    }
-
+    if (!(await prisma.personalProfile.findUnique({ where: { userId: ownerId }, select: { id: true } }))) return fail('Create your profile first', 400);
+    if ((await prisma.businessPage.count({ where: { ownerId, active: true } })) >= MAX_PAGES_PER_MEMBER) return fail(`You can manage up to ${MAX_PAGES_PER_MEMBER} business pages`, 400);
+    const categoryId = await categoryIdFor(parsed.data.categoryId);
+    if (!categoryId) return fail('Choose a category', 400);
     const business = await prisma.businessPage.create({
-      data: {
-        slug,
-        name,
-        ownerId,
-        categoryId,
-        description: description || null,
-        verified: false,
-      },
-      include: {
-        owner: { select: { id: true } },
-        category: true,
-      },
+      data: { ...businessData(parsed.data), slug: generateSlug(parsed.data.name), ownerId, categoryId },
+      select: { id: true, slug: true },
     });
-
-    // Add owner as team member
-    await prisma.businessTeamMember.create({
-      data: {
-        businessId: business.id,
-        userId: ownerId,
-        role: 'admin',
-      },
-    });
-
-    return NextResponse.json(
-      {
-        success: true,
-        data: business,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, data: business }, { status: 201 });
   } catch (error) {
     logServerError('Business creation error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
+    return fail('Internal server error', 500);
   }
 }
 
 export async function GET(request: NextRequest) {
-  try {
-    const searchParams = request.nextUrl.searchParams;
-    const slug = searchParams.get('slug');
-
-    if (slug) {
-      const business = await prisma.businessPage.findUnique({
-        where: { slug },
-        include: {
-          owner: {
-            select: {
-              id: true,
-            },
-          },
-          category: true,
-          teamMembers: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                },
-              },
-            },
-          },
-        },
-      });
-
-      if (!business) {
-        return NextResponse.json(
-          { success: false, error: 'Business not found' },
-          { status: 404 }
-        );
-      }
-
-      return NextResponse.json({ success: true, data: business });
-    }
-
-    return NextResponse.json(
-      { success: false, error: 'Missing query parameters' },
-      { status: 400 }
-    );
-  } catch (error) {
-    logServerError('Business fetch error:', error);
-    return NextResponse.json(
-      { success: false, error: 'Internal server error' },
-      { status: 500 }
-    );
-  }
+  const slug = request.nextUrl.searchParams.get('slug');
+  if (!slug) return fail('Missing query parameters', 400);
+  const business = await prisma.businessPage.findFirst({ where: { slug, active: true }, include: { category: true } });
+  if (!business) return fail('Business not found', 404);
+  const { ownerId: _owner, ...data } = business;
+  return NextResponse.json({ success: true, data });
 }

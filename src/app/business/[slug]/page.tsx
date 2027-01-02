@@ -1,243 +1,128 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/db';
+import { getViewerId } from '@/lib/session';
+import { getRequestLocale } from '@/lib/locale-server';
+import { isAdminUser } from '@/lib/api-auth';
+import { canManageBusiness } from '@/lib/business-access';
+import { openJobWhere } from '@/lib/jobs';
+import { profilePath } from '@/lib/profile-path';
+import { breadcrumbs, JsonLd, pageMeta, SITE_URL } from '@/lib/seo';
+import { DAYS, DAY_NAMES, type Contact, type Hours, type Place } from '@/lib/business';
+import { FollowBusiness, VerifyBusiness } from '@/components/business/BusinessActions';
+import ReportButton from '@/components/safety/ReportButton';
 
-export const revalidate = 60; // ISR: revalidate every 60 seconds
+export const dynamic = 'force-dynamic';
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
+type Props = { params: Promise<{ slug: string }> };
+
+const load = cache((slug: string) => prisma.businessPage.findFirst({
+  where: { slug, active: true },
+  include: { category: true, _count: { select: { followers: true } }, owner: { select: { personalProfile: { select: { name: true, username: true, active: true, listed: true, approvalStatus: true } } } } },
+}));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const business = await prisma.businessPage.findUnique({
-    where: { slug },
-  });
-
-  if (!business) {
-    return {
-      title: 'Business Not Found - UAE Malayalees',
-    };
-  }
-
-  return {
-    title: `${business.name} - UAE Malayalees`,
-    description: business.description || `Connect with ${business.name}`,
-    openGraph: {
-      title: business.name,
-      description: business.description ?? undefined,
-      images: business.logoUrl ? [business.logoUrl] : [],
-      url: `https://uaemalayalees.com/business/${business.slug}`,
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary',
-      title: business.name,
-      description: business.description ?? undefined,
-      images: business.logoUrl ? [business.logoUrl] : [],
-    },
-  };
-}
-
-async function getBusinessData(slug: string) {
-  return prisma.businessPage.findUnique({
-    where: { slug },
-    include: {
-      owner: {
-        select: {
-          id: true,
-        },
-      },
-      category: true,
-      teamMembers: {
-        include: {
-          user: {
-            select: {
-              id: true,
-            },
-          },
-        },
-      },
-      followers: {
-        select: { followerId: true },
-      },
-    },
-  });
+  const b = await load((await params).slug);
+  if (!b) return { title: 'Business not found | UAE Malayalees' };
+  return pageMeta(b.name, b.tagline || b.description?.slice(0, 160) || `${b.name} on UAE Malayalees`, `/business/${b.slug}`);
 }
 
 export default async function BusinessPage({ params }: Props) {
-  const business = await getBusinessData((await params).slug);
-
-  if (!business) {
-    notFound();
-  }
-
-  const followersCount = business.followers.length;
+  const b = await load((await params).slug);
+  if (!b) notFound();
+  const viewerId = await getViewerId();
+  const [admin, manages, follow, jobs, people, similar, locale] = await Promise.all([
+    viewerId ? isAdminUser(viewerId) : false,
+    viewerId ? canManageBusiness(viewerId, b.id) : false,
+    viewerId ? prisma.follow.findFirst({ where: { followerId: viewerId, targetBusinessPageId: b.id }, select: { id: true } }) : null,
+    prisma.job.findMany({ where: { ...openJobWhere(), company: { equals: b.name, mode: 'insensitive' } }, orderBy: { createdAt: 'desc' }, take: 10, select: { id: true, title: true, emirate: true } }),
+    prisma.personalProfile.findMany({ where: { active: true, listed: true, approvalStatus: 'APPROVED', experiences: { some: { company: { equals: b.name, mode: 'insensitive' } } } }, take: 12, select: { name: true, username: true, headline: true } }),
+    prisma.businessPage.findMany({ where: { active: true, categoryId: b.categoryId, id: { not: b.id } }, take: 4, orderBy: { createdAt: 'desc' }, select: { slug: true, name: true } }),
+    getRequestLocale(),
+  ]);
+  const contact = (b.contact ?? {}) as Contact;
+  const hours = (b.hours ?? {}) as Hours;
+  const place = (b.locations as Place[] | null)?.[0];
+  const address = [place?.address, place?.area, place?.emirate].filter(Boolean).join(', ');
+  const owner = b.owner.personalProfile;
+  const showOwner = owner && owner.active && owner.listed && owner.approvalStatus === 'APPROVED';
+  const url = `${SITE_URL}/business/${b.slug}`;
+  const btn = 'btn-secondary block w-full px-4 py-2 text-center text-sm';
 
   return (
-    <main className="container-content">
-      <div className="grid gap-8 md:grid-cols-3">
-        {/* Main Business */}
-        <div className="md:col-span-2 space-y-6">
-          {/* Hero Section */}
-          <div className="card relative overflow-hidden">
-            {/* Cover */}
-            <div className="h-48 bg-gradient-to-r from-primary to-accent" />
-
-            {/* Logo & Info */}
-            <div className="relative -mt-12 px-6 pb-6">
-              <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
-                {/* Logo */}
-                <div className="h-24 w-24 rounded-lg border-4 border-bg bg-bg-secondary overflow-hidden flex items-center justify-center flex-shrink-0">
-                  {business.logoUrl ? (
-                    <img
-                      src={business.logoUrl}
-                      alt={business.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-4xl">🏢</span>
-                  )}
-                </div>
-
-                {/* Name & Badge */}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-3xl font-bold text-text">
-                      {business.name}
-                    </h1>
-                    {business.verified && (
-                      <span
-                        className="flex items-center gap-1 text-sm font-medium text-primary"
-                        title="Verified business"
-                      >
-                        ✓
-                      </span>
-                    )}
-                  </div>
-                  {business.category && (
-                    <p className="text-lg text-text-secondary">
-                      {business.category.name}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* Description */}
-              {business.description && (
-                <div className="mt-4 text-text">
-                  <p>{business.description}</p>
-                </div>
-              )}
-
-              {/* Contact & Hours */}
-              <div className="mt-4 grid gap-4 md:grid-cols-2 py-4 border-t border-b border-border">
-                {/* Contact */}
-                {business.contact && (
-                  <div>
-                    <h3 className="font-semibold text-text mb-2">Contact</h3>
-                    <div className="space-y-1 text-sm text-text-secondary">
-                      {typeof business.contact === 'object' &&
-                        business.contact &&
-                        Object.entries(business.contact).map(
-                          ([key, value]: [string, any]) =>
-                            value && <div key={key}>{value}</div>
-                        )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Hours */}
-                {business.hours && (
-                  <div>
-                    <h3 className="font-semibold text-text mb-2">Hours</h3>
-                    <div className="space-y-1 text-sm text-text-secondary">
-                      {typeof business.hours === 'object' &&
-                        Object.entries(business.hours).slice(0, 3).map(
-                          ([day, times]: [string, any]) =>
-                            times && (
-                              <div key={day}>
-                                {day}: {times.open} - {times.close}
-                              </div>
-                            )
-                        )}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Stats */}
-              <div className="mt-4">
-                <div className="text-lg font-bold text-primary">
-                  {followersCount}
-                </div>
-                <div className="text-sm text-text-secondary">Followers</div>
-              </div>
+    <main className="container-content grid gap-5 py-6 md:grid-cols-3">
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Organization', name: b.name, url, description: b.description ?? b.tagline ?? undefined, logo: b.logoUrl ?? undefined, telephone: contact.phone || undefined, sameAs: contact.website ? [contact.website] : undefined, foundingDate: b.foundedYear?.toString(), address: place?.emirate ? { '@type': 'PostalAddress', streetAddress: place.address || undefined, addressLocality: place.area || undefined, addressRegion: place.emirate, addressCountry: 'AE' } : undefined }} />
+      <JsonLd data={breadcrumbs([['Home', '/'], ['Businesses', '/businesses'], [b.name, `/business/${b.slug}`]])} />
+      <div className="space-y-5 md:col-span-2">
+        <section className="card space-y-3">
+          {b.coverUrl ? <img src={b.coverUrl} alt="" className="h-40 w-full rounded-xl object-cover" /> : <div className="h-24 rounded-xl bg-soft" />}
+          <div className="flex items-center gap-3">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-soft text-3xl font-bold text-primary">
+              {b.logoUrl ? <img src={b.logoUrl} alt="" className="h-full w-full object-cover" /> : b.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-deep">{b.name}</h1>
+              <p className="text-sm text-text-secondary">{[b.category.name, place?.emirate, b.companySize && `${b.companySize} people`, b.foundedYear && `Since ${b.foundedYear}`].filter(Boolean).join(' · ')}</p>
+              <p className="text-sm text-text-secondary">{b._count.followers} following{b.verified && ' · ✓ Verified'}{b.hiring && ' · Hiring now'}</p>
             </div>
           </div>
-
-          {/* Team Section */}
-          {business.teamMembers.length > 0 && (
-            <div className="card">
-              <h2 className="text-lg font-semibold mb-4">Team</h2>
-              <div className="grid gap-4 md:grid-cols-2">
-                {business.teamMembers.map((member) => (
-                  <div key={member.id} className="flex items-center gap-3 p-3 rounded-lg bg-bg-secondary">
-                    <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center">
-                      👤
-                    </div>
-                    <div>
-                      <div className="font-medium text-text">
-                        Team member
-                      </div>
-                      <div className="text-sm text-text-secondary">
-                        {member.role}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Locations */}
-          {business.locations && (
-            <div className="card">
-              <h2 className="text-lg font-semibold mb-4">Locations</h2>
-              <div className="space-y-3">
-                {Array.isArray(business.locations) &&
-                  business.locations.map((loc: any, idx: number) => (
-                    <div key={idx} className="p-3 rounded-lg bg-bg-secondary">
-                      <div className="font-medium text-text">{loc.address}</div>
-                      <div className="text-sm text-text-secondary">
-                        {loc.area}, {loc.city}, {loc.emirate}
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-6">
-          {/* Action Buttons */}
-          <div className="card space-y-2">
-            <button className="btn-primary w-full">Follow</button>
-            <button className="btn-secondary w-full">Call</button>
-            <button className="btn-secondary w-full">WhatsApp</button>
-            <button className="btn-accent w-full">Get Quote</button>
-          </div>
-
-          {/* Similar Businesses (Empty for Phase 1) */}
-          <div className="card">
-            <h3 className="font-semibold mb-4">Similar Businesses</h3>
-            <p className="text-sm text-text-secondary">
-              Coming in Phase 2
-            </p>
-          </div>
-        </div>
+          {b.tagline && <p className="font-medium">{b.tagline}</p>}
+          {b.description && <p className="whitespace-pre-line">{b.description}</p>}
+          {b.specialties.length > 0 && <ul className="flex flex-wrap gap-2">{b.specialties.map(s => <li key={s} className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-primary">{s}</li>)}</ul>}
+        </section>
+        {jobs.length > 0 && (
+          <section className="card space-y-2">
+            <h2 className="text-lg font-semibold">Open jobs</h2>
+            <ul className="space-y-1">{jobs.map(j => <li key={j.id}><Link href={`/jobs/${j.id}`} className="text-primary">{j.title}</Link></li>)}</ul>
+          </section>
+        )}
+        {people.length > 0 && (
+          <section className="card space-y-2">
+            <h2 className="text-lg font-semibold">People who list this company</h2>
+            <ul className="space-y-1">{people.map(p => <li key={p.username}><Link href={profilePath(p.username)} className="text-primary">{p.name}</Link> <span className="text-sm text-text-secondary">{p.headline}</span></li>)}</ul>
+          </section>
+        )}
       </div>
+      <aside className="space-y-5">
+        <div className="card space-y-2">
+          {viewerId ? <FollowBusiness id={b.id} following={!!follow} /> : <Link href="/auth/signin" className="btn-primary block w-full px-4 py-2 text-center text-sm">Sign in to follow</Link>}
+          {contact.phone && <a href={`tel:${contact.phone}`} className={btn}>Call</a>}
+          {contact.whatsapp && <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} rel="noopener noreferrer" target="_blank" className={btn}>WhatsApp</a>}
+          {contact.email && <a href={`mailto:${contact.email}`} className={btn}>Email</a>}
+          {contact.website && /^https?:\/\//.test(contact.website) && <a href={contact.website} rel="noopener noreferrer nofollow" target="_blank" className={btn}>Website</a>}
+          <a href={`https://wa.me/?text=${encodeURIComponent(`${b.name} ${url}`)}`} rel="noopener noreferrer" target="_blank" className={btn}>Share on WhatsApp</a>
+          {manages || admin ? <Link href={`/business/${b.slug}/edit`} className={btn}>Edit page</Link> : null}
+          {admin && <VerifyBusiness id={b.id} verified={b.verified} />}
+          {!manages && <ReportButton locale={locale} targetType="business" targetId={b.id} signedIn={!!viewerId} />}
+        </div>
+        {address && (
+          <div className="card space-y-1 text-sm">
+            <h2 className="font-semibold">Location</h2>
+            <p>{address}</p>
+            <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${address}`)}`} rel="noopener noreferrer" target="_blank" className="text-primary">Open in Maps</a>
+          </div>
+        )}
+        {DAYS.some(d => hours[d]) && (
+          <div className="card text-sm">
+            <h2 className="mb-1 font-semibold">Opening hours</h2>
+            <dl>{DAYS.map(d => <div key={d} className="flex justify-between"><dt>{DAY_NAMES[d]}</dt><dd>{hours[d] ? `${hours[d].open} – ${hours[d].close}` : 'Closed'}</dd></div>)}</dl>
+          </div>
+        )}
+        {showOwner && (
+          <div className="card text-sm">
+            <h2 className="font-semibold">Managed by</h2>
+            <Link href={profilePath(owner.username)} className="text-primary">{owner.name}</Link>
+          </div>
+        )}
+        {similar.length > 0 && (
+          <div className="card space-y-1 text-sm">
+            <h2 className="font-semibold">Similar businesses</h2>
+            {similar.map(s => <Link key={s.slug} href={`/business/${s.slug}`} className="block text-primary">{s.name}</Link>)}
+          </div>
+        )}
+      </aside>
     </main>
   );
 }

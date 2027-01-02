@@ -16,18 +16,20 @@ const getSitemapRows = unstable_cache(
       prisma.personalProfile.findMany({ where: { active: true, listed: true, approvalStatus: 'APPROVED' }, select: { username: true, updatedAt: true }, take: 10000 }),
       prisma.job.findMany({ where: openJobWhere(), select: { id: true, updatedAt: true }, take: 5000 }),
       prisma.group.findMany({ select: { id: true }, take: 5000 }),
+      prisma.businessPage.findMany({ where: { active: true }, select: { slug: true, updatedAt: true }, take: 5000 }),
     ]),
-  ['sitemap-rows-v2'],
+  ['sitemap-rows-v3'],
   { revalidate: 3600 }
 );
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [profiles, jobs, groups] = await getSitemapRows();
-  const pages = ['', '/about', '/jobs', '/events', '/groups', '/search', '/contact', '/privacy', '/terms', '/guidelines', ...EMIRATES.map(e => `/emirates/${e.slug}`)];
+  const [profiles, jobs, groups, businesses] = await getSitemapRows();
+  const pages = ['', '/about', '/businesses', '/jobs', '/events', '/groups', '/search', '/contact', '/privacy', '/terms', '/guidelines', ...EMIRATES.map(e => `/emirates/${e.slug}`)];
   return [
     ...pages.map(p => ({ url: `${SITE_URL}${p}` })),
     ...profiles.map(p => ({ url: `${SITE_URL}${profilePath(p.username)}`, lastModified: p.updatedAt })),
     ...jobs.map(j => ({ url: `${SITE_URL}/jobs/${j.id}`, lastModified: j.updatedAt })),
+    ...businesses.map(b => ({ url: `${SITE_URL}/business/${b.slug}`, lastModified: b.updatedAt })),
     ...groups.map(g => ({ url: `${SITE_URL}/groups/${g.id}` })),
   ];
 }

@@ -10,6 +10,7 @@ const ITEMS = [
   { href: '/', key: 'nav.home' },
   { href: '/feed', key: 'nav.feed' },
   { href: '/network', key: 'nav.network' },
+  { href: '/businesses', key: 'nav.businesses' },
   { href: '/groups', key: 'nav.groups' },
   { href: '/events', key: 'nav.events' },
   { href: '/jobs', key: 'nav.jobs' },
@@ -20,6 +21,7 @@ const ITEMS = [
 const GUEST_ITEMS = [
   { href: '/', key: 'nav.home' },
   { href: '/search', key: 'nav.findPeople' },
+  { href: '/businesses', key: 'nav.businesses' },
   { href: '/jobs', key: 'nav.jobs' },
   { href: '/groups', key: 'nav.groups' },
   { href: '/events', key: 'nav.events' },
