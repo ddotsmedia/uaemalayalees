@@ -40,7 +40,7 @@ export default async function Home() {
   const lead = locale === 'ml' && heroRow?.bodyMl ? heroRow.bodyMl : heroRow?.bodyEn ?? t(locale, 'home.heroLead');
 
   return (
-    <main className="space-y-10 pb-14">
+    <main className="space-y-6 pb-14">
       <section className="bg-deep text-white">
         <div className="container-content py-6 text-center md:py-20">
           <p className="inline-block rounded-full bg-accent px-4 py-1 text-xs font-semibold text-accent-text md:text-sm">{t(locale, 'home.eyebrow')}</p>
