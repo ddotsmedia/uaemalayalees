@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/db';
 import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
 import { breadcrumbs, JsonLd, pageMeta } from '@/lib/seo';
+import { toneFor } from '@/components/business/sector';
 import BusinessCard from '@/components/business/BusinessCard';
 
 export const dynamic = 'force-dynamic';
@@ -35,13 +36,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     <main className="container-content space-y-5 py-6">
       <JsonLd data={breadcrumbs([['Home', '/'], ['Businesses', '/businesses'], [category.name, `/businesses/category/${slug}`]])} />
       <Link href="/businesses" className="text-sm text-primary">All categories</Link>
-      <h1 className="text-3xl font-bold text-deep">{category.icon} {category.name}{emirate ? ` in ${emirate.name}` : ''}</h1>
+      <header className={`flex items-center gap-4 rounded-2xl px-5 py-8 text-white ${toneFor(slug)}`}>
+        <span aria-hidden="true" className="text-5xl">{category.icon}</span>
+        <div>
+          <h1 className="text-2xl font-bold md:text-4xl">{category.name}{emirate ? ` in ${emirate.name}` : ''}</h1>
+          <p className="opacity-90">{rows.length} {rows.length === 1 ? 'business' : 'businesses'}</p>
+        </div>
+      </header>
       <nav aria-label="Emirate" className="flex flex-wrap gap-2">
         <Link href={`/businesses/category/${slug}`} className={chip(!emirate)}>All UAE</Link>
         {EMIRATES.map(e => <Link key={e.slug} href={`/businesses/category/${slug}?emirate=${e.slug}`} className={chip(emirate?.slug === e.slug)}>{e.name}</Link>)}
       </nav>
       {rows.length === 0 && <p className="card text-sm">No businesses here yet. <Link href="/businesses/create" className="text-primary">Add yours</Link></p>}
-      <ul className="grid gap-4 md:grid-cols-2">{rows.map(b => <BusinessCard key={b.id} business={b} />)}</ul>
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{rows.map(b => <BusinessCard key={b.id} business={b} />)}</ul>
     </main>
   );
 }

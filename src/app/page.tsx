@@ -10,6 +10,7 @@ import { EMIRATES } from '@/lib/constants';
 import { formatWhen } from '@/lib/format-date';
 import { openJobWhere } from '@/lib/jobs';
 import { Card } from '@/components/ui';
+import SearchHero from '@/components/business/SearchHero';
 import CategoryDirectory from '@/components/business/CategoryDirectory';
 
 export const metadata = {
@@ -50,6 +51,10 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <div className="container-content">
+        <SearchHero level="h2" title="Looking for a Malayali business?" />
+      </div>
 
       <section className="container-content space-y-5" aria-labelledby="home-features">
         <h2 id="home-features" className="text-center text-2xl font-bold text-deep">{t(locale, 'home.featuresTitle')}</h2>

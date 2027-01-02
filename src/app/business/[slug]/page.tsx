@@ -12,6 +12,7 @@ import { profilePath } from '@/lib/profile-path';
 import { breadcrumbs, JsonLd, pageMeta, SITE_URL } from '@/lib/seo';
 import { DAYS, DAY_NAMES, type Contact, type Hours, type Place } from '@/lib/business';
 import { FollowBusiness, VerifyBusiness } from '@/components/business/BusinessActions';
+import { toneFor } from '@/components/business/sector';
 import ReportButton from '@/components/safety/ReportButton';
 
 export const dynamic = 'force-dynamic';
@@ -57,7 +58,7 @@ export default async function BusinessPage({ params }: Props) {
       <JsonLd data={breadcrumbs([['Home', '/'], ['Businesses', '/businesses'], [b.name, `/business/${b.slug}`]])} />
       <div className="space-y-5 md:col-span-2">
         <section className="card space-y-3">
-          {b.coverUrl ? <img src={b.coverUrl} alt="" className="h-40 w-full rounded-xl object-cover" /> : <div className="h-24 rounded-xl bg-soft" />}
+          {b.coverUrl ? <img src={b.coverUrl} alt="" className="h-40 w-full rounded-xl object-cover" /> : <div className={`h-40 rounded-xl ${toneFor(b.category.slug)}`} />}
           <div className="flex items-center gap-3">
             <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-soft text-3xl font-bold text-primary">
               {b.logoUrl ? <img src={b.logoUrl} alt="" className="h-full w-full object-cover" /> : b.name.charAt(0).toUpperCase()}

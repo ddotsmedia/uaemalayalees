@@ -22,6 +22,7 @@ test('create a business page and find it', async ({ page, request }, info) => {
   await page.getByRole('button', { name: 'Create business page' }).click();
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 
+  await page.screenshot({ path: `screenshots/biz-page-${info.project.name}.png`, fullPage: true });
   await page.getByRole('button', { name: 'Follow', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Following' })).toBeVisible();
 
@@ -30,6 +31,10 @@ test('create a business page and find it', async ({ page, request }, info) => {
   await page.goto('/businesses');
   await expect(page.getByRole('heading', { name: 'Professional services' })).toBeVisible();
   expect((await page.request.get('/businesses/category/nothing')).status()).toBe(404);
+  await page.goto('/businesses');
+  await page.screenshot({ path: `screenshots/biz-directory-${info.project.name}.png`, fullPage: true });
+  await page.goto('/');
+  await page.screenshot({ path: `screenshots/biz-home-${info.project.name}.png`, fullPage: true });
   await page.goto(`/businesses?q=${encodeURIComponent(name)}&emirate=dubai&category=it`);
   await page.getByRole('link', { name }).click();
   await page.getByRole('link', { name: 'Edit page' }).click();
