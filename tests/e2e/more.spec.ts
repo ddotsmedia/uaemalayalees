@@ -7,6 +7,12 @@ test('ask for help, save an alert, keep a private note', async ({ page, request 
   expect((await request.put('/api/me/notes', { data: {} })).status()).toBe(401);
 
   await signIn(page, `more-${info.project.name}-${Date.now().toString(36)}@example.test`);
+  await page.goto('/onboarding');
+  await page.getByLabel('Full name').fill('Meera Test');
+  await page.locator('#ob-emirate').selectOption('dubai');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('button', { name: 'Finish' }).click();
+  await expect(page).toHaveURL(/\/profile\//);
   await page.goto('/help');
   const text = `Looking for a referral ${info.project.name} ${Date.now()}`;
   await page.getByLabel('Details').fill(text);

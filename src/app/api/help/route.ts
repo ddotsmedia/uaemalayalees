@@ -22,6 +22,10 @@ export async function POST(request: NextRequest) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ success: false, error: 'Write at least 10 characters' }, { status: 400 });
   if (await blockedWordAction(parsed.data.text)) return NextResponse.json({ success: false, error: BLOCKED_TEXT_MESSAGE }, { status: 400 });
+  // The board shows who is asking, so a profile comes first.
+  if (!(await prisma.personalProfile.findUnique({ where: { userId: auth.userId }, select: { id: true } }))) {
+    return NextResponse.json({ success: false, error: 'Create your profile first' }, { status: 400 });
+  }
   if ((await prisma.helpRequest.count({ where: { userId: auth.userId, open: true } })) >= 5) {
     return NextResponse.json({ success: false, error: 'Close one of your open requests first' }, { status: 400 });
   }
