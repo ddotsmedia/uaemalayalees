@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import { emirateName, isEmirateSlug } from '@/lib/community';
 import { getRequestLocale } from '@/lib/locale-server';
 import { t, tf } from '@/lib/i18n';
+import CategoryDirectory from '@/components/business/CategoryDirectory';
 import { formatWhen } from '@/lib/format-date';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -68,6 +69,10 @@ export default async function EmiratePage({ params }: { params: Promise<{ slug: 
             </li>
           ))}
         </ul>
+      </section>
+      <section aria-labelledby="em-businesses" className="space-y-3">
+        <h2 id="em-businesses" className="text-xl font-semibold">Businesses in {name} by category</h2>
+        <CategoryDirectory emirate={slug} />
       </section>
       <JsonLd data={breadcrumbs([['Home', '/'], [name, `/emirates/${slug}`]])} />
     </main>

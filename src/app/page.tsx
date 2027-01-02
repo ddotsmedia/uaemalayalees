@@ -10,6 +10,7 @@ import { EMIRATES } from '@/lib/constants';
 import { formatWhen } from '@/lib/format-date';
 import { openJobWhere } from '@/lib/jobs';
 import { Card } from '@/components/ui';
+import CategoryDirectory from '@/components/business/CategoryDirectory';
 
 export const metadata = {
   ...pageMeta('Professional network for Malayalees in the UAE', 'Build your profile, connect with Malayalee professionals across the UAE, find mentors and referrals, and discover jobs.', '/'),
@@ -22,6 +23,7 @@ const FEATURES = [
   { key: 'mentors', href: '/mentors', icon: '🎓' },
   { key: 'jobs', href: '/jobs', icon: '💼' },
   { key: 'groups', href: '/groups', icon: '👥' },
+  { key: 'businesses', href: '/businesses', icon: '🏢' },
 ] as const;
 
 export default async function Home() {
@@ -82,6 +84,11 @@ export default async function Home() {
         <ul className="flex flex-wrap justify-center gap-3">
           {EMIRATES.map(e => <li key={e.slug}><Link href={`/emirates/${e.slug}`} className="card inline-block px-5 py-3 font-medium hover:border-primary">{e.name}</Link></li>)}
         </ul>
+      </section>
+
+      <section className="container-content space-y-4" aria-labelledby="home-business-categories">
+        <h2 id="home-business-categories" className="text-center text-2xl font-bold text-deep">{t(locale, 'home.businessCategoriesTitle')}</h2>
+        <CategoryDirectory onlyUsed />
       </section>
 
       {!viewerId && <div className="container-content"><Faq locale={locale} /></div>}

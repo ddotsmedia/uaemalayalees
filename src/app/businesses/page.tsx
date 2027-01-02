@@ -4,7 +4,8 @@ import { prisma } from '@/lib/db';
 import { getViewerId } from '@/lib/session';
 import { BUSINESS_CATEGORIES, EMIRATES } from '@/lib/constants';
 import { breadcrumbs, JsonLd, pageMeta } from '@/lib/seo';
-import type { Place } from '@/lib/business';
+import BusinessCard from '@/components/business/BusinessCard';
+import CategoryDirectory from '@/components/business/CategoryDirectory';
 
 export const dynamic = 'force-dynamic';
 export const metadata = pageMeta('Malayali businesses in the UAE', 'Find and follow businesses run by Malayalees across Dubai, Abu Dhabi, Sharjah and the other emirates.', '/businesses');
@@ -62,27 +63,11 @@ export default async function Businesses({ searchParams }: { searchParams: Promi
         <label className="flex min-h-[44px] items-center gap-2 text-sm"><input type="checkbox" name="hiring" value="1" defaultChecked={hiring} /> Hiring now</label>
         <label className="flex min-h-[44px] items-center gap-2 text-sm"><input type="checkbox" name="verified" value="1" defaultChecked={verified} /> Verified only</label>
       </form>
+      {!(q || category || emirate || hiring || verified || page > 1) && <CategoryDirectory />}
       <p className="text-sm text-text-secondary">{total} {total === 1 ? 'business' : 'businesses'}</p>
       {rows.length === 0 && <p className="card text-sm">No businesses match yet.</p>}
       <ul className="grid gap-4 md:grid-cols-2">
-        {rows.map(b => {
-          const place = (b.locations as Place[] | null)?.[0];
-          return (
-            <li key={b.id} className="card space-y-2">
-              <div className="flex items-start gap-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-soft text-2xl font-bold text-primary">
-                  {b.logoUrl ? <img src={b.logoUrl} alt="" className="h-full w-full object-cover" /> : b.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="min-w-0">
-                  <h2 className="font-semibold"><Link href={`/business/${b.slug}`} className="text-primary">{b.name}</Link>{b.verified && <span className="ml-1 text-xs">✓ Verified</span>}</h2>
-                  <p className="text-sm text-text-secondary">{[b.category.name, place?.area, place?.emirate].filter(Boolean).join(' · ')}</p>
-                </div>
-              </div>
-              {b.tagline && <p className="text-sm">{b.tagline}</p>}
-              <p className="text-xs text-text-secondary">{b._count.followers} following{b.hiring && ' · Hiring now'}</p>
-            </li>
-          );
-        })}
+        {rows.map(b => <BusinessCard key={b.id} business={b} />)}
       </ul>
       {pages > 1 && (
         <nav aria-label="Pages" className="flex items-center gap-4 text-sm">

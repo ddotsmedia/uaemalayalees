@@ -17,7 +17,7 @@ export default async function BrowsePage() {
             {businessCategories.map((cat) => (
               <Link
                 key={cat.slug}
-                href={`/search?category=${cat.slug}&type=business`}
+                href={`/businesses/category/${cat.slug}`}
                 className="card p-4 text-center hover:shadow-lg transition-shadow"
               >
                 <div className="text-4xl mb-2">{cat.icon}</div>
@@ -59,7 +59,7 @@ export default async function BrowsePage() {
             <Link href="/search" className="btn-primary">
               Search Profiles
             </Link>
-            <Link href="/search?type=business" className="btn-secondary">
+            <Link href="/businesses" className="btn-secondary">
               Browse Businesses
             </Link>
             <Link href="/businesses/create" className="btn-accent">

@@ -16,7 +16,21 @@ export const BUSINESS_CATEGORIES = [
   { slug: 'logistics', name: 'Logistics', icon: '📦' },
   { slug: 'media', name: 'Media & Marketing', icon: '📺' },
   { slug: 'associations', name: 'Associations', icon: '🤝' },
+  { slug: 'finance-insurance', name: 'Finance & Insurance', icon: '🏦' },
+  { slug: 'hospitality', name: 'Hotels & Hospitality', icon: '🏨' },
+  { slug: 'manufacturing', name: 'Manufacturing', icon: '🏭' },
+  { slug: 'trading', name: 'Trading & Distribution', icon: '🏬' },
+  { slug: 'home-services', name: 'Home & Maintenance', icon: '🔧' },
   { slug: 'other', name: 'Other', icon: '⭐' },
+];
+
+// Sectors group the categories for browsing. Every category appears in exactly one.
+export const BUSINESS_SECTORS: { name: string; slugs: string[] }[] = [
+  { name: 'Professional services', slugs: ['it', 'legal', 'recruitment', 'media', 'finance-insurance', 'money-exchange'] },
+  { name: 'Health, beauty and education', slugs: ['healthcare', 'beauty', 'education'] },
+  { name: 'Food, retail and hospitality', slugs: ['food-grocery', 'retail', 'hospitality', 'travel', 'events'] },
+  { name: 'Industry and property', slugs: ['construction', 'real-estate', 'manufacturing', 'trading', 'logistics', 'automotive', 'home-services'] },
+  { name: 'Community and other', slugs: ['associations', 'other'] },
 ];
 
 export const PERSONAL_CATEGORIES = [
